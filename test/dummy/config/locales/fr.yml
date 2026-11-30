@@ -149,6 +149,60 @@ fr:
             unread: Non lu
           actor:
             none: "-"
+          filters:
+            type: Type
+        notifications_over_time:
+          title: Notifications dans le temps
+          info: Nouvelles notifications chaque jour.
+          series: Notifications
+        top_notification_types:
+          title: Types les plus fréquents
+          info: Les cinq types avec le plus de notifications sur cette période.
+          series: Notifications
+        read_rate:
+          title: Taux de lecture
+          info: Part des notifications de cette période que quelqu’un a lues, à côté de la période précédente.
+          value: "%{rate} %"
+        deliveries_by_channel:
+          title: Envois par canal
+          info: Envois réussis à côté de ceux qui ont échoué, pour chaque canal.
+          sent: Envoyés
+          failed: Échoués
+        notification_activity:
+          title: Activité des notifications
+          subtitle: Notifications créées chaque jour
+          summary: Notifications
+          series: Notifications
+          table: Comptes quotidiens
+          columns:
+            day: Jour
+            series: Série
+            count: Nombre
+          filters:
+            type: Type
+            channel: Canal
+            scope: Portée
+            split: Découpage
+          split:
+            all: Tout ensemble
+            type: Par type
+            channel: Par canal
+            scope: Par portée
+        notification_types:
+          title: Types de notifications
+          subtitle: Comment chaque type se porte
+          summary: Notifications
+          open: Ouvrir
+          table: Types
+          columns:
+            type: Type
+            total: Total
+            unread: Non lu
+            read_rate: Taux de lecture
+            failure_rate: Taux d’échec
+            last_sent: Dernier envoi
+          rate: "%{rate} %"
+          empty_rate: "-"
   dummy:
     nav:
       toggle_sidebar: Ouvrir le menu

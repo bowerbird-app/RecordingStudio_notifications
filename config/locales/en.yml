@@ -110,3 +110,57 @@ en:
             unread: Unread
           actor:
             none: "-"
+          filters:
+            type: Type
+        notifications_over_time:
+          title: Notifications over time
+          info: New notifications each day.
+          series: Notifications
+        top_notification_types:
+          title: Top notification types
+          info: The five types with the most notifications in this range.
+          series: Notifications
+        read_rate:
+          title: Read rate
+          info: Share of notifications in this range that someone has read, next to the previous stretch.
+          value: "%{rate}%"
+        deliveries_by_channel:
+          title: Deliveries by channel
+          info: Delivered sends next to ones that failed, for each channel.
+          sent: Sent
+          failed: Failed
+        notification_activity:
+          title: Notification activity
+          subtitle: Notifications created each day
+          summary: Notifications
+          series: Notifications
+          table: Daily counts
+          columns:
+            day: Day
+            series: Series
+            count: Count
+          filters:
+            type: Type
+            channel: Channel
+            scope: Scope
+            split: Split
+          split:
+            all: All together
+            type: By type
+            channel: By channel
+            scope: By scope
+        notification_types:
+          title: Notification types
+          subtitle: How each type is landing
+          summary: Notifications
+          open: Open
+          table: Types
+          columns:
+            type: Type
+            total: Total
+            unread: Unread
+            read_rate: Read rate
+            failure_rate: Failure rate
+            last_sent: Last sent
+          rate: "%{rate}%"
+          empty_rate: "-"

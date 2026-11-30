@@ -20,7 +20,21 @@ module RecordingStudioNotifications
            url: ->(context) { context.admin_screen_path(FailedDeliveriesChart::SCREEN_KEY) },
            style: :secondary
 
+      link :notification_activity,
+           text: ->(_context) { Copy.t("admin.notification_activity.title", default: "Notification activity") },
+           url: ->(context) { context.admin_screen_path(Analytics::ACTIVITY_SCREEN_KEY) },
+           style: :secondary
+
+      link :notification_types,
+           text: ->(_context) { Copy.t("admin.notification_types.title", default: "Notification types") },
+           url: ->(context) { context.admin_screen_path(Analytics::TYPES_SCREEN_KEY) },
+           style: :secondary
+
+      widget Analytics::READ_RATE_WIDGET_KEY, view_variant: :compact
       widget FailedDeliveriesChart::WIDGET_KEY, view_variant: :compact
+      widget Analytics::OVER_TIME_WIDGET_KEY
+      widget Analytics::TOP_TYPES_WIDGET_KEY
+      widget Analytics::DELIVERIES_WIDGET_KEY
     end
   end
 end
