@@ -136,17 +136,34 @@ module RecordingStudioNotifications
                 after: "recording_studio_notifications.load_config" do |_app|
       next unless defined?(RecordingStudioAdmin)
 
+      require "recording_studio_notifications/admin/analytics"
+      require "recording_studio_notifications/admin/analytics_counts"
+      require "recording_studio_notifications/admin/analytics_activity"
+      require "recording_studio_notifications/admin/analytics_activity_support"
+      require "recording_studio_notifications/admin/analytics_types"
       require "recording_studio_notifications/admin/failed_deliveries_chart"
       require "recording_studio_notifications/admin/failed_deliveries_screen_chart"
       require "recording_studio_notifications/admin/failed_deliveries_widget"
       require "recording_studio_notifications/admin/failed_deliveries_screen"
+      require "recording_studio_notifications/admin/notifications_over_time_widget"
+      require "recording_studio_notifications/admin/top_notification_types_widget"
+      require "recording_studio_notifications/admin/read_rate_widget"
+      require "recording_studio_notifications/admin/deliveries_by_channel_widget"
+      require "recording_studio_notifications/admin/notification_activity_screen"
+      require "recording_studio_notifications/admin/notification_types_screen"
       require "recording_studio_notifications/admin/all_notifications_screen"
       require "recording_studio_notifications/admin/all_notifications_section"
 
       config.to_prepare do
         RecordingStudioAdmin.register_widget(RecordingStudioNotifications::Admin::FailedDeliveriesWidget)
+        RecordingStudioAdmin.register_widget(RecordingStudioNotifications::Admin::NotificationsOverTimeWidget)
+        RecordingStudioAdmin.register_widget(RecordingStudioNotifications::Admin::TopNotificationTypesWidget)
+        RecordingStudioAdmin.register_widget(RecordingStudioNotifications::Admin::ReadRateWidget)
+        RecordingStudioAdmin.register_widget(RecordingStudioNotifications::Admin::DeliveriesByChannelWidget)
         RecordingStudioAdmin.register_screen(RecordingStudioNotifications::Admin::FailedDeliveriesScreen)
         RecordingStudioAdmin.register_screen(RecordingStudioNotifications::Admin::AllNotificationsScreen)
+        RecordingStudioAdmin.register_screen(RecordingStudioNotifications::Admin::NotificationActivityScreen)
+        RecordingStudioAdmin.register_screen(RecordingStudioNotifications::Admin::NotificationTypesScreen)
         RecordingStudioAdmin.register_section(RecordingStudioNotifications::Admin::AllNotificationsSection)
       end
     end

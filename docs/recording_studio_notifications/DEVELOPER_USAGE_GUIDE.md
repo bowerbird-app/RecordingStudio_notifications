@@ -74,18 +74,29 @@ Note: the final full URL depends on your mount path.
 
 ## 3a. Internationalization
 
-Customer screens and Admin chrome (All notifications plus the failed-deliveries
-widget and screen) use Rails I18n under `recording_studio.notifications.*`. The
-gem ships English only. Hosts add other languages in their own locale files. Do
-not add `RecordingStudio_Internationalization` to this gem; install it in the
-host if you want a language selector.
+Customer screens and Admin chrome (All notifications, its analytics widgets,
+Notification activity, Notification types, and the failed-deliveries widget and
+screen) use Rails I18n under `recording_studio.notifications.*`. The gem ships
+English only. Hosts add other languages in their own locale files. Do not add
+`RecordingStudio_Internationalization` to this gem; install it in the host if
+you want a language selector.
+
+All notifications stays a site-wide list of root-scoped and global rows. Its
+type filter limits that list. The analytics widgets use Admin's widget time
+range (`last_7_days`, `last_30_days`, `last_90_days`, default 30). Daily
+created counts come from `notifications.sent_over_time`. Type, read-rate, and
+channel counts are aggregates. Notification activity can filter or split by
+type, channel, and global versus root. Notification types links each row back
+to All notifications for that type. Admin is optional.
 
 Stored notification titles and bodies stay as written. Notification,
 Preference, and Delivery validation messages stay English literals so
 DeliveryJob / RollupDeliveryJob `mark_failed!` persists that exact English in
-`error_message` regardless of locale. Admin table column headers stay literal
-English (the Admin DSL stores them as strings at class load). Accessible
-action labels and Metrics titles stay English at registration.
+`error_message` regardless of locale. Admin table column headers are stored as
+strings when the screen class loads. Older screens pass literal English. The
+analytics screens pass `Copy.t`, so the header is the English string resolved
+at boot. Accessible action labels and Metrics titles stay English at
+registration.
 
 ## 3. Configure The Engine
 

@@ -12,28 +12,6 @@ module ApplicationHelper
 		"system_alert" => :exclamation_triangle
 	}.freeze
 
-	# Host-provided helper consumed by RecordingStudioAdmin page shells.
-	# Renders a lightweight access-management entry point for the current recording.
-	def recording_studio_accessible_avatars(recording, button_style: :ghost, button_size: :md)
-		return if recording.blank?
-		return unless respond_to?(:recording_studio_accessible)
-
-		access_count = RecordingStudio::Recording.kept
-			.where(parent_recording_id: recording.id, recordable_type: "RecordingStudio::Access")
-			.count
-
-		label = access_count.positive? ? "Access (#{access_count})" : "Manage access"
-
-		render FlatPack::Button::Component.new(
-			text: label,
-			href: recording_studio_accessible.recording_accesses_path(recording),
-			style: button_style,
-			size: button_size
-		)
-	rescue StandardError
-		nil
-	end
-
 	def demo_notification_path
 		recording_studio_notifications.notifications_path
 	end

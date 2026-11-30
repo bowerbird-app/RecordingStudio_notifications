@@ -44,6 +44,9 @@ class EngineTest < Minitest::Test
     assert_includes engine, "next unless defined?(RecordingStudioAdmin)"
     assert_includes engine, "RecordingStudioAdmin.register_widget"
     assert_includes engine, "RecordingStudioNotifications::Admin::FailedDeliveriesScreen"
+    assert_includes engine, "RecordingStudioNotifications::Admin::NotificationsOverTimeWidget"
+    assert_includes engine, "RecordingStudioNotifications::Admin::NotificationActivityScreen"
+    assert_includes engine, "RecordingStudioNotifications::Admin::NotificationTypesScreen"
     refute_includes engine, "RecordingStudioMetrics::Api.register!"
   end
 

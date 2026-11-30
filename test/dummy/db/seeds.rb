@@ -2,6 +2,47 @@
 # development, test). The code here should be idempotent so that it can be executed at any point in every environment.
 # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
 
+require "zlib"
+
+# Spread indexed bulk notifications across the last 90 days so admin charts
+# have more than one spike. Front-page inbox fixtures stay at Time.current.
+spread_seeded_notification_history = lambda do |recipient|
+  bulk_key = /
+    \Aseed-(?:studio|client)-(?:workspace-update|page-comment|page-created|approval)-\d+\z |
+    \Aseed-system-announcement-\d+\z |
+    \Aseed-mention-\d+\z
+  /x
+
+  RecordingStudioNotifications::Notification.where(recipient: recipient).find_each do |notification|
+    key = notification.idempotency_key.to_s
+    next unless key.match?(bulk_key)
+
+    offset = Zlib.crc32(key) % 90
+    created_at = Time.current.beginning_of_day - offset.days - 1.hour
+    notification.update_columns(created_at: created_at, updated_at: created_at)
+    notification.deliveries.find_each do |delivery|
+      failed = (Zlib.crc32("#{key}-#{delivery.channel}") % 4).zero?
+      delivery.update_columns(
+        created_at: created_at,
+        updated_at: created_at,
+        status: failed ? "failed" : "delivered",
+        error_message: failed ? "provider unavailable" : nil
+      )
+    end
+    next if notification.deliveries.exists?(channel: "email")
+    next unless Zlib.crc32(key).even?
+
+    failed = (Zlib.crc32("#{key}-email") % 5).zero?
+    notification.deliveries.create!(
+      channel: "email",
+      status: failed ? "failed" : "delivered",
+      error_message: failed ? "provider unavailable" : nil,
+      created_at: created_at,
+      updated_at: created_at
+    )
+  end
+end
+
 find_or_record_child = lambda do |recordable, root_recording, parent_recording|
   RecordingStudio::Recording.kept.find_by(
     root_recording: root_recording,
@@ -294,6 +335,8 @@ begin
   if RecordingStudioNotifications.configuration.rollup_delivery_enabled
     RecordingStudioNotifications::RollupDeliveryJob.perform_now(now: Time.utc(2099, 1, 1))
   end
+
+  spread_seeded_notification_history.call(user)
 
   if defined?(RecordingStudioAccessible) && RecordingStudioAccessible.respond_to?(:grant_access)
     access_recording_for = lambda do |actor, recording|

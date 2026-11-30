@@ -25,6 +25,16 @@ class AdminI18nTest < Minitest::Test
       assert_equal "Other", Copy.t("admin.failed_deliveries.other")
       assert_equal "-", Copy.t("admin.failed_deliveries.recipient.none")
       assert_equal "-", Copy.t("admin.failed_deliveries.error.none")
+      assert_equal "Notifications over time", Copy.t("admin.notifications_over_time.title")
+      assert_equal "Top notification types", Copy.t("admin.top_notification_types.title")
+      assert_equal "Read rate", Copy.t("admin.read_rate.title")
+      assert_equal "42%", Copy.t("admin.read_rate.value", rate: 42)
+      assert_equal "Deliveries by channel", Copy.t("admin.deliveries_by_channel.title")
+      assert_equal "Notification activity", Copy.t("admin.notification_activity.title")
+      assert_equal "Day", Copy.t("admin.notification_activity.columns.day")
+      assert_equal "Notification types", Copy.t("admin.notification_types.title")
+      assert_equal "Open", Copy.t("admin.notification_types.open")
+      assert_equal "Type", Copy.t("admin.all_notifications.filters.type")
     end
   end
 

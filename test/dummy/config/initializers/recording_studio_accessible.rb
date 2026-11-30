@@ -12,6 +12,17 @@ if defined?(RecordingStudioAccessible)
 
       RecordingStudio.root_recording_for(root_recordable)
     end
+    config.avatar_resolver = lambda do |access_holder|
+      next unless access_holder.is_a?(User)
+
+      email = access_holder.email.to_s.strip
+      next if email.blank?
+
+      {
+        name: access_holder.display_name,
+        alt: email
+      }
+    end
   end
 
   # Compatibility adapter: expose action-based APIs expected by notifications engine.

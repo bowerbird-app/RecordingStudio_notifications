@@ -20,6 +20,12 @@ module RecordingStudioNotifications
         label ->(_context) { Copy.t("admin.all_notifications.summary", default: "Notifications") }
       end
 
+      filter_presentation :inline
+      filter :notification_type,
+             label: -> { Copy.t("admin.all_notifications.filters.type", default: "Type") },
+             field: :notification_type,
+             options: -> { RecordingStudioNotifications.notification_types.keys.map(&:to_s) }
+
       table do
         filter :search, apply: lambda { |relation, value, context|
           AllNotificationsScreen.filter_search(relation, value, context)
