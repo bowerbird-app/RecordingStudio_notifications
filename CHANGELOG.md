@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-11-30
+
 ### Added
 - Site admin analytics on All notifications: notifications over time, the five busiest types, read rate against the previous stretch, and sent versus failed deliveries per channel. Notification activity is the ranged chart with type, channel, and global versus root filters, plus a daily table. Notification types lists each type with total, unread, read rate, failure rate, and last sent. Each type opens All notifications filtered to that type. Admin stays optional. No new tables.
 
@@ -18,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The dummy admin shell uses Recording Studio's default layout. The custom admin layout and the dummy access-count button are gone. Accessible draws the avatars.
 
 ### Upgrade notes
-- No migration. The gem version is unchanged, and Admin is still not a gemspec dependency. Hosts that mount Admin see the new widgets and screens on All notifications. Hosts without Admin are unchanged. The dummy layout change does not apply to hosts.
+- Bump to `0.22.0`. No migration. Admin is still not a gemspec dependency. Hosts that mount Admin see the new widgets and screens on All notifications. Hosts without Admin are unchanged. The dummy layout change does not apply to hosts.
 
 ## [0.21.2] - 2026-11-23
 
@@ -779,7 +781,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.21.2...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.21.2...v0.22.0
 [0.21.2]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.21.1...v0.21.2
 [0.21.1]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.21.0...v0.21.1
 [0.21.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.20.0...v0.21.0
