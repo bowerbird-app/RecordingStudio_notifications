@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Site admin analytics on All notifications: notifications over time, the five busiest types, read rate against the previous stretch, and sent versus failed deliveries per channel. Notification activity is the ranged chart with type, channel, and global versus root filters, plus a daily table. Notification types lists each type with total, unread, read rate, failure rate, and last sent. Each type opens All notifications filtered to that type. Admin stays optional. No new tables.
 
+### Fixed
+- Development and dummy locks use `websocket-driver` 0.9.1 (`websocket-extensions` 0.3.0) so Bundler Audit is clear of GHSA-pf93-24xc-xgxc.
+
 ### Upgrade notes
 - No migration. The gem version is unchanged, and Admin is still not a gemspec dependency. Hosts that mount Admin see the new widgets and screens on All notifications. Hosts without Admin are unchanged.
 
