@@ -27,7 +27,6 @@ class TailwindSourcesTest < ActiveSupport::TestCase
   test "layouts always include the compiled Tailwind stylesheet" do
     %w[
       app/views/layouts/application.html.erb
-      app/views/layouts/admin.html.erb
       app/views/layouts/flat_pack_sidebar.html.erb
     ].each do |layout_path|
       layout = File.read(Rails.root.join(layout_path))

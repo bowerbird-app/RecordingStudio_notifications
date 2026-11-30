@@ -18,8 +18,8 @@ class RecordingStudioV3TemplateTest < ActiveSupport::TestCase
     refute authorizer.call(actor: nil, root_recording: nil, action: "created")
   end
 
-  test "dummy admin layout uses the Admin 2.7 layout setting" do
-    assert_equal "admin", RecordingStudioAdmin.configuration.layout
+  test "dummy admin layout uses Recording Studio's default layout" do
+    assert_nil RecordingStudioAdmin.configuration.layout
     refute RecordingStudioAdmin.configuration.respond_to?(:engine_layout)
   end
 

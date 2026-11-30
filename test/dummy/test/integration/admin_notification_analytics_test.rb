@@ -18,6 +18,9 @@ class AdminNotificationAnalyticsTest < ActionDispatch::IntegrationTest
     get "/admin/sections/all_notifications"
 
     assert_response :success
+    assert_includes response.body, 'data-recording-studio-default-layout="true"'
+    assert_includes response.body, "avatar-group"
+    refute_includes response.body, "Access ("
     assert_includes response.body, "Notifications over time"
     assert_includes response.body, "Top notification types"
     assert_includes response.body, "Read rate"

@@ -14,8 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Development and dummy locks use `websocket-driver` 0.9.1 (`websocket-extensions` 0.3.0) so Bundler Audit is clear of GHSA-pf93-24xc-xgxc.
 
+### Changed
+- The dummy admin shell uses Recording Studio's default layout. The custom admin layout and the dummy access-count button are gone. Accessible draws the avatars.
+
 ### Upgrade notes
-- No migration. The gem version is unchanged, and Admin is still not a gemspec dependency. Hosts that mount Admin see the new widgets and screens on All notifications. Hosts without Admin are unchanged.
+- No migration. The gem version is unchanged, and Admin is still not a gemspec dependency. Hosts that mount Admin see the new widgets and screens on All notifications. Hosts without Admin are unchanged. The dummy layout change does not apply to hosts.
 
 ## [0.21.2] - 2026-11-23
 
