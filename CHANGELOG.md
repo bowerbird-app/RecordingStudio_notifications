@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.1] - 2026-12-01
+
 ### Added
 - Notification settings shows “Manage notifications and how you receive them” under the page title.
 
@@ -16,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `notifications.update_preferences` with a channel and no `enabled` leaves that channel row unchanged.
 
 ### Upgrade notes
-- No migration. Hosts that render the gem settings view get the subtitle. A replaced settings view is unchanged.
+- Bump to `0.22.1`. No migration. Hosts that render the gem settings view get the subtitle. A replaced settings view is unchanged.
 - Callers can omit `enabled` when they are not changing a channel. A required channel on the settings page is no longer a removable select chip.
 
 ## [0.22.0] - 2026-11-30
@@ -792,7 +794,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.1...HEAD
+[0.22.1]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.0...v0.22.1
 [0.22.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.21.2...v0.22.0
 [0.21.2]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.21.1...v0.21.2
 [0.21.1]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.21.0...v0.21.1
