@@ -61,6 +61,8 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'name="cadences[required_settings_cadence_test]"'
     settings_section = response.body[/Settings cadence test.*?<\/section>/m, 0]
     assert settings_section
+    optional_chip = Nokogiri::HTML.fragment(settings_section).at_css("[data-flat-pack--select-target='chipsContainer'] [data-value='in_app']")
+    assert optional_chip&.at_css("[data-action*='removeChip']")
     assert_includes settings_section, 'value="__none__"'
     refute_includes settings_section, 'disabled="disabled" data-action="flat-pack--select#toggle"'
     refute_includes settings_section, 'name="preferences[settings_cadence_test][]" value="in_app" disabled'
@@ -69,15 +71,16 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
     refute_includes settings_section, ">Individual</option>"
     required_section = response.body[/Required settings cadence test.*?<\/section>/m, 0]
     assert required_section
-    assert_includes required_section, 'name="preferences[required_settings_cadence_test][]" value="in_app"'
-    assert_includes required_section, 'data-flat-pack--select-target="chip" data-value="in_app"'
+    assert_required_channel_chip required_section, "required_settings_cadence_test"
     assert_includes required_section, 'disabled="disabled" data-action="flat-pack--select#toggle"'
 
     system_section = response.body[/System announcement.*?<\/section>/m, 0]
     assert system_section
-    assert_includes system_section, 'data-flat-pack--select-target="chip" data-value="in_app"'
+    assert_required_channel_chip system_section, "system_announcement"
     assert_includes system_section, 'role="option"'
     assert_includes system_section, 'data-value="email"'
+    refute_match(/role="option"[^>]*data-value="in_app"/, system_section)
+    refute_match(/data-value="in_app"[^>]*role="option"/, system_section)
     refute_includes system_section, 'disabled="disabled" data-action="flat-pack--select#toggle"'
   end
 
@@ -105,6 +108,32 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "settings can turn an optional in_app channel back on" do
+    patch "/notifications/settings", params: {
+      preferences: { settings_cadence_test: ["__none__"] }
+    }
+
+    assert_redirected_to "/notifications/settings"
+    refute RecordingStudioNotifications::Preference.enabled_for?(
+      recipient: @user,
+      notification_type: :settings_cadence_test,
+      channel: :in_app,
+      default: true
+    )
+
+    patch "/notifications/settings", params: {
+      preferences: { settings_cadence_test: ["in_app"] }
+    }
+
+    assert_redirected_to "/notifications/settings"
+    assert RecordingStudioNotifications::Preference.enabled_for?(
+      recipient: @user,
+      notification_type: :settings_cadence_test,
+      channel: :in_app,
+      default: false
+    )
+  end
+
   test "settings persist an allowed cadence override independently of channels" do
     patch "/notifications/settings", params: {
       cadences: { settings_cadence_test: "daily" }
@@ -121,5 +150,21 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
       notification_type: "settings_cadence_test",
       channel: :in_app
     )
+  end
+
+  private
+
+  def assert_required_channel_chip(section, type_key)
+    document = Nokogiri::HTML.fragment(section)
+    select = document.at_css("[data-controller~='flat-pack--select']")
+    container = select.at_css("[data-flat-pack--select-target='chipsContainer']")
+    chip = container.at_css("[data-required-channel='in_app']")
+    assert chip, "expected a locked in_app chip inside the select for #{type_key}"
+    assert_equal "chip", chip["data-flat-pack--select-target"]
+    assert_equal "in_app", chip["data-value"]
+    assert_includes chip.text, "In app"
+    assert_nil chip.at_css("[data-action*='removeChip']")
+    assert select.at_css("input[type='hidden'][value='in_app']")
+    assert_nil document.at_css("[role='option'][data-value='in_app']")
   end
 end

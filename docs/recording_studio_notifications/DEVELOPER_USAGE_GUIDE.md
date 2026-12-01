@@ -388,7 +388,7 @@ Open behavior:
 
 ## 11. Channel Preferences
 
-Users can manage optional channel preferences per notification type in settings.
+Users can manage optional channel preferences per notification type in settings. A required channel is a locked chip inside the channel select, with no remove control, and the form still submits it.
 
 Routes:
 
@@ -426,7 +426,7 @@ This gem depends on `recording_studio_api` `>= 1.1, < 2.0`. The engine registers
 
 `:id` on a member path is a notification row, not a recording. Those endpoints pass `scope_id: false`. API 1.1 still raises `ConfigurationError` at registration without `recordable_type:` or `scope_id: false`. Mark read, mark unread, archive, unarchive, and preference update declare `required_role: :view`. Those writes are the recipient's own inbox state, so a view-only key can call them. Index, show, and preference read stay on the GET default, which is view.
 
-Handlers authorize with `access_grant.authorize!` on the token root, then the existing Accessible named actions. Inbox and member lookup use that token root plus rootless rows (global notifications, and optional-root notifications with no root). The inbox relation is `Notification.for_recipient(...).active.visible_in_inbox.in_inbox` with `inbox_scope: "current_root"`. Root view is `authorized_root_recording_ids(actor:, role: :view)` when `authorized_root_recording_ids_supported?` is true, and `visible_notification?` otherwise. Trashed roots are excluded in SQL. Pages use `page` and `per_page` with `LIMIT` and `OFFSET`. Member actions call `#mark_read!`, `#mark_unread!`, `#archive!`, and `#unarchive!`. `#unarchive!` accepts an archived inbox row. Show and the other member actions return not found for an archived row. HTML `clear_all` is not exposed over the API. It updates the visible unread rows in one statement, setting `cleared_at` and `updated_at`, and leaves `read_at` blank. Preference writes call `Preference.set!` / `set_cadence!` for the recipient. Preferences are not stored per root.
+Handlers authorize with `access_grant.authorize!` on the token root, then the existing Accessible named actions. Inbox and member lookup use that token root plus rootless rows (global notifications, and optional-root notifications with no root). The inbox relation is `Notification.for_recipient(...).active.visible_in_inbox.in_inbox` with `inbox_scope: "current_root"`. Root view is `authorized_root_recording_ids(actor:, role: :view)` when `authorized_root_recording_ids_supported?` is true, and `visible_notification?` otherwise. Trashed roots are excluded in SQL. Pages use `page` and `per_page` with `LIMIT` and `OFFSET`. Member actions call `#mark_read!`, `#mark_unread!`, `#archive!`, and `#unarchive!`. `#unarchive!` accepts an archived inbox row. Show and the other member actions return not found for an archived row. HTML `clear_all` is not exposed over the API. It updates the visible unread rows in one statement, setting `cleared_at` and `updated_at`, and leaves `read_at` blank. Preference writes call `Preference.set!` / `set_cadence!` for the recipient. Leaving `enabled` out of a channel update does not call `Preference.set!`, so that channel row stays as it is. Preferences are not stored per root.
 
 ## 13. Add A Custom Channel Adapter
 
