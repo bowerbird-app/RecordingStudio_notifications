@@ -24,11 +24,15 @@ module RecordingStudioNotifications
     end
 
     def compact_day(date)
-      l(date, format: "%b %-d")
+      l(date, format: t("formats.compact_day"))
     end
 
     def compact_month(date)
-      l(date, format: "%b %Y")
+      l(date, format: t("formats.compact_month"))
+    end
+
+    def compact_day_with_year(date)
+      l(date, format: t("formats.compact_day_with_year"))
     end
   end
 end

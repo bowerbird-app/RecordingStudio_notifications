@@ -68,6 +68,8 @@ class LocalesTest < Minitest::Test
         assert_equal "Notification marked read.", Copy.t("flashes.marked_read")
         assert_equal "Notification preferences updated.", Copy.t("flashes.preferences_updated")
         assert_equal "This channel can't be removed", Copy.t("settings.required_channel_tooltip")
+        assert_equal "System", Copy.t("categories.system")
+        assert_equal "Generic notification", Copy.t("types.generic")
         assert_equal OVERFLOW_ENGLISH, Copy.t(OVERFLOW_KEY)
         ADMIN_KEYS.each do |key, english|
           assert_equal english, Copy.t("admin.all_notifications.#{key}")
@@ -82,7 +84,60 @@ class LocalesTest < Minitest::Test
 
     I18n.with_locale(:en) do
       assert_equal "Jul 3", Copy.compact_day(Date.new(2026, 7, 3))
+      assert_equal "Jul 2026", Copy.compact_month(Date.new(2026, 7, 3))
+      assert_equal "Jul 3, 2026", Copy.compact_day_with_year(Date.new(2026, 7, 3))
     end
+  end
+
+  def test_inbox_count_strings_use_one_and_other
+    I18n.with_locale(:en) do
+      assert_equal "1 notification", Copy.t("inbox.count", count: 1)
+      assert_equal "2 notifications", Copy.t("inbox.count", count: 2)
+      assert_equal "1 unread", Copy.t("inbox.unread", count: 1)
+      assert_equal "2 unread", Copy.t("inbox.unread", count: 2)
+      assert_equal "1 unread notification", Copy.t("inbox.unread_aria", count: 1)
+      assert_equal "2 unread notifications", Copy.t("inbox.unread_aria", count: 2)
+    end
+  end
+
+  def test_compact_dates_follow_locale_format_keys
+    I18n.with_locale(:en) do
+      assert_equal "%b %-d", Copy.t("formats.compact_day")
+      assert_equal "%b %Y", Copy.t("formats.compact_month")
+      assert_equal "%b %-d, %Y", Copy.t("formats.compact_day_with_year")
+    end
+
+    root = File.expand_path("..", __dir__)
+    copy = File.read(File.join(root, "lib/recording_studio_notifications/copy.rb"))
+    activity = File.read(File.join(root, "lib/recording_studio_notifications/admin/analytics_activity_support.rb"))
+
+    refute_includes copy, "%b %-d"
+    refute_includes copy, "%b %Y"
+    refute_includes activity, "%b %-d, %Y"
+    assert_includes activity, "Copy.compact_day_with_year"
+  end
+
+  def test_host_can_override_compact_day_order
+    Copy.t("formats.compact_day")
+    I18n.backend.store_translations(
+      :en,
+      recording_studio: { notifications: { formats: { compact_day: "%-d %b" } } }
+    )
+
+    assert_equal "3 Jul", Copy.compact_day(Date.new(2026, 7, 3))
+  ensure
+    I18n.backend.store_translations(
+      :en,
+      recording_studio: { notifications: { formats: { compact_day: "%b %-d" } } }
+    )
+  end
+
+  def test_retired_copy_keys_are_absent
+    keys = flatten_keys(locale_tree(File.join(engine_locales_dir, "en.yml"), "en"))
+
+    refute_includes keys, "layout.title"
+    refute_includes keys, "menu.see_all"
+    refute_includes keys, "admin.notifications_over_time.series"
   end
 
   def test_english_keys_resolve_without_missing_translations

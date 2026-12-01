@@ -340,6 +340,13 @@ deliveries) lives under `recording_studio.notifications.*` in
 depend on Recording Studio Internationalization. Hosts copy those keys into
 their own locale files.
 
+The show subtitle uses `types.<key>`, then the label registered on the type.
+The built-in generic type uses `categories.system` and `types.generic`. Inbox
+counts use `one` and `other` on `inbox.count`, `inbox.unread`, and
+`inbox.unread_aria`. `inbox.heading` interpolates those phrases. Compact dates
+are `formats.compact_day`, `formats.compact_month`, and
+`formats.compact_day_with_year`.
+
 ## File Reference
 
 - `lib/recording_studio_notifications/configuration.rb`

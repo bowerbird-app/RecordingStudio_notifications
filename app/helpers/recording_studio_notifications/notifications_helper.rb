@@ -19,6 +19,11 @@ module RecordingStudioNotifications
       content_for(slot, text.to_s, flush: true)
     end
 
+    def notification_type_label(notification)
+      type = notification.notification_type_definition
+      notifications_t("types.#{type.key}", default: type.label)
+    end
+
     def notification_icon_for(notification)
       key = notification.respond_to?(:notification_type) ? notification.notification_type : nil
       notification_type_icon_for(key)

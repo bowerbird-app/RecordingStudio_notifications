@@ -56,7 +56,7 @@ module RecordingStudioNotifications
       end
 
       def day_row(day, name, amount)
-        DayRow.new(day: day, series: name, amount: amount, label: Copy.l(day, format: "%b %-d, %Y"))
+        DayRow.new(day: day, series: name, amount: amount, label: Copy.compact_day_with_year(day))
       end
 
       def previous_screen_range(range)

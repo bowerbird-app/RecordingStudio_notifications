@@ -81,6 +81,14 @@ English only. Hosts add other languages in their own locale files. Do not add
 `RecordingStudio_Internationalization` to this gem; install it in the host if
 you want a language selector.
 
+The show subtitle looks up `types.<key>` and falls back to the label passed to
+`register`. Category names use `categories.<key>`, including `categories.system`
+for the built-in generic type. Inbox counts use `one` and `other` on
+`inbox.count`, `inbox.unread`, and `inbox.unread_aria`. `inbox.heading`
+interpolates those phrases. Compact dates use `formats.compact_day`,
+`formats.compact_month`, and `formats.compact_day_with_year` so a host can
+change the order.
+
 All notifications stays a site-wide list of root-scoped and global rows. Its
 type filter limits that list. The analytics widgets use Admin's widget time
 range (`last_7_days`, `last_30_days`, `last_90_days`, default 30). Daily

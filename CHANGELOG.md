@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- The notification show subtitle uses the registered type label (`types.<key>`, then the label passed to `register`) instead of a humanized type key.
+- English copy includes `categories.system`. The built-in generic type uses that category, and `types.generic` is its label.
+- `inbox.count`, `inbox.unread`, and `inbox.unread_aria` use `one` and `other`. The count inside `inbox.heading` is those phrases.
+
+### Changed
+- Compact dates read `formats.compact_day` (`%b %-d`), `formats.compact_month` (`%b %Y`), and `formats.compact_day_with_year` (`%b %-d, %Y`).
+- Removed unused keys `layout.title`, `menu.see_all`, and `admin.notifications_over_time.series`. The menu footer stays Flatpack's see-all label. The over-time chart series name stays `admin.notification_activity.series`.
+
+### Upgrade notes
+- Host locales that copied `inbox.count`, `inbox.unread`, or `inbox.unread_aria` as one string need `one` and `other`.
+- Override `formats.compact_day`, `formats.compact_month`, and `formats.compact_day_with_year` to change date order.
+- Drop `layout.title`, `menu.see_all`, and `admin.notifications_over_time.series` from host locale files.
+- Translate a show subtitle with `types.<key>`. Without that key, the subtitle is the registered label.
+
 ## [0.22.1] - 2026-12-01
 
 ### Added
