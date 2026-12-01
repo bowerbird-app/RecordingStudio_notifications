@@ -67,6 +67,7 @@ fr:
         unarchive: Désarchiver
       settings:
         title: Réglages des notifications
+        subtitle: Gérez les notifications et comment vous les recevez
         channel: Canal
         frequency: Fréquence
         placeholder_search: Chercher et choisir des canaux…
