@@ -63,6 +63,7 @@ class LocalesTest < Minitest::Test
         assert_equal "Settings", Copy.t("inbox.settings")
         assert_equal "No notifications yet.", Copy.t("inbox.empty")
         assert_equal "Notification settings", Copy.t("settings.title")
+        assert_equal "Manage notifications and how you receive them", Copy.t("settings.subtitle")
         assert_equal "Save settings", Copy.t("settings.save")
         assert_equal "Notification marked read.", Copy.t("flashes.marked_read")
         assert_equal "Notification preferences updated.", Copy.t("flashes.preferences_updated")

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Notification settings shows “Manage notifications and how you receive them” under the page title.
+
+### Upgrade notes
+- No migration. Hosts that render the gem settings view get the subtitle. A replaced settings view is unchanged.
+
 ## [0.22.0] - 2026-11-30
 
 ### Added
