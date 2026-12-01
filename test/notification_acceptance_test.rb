@@ -468,6 +468,7 @@ class NotificationAcceptanceTest < Minitest::Test
     refute_includes controller_js, "This channel can't be removed"
     assert_includes routes, "resource :settings"
     assert_includes settings, 'notifications_t("settings.title")'
+    assert_includes settings, 'notifications_page_heading :subtitle, notifications_t("settings.subtitle")'
     assert_includes settings, "FlatPack::Accordion::Component.new"
     assert_includes settings, 'accordion.item(id: "settings-category-#{category}"'
     assert_includes settings, "FlatPack::Select::Component.new"

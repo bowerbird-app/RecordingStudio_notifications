@@ -41,7 +41,8 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     get "/notifications/settings"
 
     assert_response :success
-    assert_includes response.body, "Notification settings"
+    assert_select "h1", text: "Notification settings"
+    assert_select "p", text: "Manage notifications and how you receive them"
     assert_includes response.body, ">Channel</label>"
     assert_includes response.body, ">Frequency</label>"
     assert_includes response.body, "Save settings"
@@ -62,7 +63,8 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     get "/notifications/settings"
 
     assert_response :success
-    assert_includes response.body, "Réglages des notifications"
+    assert_select "h1", text: "Réglages des notifications"
+    assert_select "p", text: "Gérez les notifications et comment vous les recevez"
     assert_includes response.body, ">Canal</label>"
     assert_includes response.body, ">Fréquence</label>"
     assert_includes response.body, "Enregistrer"
