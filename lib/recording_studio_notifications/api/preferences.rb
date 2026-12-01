@@ -71,6 +71,7 @@ module RecordingStudioNotifications
       def self.write_channel!(recipient, notification_type, attributes)
         channel = attributes[:channel]
         return if channel.blank?
+        return unless attributes.key?(:enabled)
 
         Preference.set!(
           recipient: recipient,

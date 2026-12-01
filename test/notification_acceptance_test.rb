@@ -439,13 +439,18 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes controller, "def rollup_delivery_enabled?"
     assert_includes controller, "Array(submitted[type.key.to_s]).flatten.map(&:to_s).reject(&:blank?)"
     assert_includes controller, "selected_channels = [] if selected_channels.include?(\"__none__\")"
-    assert_includes controller, "disabled: type.required_channels.include?(channel)"
+    assert_includes controller, "type.optional_channels.map"
+    refute_includes controller, "disabled: type.required_channels.include?(channel)"
     refute_includes controller, "channel_settings_help_text"
-    assert_includes controller, "required_channels_by_type"
+    refute_includes controller, "required_channels_by_type"
     assert_includes controller, 'Copy.t("channels.none"'
     refute_includes settings, "(required)"
-    assert_includes settings, "rsn-required-channel-chip"
-    assert_includes controller_js, "removeRequiredOptions"
+    refute_includes settings, "rsn-required-channel-chip"
+    assert_includes settings, "FlatPack::Chip::Component"
+    assert_includes settings, "removable: false"
+    assert_includes settings, "data-required-channel"
+    refute_includes controller_js, "removeRequiredOptions"
+    refute_includes controller_js, "decorateRequiredChips"
     assert_includes settings, "recording-studio-notifications--notification-settings"
     assert_includes settings, "recording-studio-notifications--accordion-open"
     accordion_open = File.read(File.expand_path(
@@ -453,9 +458,10 @@ class NotificationAcceptanceTest < Minitest::Test
                                ))
     assert_includes accordion_open, "[data-flat-pack--accordion-open='true']"
     assert_includes accordion_open, "dataset.flatPackAccordionOpen"
-    assert_includes settings, "recording_studio_notifications__notification_settings_required_channels_value"
-    assert_includes settings, "recording_studio_notifications__notification_settings_required_channel_tooltip_value"
-    assert_includes controller_js, "requiredChannelTooltipValue"
+    refute_includes settings, "recording_studio_notifications__notification_settings_required_channels_value"
+    refute_includes settings, "recording_studio_notifications__notification_settings_required_channel_tooltip_value"
+    assert_includes settings, 'notifications_t("settings.required_channel_tooltip")'
+    refute_includes controller_js, "requiredChannelTooltipValue"
     refute_includes controller_js, "This channel can't be removed"
     assert_includes routes, "resource :settings"
     assert_includes settings, 'notifications_t("settings.title")'

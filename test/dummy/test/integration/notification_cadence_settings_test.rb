@@ -69,16 +69,18 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
     refute_includes settings_section, ">Individual</option>"
     required_section = response.body[/Required settings cadence test.*?<\/section>/m, 0]
     assert required_section
-    assert_includes required_section, 'name="preferences[required_settings_cadence_test][]" value="in_app"'
-    assert_includes required_section, 'data-flat-pack--select-target="chip" data-value="in_app"'
+    assert_required_channel_chip required_section, "required_settings_cadence_test"
     assert_includes required_section, 'disabled="disabled" data-action="flat-pack--select#toggle"'
 
     system_section = response.body[/System announcement.*?<\/section>/m, 0]
     assert system_section
-    assert_includes system_section, 'data-flat-pack--select-target="chip" data-value="in_app"'
+    assert_required_channel_chip system_section, "system_announcement"
     assert_includes system_section, 'role="option"'
     assert_includes system_section, 'data-value="email"'
+    refute_match(/role="option"[^>]*data-value="in_app"/, system_section)
+    refute_match(/data-value="in_app"[^>]*role="option"/, system_section)
     refute_includes system_section, 'disabled="disabled" data-action="flat-pack--select#toggle"'
+    refute_includes system_section, 'data-flat-pack--select-target="chip" data-value="in_app"'
   end
 
   test "settings persist none when no channel is required" do
@@ -105,6 +107,32 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "settings can turn an optional in_app channel back on" do
+    patch "/notifications/settings", params: {
+      preferences: { settings_cadence_test: ["__none__"] }
+    }
+
+    assert_redirected_to "/notifications/settings"
+    refute RecordingStudioNotifications::Preference.enabled_for?(
+      recipient: @user,
+      notification_type: :settings_cadence_test,
+      channel: :in_app,
+      default: true
+    )
+
+    patch "/notifications/settings", params: {
+      preferences: { settings_cadence_test: ["in_app"] }
+    }
+
+    assert_redirected_to "/notifications/settings"
+    assert RecordingStudioNotifications::Preference.enabled_for?(
+      recipient: @user,
+      notification_type: :settings_cadence_test,
+      channel: :in_app,
+      default: false
+    )
+  end
+
   test "settings persist an allowed cadence override independently of channels" do
     patch "/notifications/settings", params: {
       cadences: { settings_cadence_test: "daily" }
@@ -121,5 +149,17 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
       notification_type: "settings_cadence_test",
       channel: :in_app
     )
+  end
+
+  private
+
+  def assert_required_channel_chip(section, type_key)
+    chip = section[/data-required-channel="in_app">.*?<\/span>/m, 0]
+    assert chip, "expected a locked in_app chip in #{type_key}"
+    assert_includes chip, %(name="preferences[#{type_key}][]" value="in_app")
+    assert_includes chip, "In app"
+    refute_includes chip, "removeChip"
+    refute_includes chip, "fp-chip-remove"
+    refute_includes section, 'data-flat-pack--select-target="chip" data-value="in_app"'
   end
 end

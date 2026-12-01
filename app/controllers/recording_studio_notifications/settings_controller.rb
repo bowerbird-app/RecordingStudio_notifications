@@ -69,7 +69,6 @@ module RecordingStudioNotifications
       @preferences = preference_map
       @channel_select_options = channel_select_options_map
       @selected_channels = selected_channels_map
-      @required_channels_by_type = required_channels_by_type
       @cadence_select_options = cadence_select_options_map
       @selected_cadences = selected_cadences_map
     end
@@ -93,12 +92,8 @@ module RecordingStudioNotifications
 
     def channel_select_options_map
       flat_notification_types.each_with_object({}) do |type, map|
-        options = Array(type.available_channels).map do |channel|
-          {
-            label: channel_option_label(type, channel),
-            value: channel.to_s,
-            disabled: type.required_channels.include?(channel)
-          }
+        options = type.optional_channels.map do |channel|
+          [channel_option_label(type, channel), channel.to_s]
         end
 
         options.unshift([Copy.t("channels.none", default: "None"), "__none__"]) if type.required_channels.empty?
@@ -109,11 +104,7 @@ module RecordingStudioNotifications
 
     def selected_channels_map
       flat_notification_types.each_with_object({}) do |type, map|
-        selected_optional_channels = type.optional_channels.select do |channel|
-          preference_enabled?(type, channel)
-        end
-
-        map[type.key] = (type.required_channels + selected_optional_channels).map(&:to_s)
+        map[type.key] = type.optional_channels.select { |channel| preference_enabled?(type, channel) }.map(&:to_s)
       end
     end
 
@@ -147,12 +138,6 @@ module RecordingStudioNotifications
 
     def cadence_option_label(cadence)
       Copy.t("cadences.#{cadence}", default: cadence.to_s.humanize)
-    end
-
-    def required_channels_by_type
-      flat_notification_types.each_with_object({}) do |type, map|
-        map[type.key.to_s] = type.required_channels.map(&:to_s)
-      end
     end
 
     def preference_map

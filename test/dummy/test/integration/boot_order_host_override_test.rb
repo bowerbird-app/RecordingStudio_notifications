@@ -19,8 +19,7 @@ class BootOrderHostOverrideTest < ActionDispatch::IntegrationTest
   end
 
   # Real-boot-order guard: host file under config/locales must win without any
-  # test-time load_path mutation. Render assertion uses the required-channel tooltip
-  # data attribute (hover-only chrome).
+  # test-time load_path mutation. The settings page renders the host tooltip text.
   test "host locale override for recording_studio.notifications wins on boot order" do
     assert_path_exists BOOT_HOST_LOCALE
     assert_equal HOST_TOOLTIP, I18n.t(OVERRIDE_KEY)
@@ -28,13 +27,8 @@ class BootOrderHostOverrideTest < ActionDispatch::IntegrationTest
     get "/notifications/settings"
 
     assert_response :success
-    assert_match(
-      /required-channel-tooltip-value="HOST This channel can(&#39;|')t be removed"/,
-      response.body
-    )
-    refute_match(
-      /required-channel-tooltip-value="This channel can(&#39;|')t be removed"/,
-      response.body
-    )
+    assert_includes response.body, "HOST This channel can&#39;t be removed"
+    refute_includes response.body, ">This channel can&#39;t be removed<"
+    refute_includes response.body, ">This channel can't be removed<"
   end
 end

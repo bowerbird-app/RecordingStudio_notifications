@@ -199,6 +199,7 @@ The settings page keeps channel preferences and notification cadence separate:
 - Selecting the default cadence removes the recipient override; selecting another allowed value saves an override.
 - Types with `required_cadence` show a disabled Frequency select.
 - Channel selections and cadence submissions are independent, so updating cadence does not change channel preferences.
+- A required channel is a locked chip on this page. It has no remove control, and the form still submits it. It is not a choice in the channel list.
 
 Channel and Frequency fields do not show help text under the control. Cadence still decides when the type is delivered through enabled channels and how its source notifications are grouped in the inbox.
 

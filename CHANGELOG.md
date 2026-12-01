@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Settings shows a required channel as a locked chip with no remove control, and the form still submits that channel. An optional in-app channel can be removed and added again.
+- `notifications.update_preferences` with a channel and no `enabled` leaves that channel row unchanged.
+
+### Upgrade notes
+- No migration. Callers can omit `enabled` when they are not changing a channel. A required channel on the settings page is no longer a removable select chip.
+
 ## [0.22.0] - 2026-11-30
 
 ### Added

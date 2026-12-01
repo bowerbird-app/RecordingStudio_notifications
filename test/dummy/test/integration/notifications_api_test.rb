@@ -290,6 +290,28 @@ class NotificationsApiTest < ActionDispatch::IntegrationTest
     )
   end
 
+  test "preferences update without enabled leaves the channel row unchanged" do
+    preference = RecordingStudioNotifications::Preference.set!(
+      recipient: @actor,
+      notification_type: :page_comment,
+      channel: :email,
+      enabled: true
+    )
+
+    patch "#{API_ROOT}/notifications/preferences",
+          headers: bearer_headers(@issued.fetch(:token)),
+          params: { notification_type: "page_comment", channel: "email" },
+          as: :json
+
+    assert_response :success
+    assert preference.reload.enabled?
+    email_row = response.parsed_body.fetch("records").find do |row|
+      row["channel"] == "email" && row["notification_type"] == "page_comment"
+    end
+    assert email_row
+    assert_equal true, email_row.fetch("enabled")
+  end
+
   test "denied actor cannot read or change notifications" do
     RecordingStudio::Access.where(id: @issued.fetch(:access_recording).recordable_id).update_all(role: "")
     refute RecordingStudioAccessible.authorized?(
