@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.2] - 2026-12-01
+
 ### Fixed
 - The notification show subtitle uses the registered type label (`types.<key>`, then the label passed to `register`) instead of a humanized type key.
 - English copy includes `categories.system`. The built-in generic type uses that category, and `types.generic` is its label.
@@ -18,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed unused keys `layout.title`, `menu.see_all`, and `admin.notifications_over_time.series`. The menu footer stays Flatpack's see-all label. The over-time chart series name stays `admin.notification_activity.series`.
 
 ### Upgrade notes
+- Bump to `0.22.2`. No migration.
 - Host locales that copied `inbox.count`, `inbox.unread`, or `inbox.unread_aria` as one string need `one` and `other`.
 - Override `formats.compact_day`, `formats.compact_month`, and `formats.compact_day_with_year` to change date order.
 - Drop `layout.title`, `menu.see_all`, and `admin.notifications_over_time.series` from host locale files.
@@ -809,7 +812,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.2...HEAD
+[0.22.2]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.1...v0.22.2
 [0.22.1]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.0...v0.22.1
 [0.22.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.21.2...v0.22.0
 [0.21.2]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.21.1...v0.21.2
