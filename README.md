@@ -340,13 +340,15 @@ The host layout must include its normal `javascript_importmap_tags` and a Stimul
 
 ## Internationalization
 
-The engine ships English defaults in `config/locales/en.yml` under `recording_studio.notifications.*`. Rails engines load `config/locales` automatically; this gem does not append to `I18n.load_path` in an initializer (that would re-add English after the host and wipe host overrides). Menu chrome, inbox, settings, flashes, channel/cadence labels, relative-time period labels, validation messages, badge overflow, and Admin All notifications chrome resolve those keys at request time (Admin column headers stay literal English).
+The engine ships English defaults in `config/locales/en.yml` under `recording_studio.notifications.*`. Rails engines load `config/locales` automatically; this gem does not append to `I18n.load_path` in an initializer (that would re-add English after the host and wipe host overrides). Menu chrome, inbox, settings, flashes, channel and cadence labels, category names, the notification show subtitle, compact date formats, badge overflow, and Admin chrome other than table column headers resolve those keys at request time. Admin column headers stay literal English.
+
+Inbox counts (`inbox.count`, `inbox.unread`, `inbox.unread_aria`) use `one` and `other`. `inbox.heading` interpolates those phrases. Compact dates read `formats.compact_day` (`%b %-d`), `formats.compact_month` (`%b %Y`), and `formats.compact_day_with_year` (`%b %-d, %Y`). Override those strings to change the order. The show subtitle looks up `types.<key>` and falls back to the label passed to `register`. The built-in generic type uses `categories.system` and `types.generic`.
 
 Other languages are the host's job. Copy the same keys into `config/locales/<locale>.yml` and list that locale in `config.i18n.available_locales`. A host key with the same name overrides the English default. The dummy app's `test/dummy/config/locales/fr.yml` is a complete French override you can copy.
 
 `RecordingStudio_Internationalization` is optional and a host dependency. This gem does not declare it. Hosts that want a language selector add that gem themselves.
 
-Notification titles and bodies stored in the database are written by other gems or people. This gem leaves that data untranslated. Host-registered type labels and Accessible action labels stay caller-owned English.
+Notification titles and bodies stored in the database stay as written. Accessible action labels stay English at registration. A host translates a show subtitle with `types.<key>`; without that key the subtitle is the registered label.
 
 Menu arguments that already accept custom text (`bell_label`, `empty_text`) still override the locale default, including `nil`.
 

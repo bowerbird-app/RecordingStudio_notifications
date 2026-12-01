@@ -133,6 +133,23 @@ class InboxGroupingTest < Minitest::Test
     assert_equal "Jul 2026", monthly_group.period_label
   end
 
+  def test_heading_count_uses_one_and_other
+    one = grouping(
+      [notification(id: "1", type: :page_comment, at: Time.utc(2026, 7, 3, 12))],
+      cadence: :daily
+    ).call.first.groups.first
+    two = grouping(
+      [
+        notification(id: "1", type: :page_comment, at: Time.utc(2026, 7, 3, 12)),
+        notification(id: "2", type: :page_comment, at: Time.utc(2026, 7, 3, 11))
+      ],
+      cadence: :daily
+    ).call.first.groups.first
+
+    assert_equal "Jul 3 · 1 unread · 1 notification", one.heading
+    assert_equal "Jul 3 · 2 unread · 2 notifications", two.heading
+  end
+
   def test_legacy_type_definition_without_cadence_metadata_defaults_to_individual
     legacy_type = Struct.new(:key, :label).new(:legacy_notification, "Legacy notifications")
     registry = RecordingStudioNotifications.notification_types

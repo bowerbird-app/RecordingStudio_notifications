@@ -37,25 +37,28 @@ fr:
         label: Langue
         submit: Changer de langue
     notifications:
-      layout:
-        title: Notifications
       navigation:
         home: Accueil
       menu:
         title: Notifications
         title_with_count: "Notifications (%{count})"
         empty: Aucune notification récente
-        see_all: Voir toutes les notifications
       inbox:
         title: Notifications
         clear_all: Tout effacer
         settings: Réglages
         empty: Pas encore de notifications.
         loading: Chargement des notifications…
-        unread_aria: "%{count} notifications non lues"
-        unread: "%{count} non lue"
+        unread_aria:
+          one: "%{count} notification non lue"
+          other: "%{count} notifications non lues"
+        unread:
+          one: "%{count} non lue"
+          other: "%{count} non lues"
         all_read: Tout lu
-        count: "%{count} notifications"
+        count:
+          one: "%{count} notification"
+          other: "%{count} notifications"
         heading: "%{period} · %{unread} · %{count}"
         period_range: "%{start} – %{end}"
         overflow: "9+"
@@ -113,6 +116,12 @@ fr:
         page: Page
         workspace: Espace
         system: Système
+      types:
+        generic: Notification générique
+      formats:
+        compact_day: "%-d %b"
+        compact_month: "%b %Y"
+        compact_day_with_year: "%-d %b %Y"
       admin:
         failed_deliveries:
           title: Envois ratés
@@ -155,7 +164,6 @@ fr:
         notifications_over_time:
           title: Notifications dans le temps
           info: Nouvelles notifications chaque jour.
-          series: Notifications
         top_notification_types:
           title: Types les plus fréquents
           info: Les cinq types avec le plus de notifications sur cette période.

@@ -1,5 +1,5 @@
 <% notifications_page_heading :title, @notification.title %>
-<% notifications_page_heading :subtitle, @notification.notification_type.humanize %>
+<% notifications_page_heading :subtitle, notification_type_label(@notification) %>
 <% flat_pack_page_nav(
      round: true,
      style: :default,

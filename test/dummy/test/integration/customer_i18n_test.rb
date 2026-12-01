@@ -93,6 +93,47 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     assert_includes payload.fetch("menu_html"), "Notifications"
   end
 
+  test "show subtitle uses the registered type label and a host translation" do
+    RecordingStudioNotifications.notification_types.register(
+      :show_subtitle_kind,
+      label: "Quiet ping",
+      scope: :global,
+      default_channels: [:in_app],
+      available_channels: [:in_app],
+      allowed_cadences: [:individual],
+      default_cadence: :individual
+    )
+    notification = RecordingStudioNotifications.notify(
+      notification_type: :show_subtitle_kind,
+      recipient: @user,
+      title: "A quiet ping",
+      deliver_later: false,
+      idempotency_key: "show-subtitle-#{SecureRandom.uuid}"
+    )
+
+    get "/notifications/notifications/#{notification.id}"
+
+    assert_response :success
+    assert_select "p", text: "Quiet ping"
+    refute_includes response.body, "Show subtitle kind"
+
+    I18n.backend.store_translations(
+      :en,
+      recording_studio: { notifications: { types: { show_subtitle_kind: "Soft ping" } } }
+    )
+
+    get "/notifications/notifications/#{notification.id}"
+
+    assert_response :success
+    assert_select "p", text: "Soft ping"
+    refute_includes response.body, "Quiet ping"
+  ensure
+    I18n.backend.store_translations(
+      :en,
+      recording_studio: { notifications: { types: { show_subtitle_kind: "Quiet ping" } } }
+    )
+  end
+
   test "menu component text overrides still win" do
     html = ApplicationController.render(
       partial: "recording_studio_notifications/notifications/menu_component",

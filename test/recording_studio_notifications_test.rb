@@ -121,6 +121,8 @@ class RecordingStudioNotificationsTest < Minitest::Test
     helper = File.read(File.expand_path("../app/helpers/recording_studio_notifications/notifications_helper.rb",
                                         __dir__))
     assert_includes show_view, "notifications_page_heading :title, @notification.title"
+    assert_includes show_view, "notification_type_label(@notification)"
+    refute_includes show_view, "notification_type.humanize"
     refute_includes show_view, "ERB::Util.html_escape"
     refute_includes show_view, "html_safe"
     assert_includes helper, "content_for(slot, text.to_s, flush: true)"
