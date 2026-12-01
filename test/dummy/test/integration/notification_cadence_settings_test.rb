@@ -61,6 +61,8 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'name="cadences[required_settings_cadence_test]"'
     settings_section = response.body[/Settings cadence test.*?<\/section>/m, 0]
     assert settings_section
+    optional_chip = Nokogiri::HTML.fragment(settings_section).at_css("[data-flat-pack--select-target='chipsContainer'] [data-value='in_app']")
+    assert optional_chip&.at_css("[data-action*='removeChip']")
     assert_includes settings_section, 'value="__none__"'
     refute_includes settings_section, 'disabled="disabled" data-action="flat-pack--select#toggle"'
     refute_includes settings_section, 'name="preferences[settings_cadence_test][]" value="in_app" disabled'
@@ -80,7 +82,6 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
     refute_match(/role="option"[^>]*data-value="in_app"/, system_section)
     refute_match(/data-value="in_app"[^>]*role="option"/, system_section)
     refute_includes system_section, 'disabled="disabled" data-action="flat-pack--select#toggle"'
-    refute_includes system_section, 'data-flat-pack--select-target="chip" data-value="in_app"'
   end
 
   test "settings persist none when no channel is required" do
@@ -154,12 +155,16 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
   private
 
   def assert_required_channel_chip(section, type_key)
-    chip = section[/data-required-channel="in_app">.*?<\/span>/m, 0]
-    assert chip, "expected a locked in_app chip in #{type_key}"
-    assert_includes chip, %(name="preferences[#{type_key}][]" value="in_app")
-    assert_includes chip, "In app"
-    refute_includes chip, "removeChip"
-    refute_includes chip, "fp-chip-remove"
-    refute_includes section, 'data-flat-pack--select-target="chip" data-value="in_app"'
+    document = Nokogiri::HTML.fragment(section)
+    select = document.at_css("[data-controller~='flat-pack--select']")
+    container = select.at_css("[data-flat-pack--select-target='chipsContainer']")
+    chip = container.at_css("[data-required-channel='in_app']")
+    assert chip, "expected a locked in_app chip inside the select for #{type_key}"
+    assert_equal "chip", chip["data-flat-pack--select-target"]
+    assert_equal "in_app", chip["data-value"]
+    assert_includes chip.text, "In app"
+    assert_nil chip.at_css("[data-action*='removeChip']")
+    assert select.at_css("input[type='hidden'][value='in_app']")
+    assert_nil document.at_css("[role='option'][data-value='in_app']")
   end
 end

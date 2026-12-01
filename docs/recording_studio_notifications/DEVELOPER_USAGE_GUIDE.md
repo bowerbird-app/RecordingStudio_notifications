@@ -388,7 +388,7 @@ Open behavior:
 
 ## 11. Channel Preferences
 
-Users can manage optional channel preferences per notification type in settings. A required channel is a locked chip with no remove control, and the form still submits it.
+Users can manage optional channel preferences per notification type in settings. A required channel is a locked chip inside the channel select, with no remove control, and the form still submits it.
 
 Routes:
 

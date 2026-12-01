@@ -638,7 +638,7 @@ Inbox lists the signed-in person's notifications for this workspace, plus notifi
 
 Show, mark read, mark unread, and archive return not found for a missing row, an archived row, a row with the inbox turned off, another person's row, or a row in another workspace. Unarchive puts an archived inbox row back, using the same id. A row the person is not allowed to see returns forbidden.
 
-Preferences lists the channel and cadence rows saved for that person. The rows cover every workspace. Update preferences changes one optional channel, one cadence, or both. Copy `notification_type` from a preferences record. The bundled channel is `in_app`. Leave `enabled` out and that channel row stays as it is. Cadence values are `individual`, `daily`, `every_other_day`, `weekly`, `biweekly`, and `monthly`. A type may reject some of those. A required channel is always delivered, and a preference cannot turn it off. On settings, a required channel is a locked chip with no remove control, and the form still submits it.
+Preferences lists the channel and cadence rows saved for that person. The rows cover every workspace. Update preferences changes one optional channel, one cadence, or both. Copy `notification_type` from a preferences record. The bundled channel is `in_app`. Leave `enabled` out and that channel row stays as it is. Cadence values are `individual`, `daily`, `every_other_day`, `weekly`, `biweekly`, and `monthly`. A type may reject some of those. A required channel is always delivered, and a preference cannot turn it off. On settings, a required channel is a locked chip inside the channel select, with no remove control, and the form still submits it.
 
 `notify` and `notify_each` stay host emit. HTML clear-all is not an API endpoint.
 

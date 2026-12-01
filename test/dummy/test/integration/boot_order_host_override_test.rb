@@ -27,8 +27,7 @@ class BootOrderHostOverrideTest < ActionDispatch::IntegrationTest
     get "/notifications/settings"
 
     assert_response :success
-    assert_includes response.body, "HOST This channel can&#39;t be removed"
-    refute_includes response.body, ">This channel can&#39;t be removed<"
-    refute_includes response.body, ">This channel can't be removed<"
+    assert_includes response.body, %(data-tooltip="#{HOST_TOOLTIP}")
+    refute_includes response.body, 'data-tooltip="This channel can\'t be removed"'
   end
 end

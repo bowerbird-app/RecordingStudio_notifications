@@ -27,6 +27,41 @@
       z-index: 40;
     }
 
+    .rsn-required-channel-chip {
+      cursor: help;
+      position: relative;
+    }
+
+    .rsn-required-channel-chip::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: calc(100% + 0.5rem);
+      left: 50%;
+      z-index: 50;
+      width: max-content;
+      max-width: var(--tooltip-max-width, 16rem);
+      padding: var(--tooltip-padding-y, 0.375rem) var(--tooltip-padding-x, 0.625rem);
+      border-radius: var(--tooltip-radius, 0.375rem);
+      border: 1px solid var(--tooltip-border-color, var(--surface-border-color));
+      background: var(--tooltip-background-color, var(--surface-content-color));
+      color: var(--tooltip-text-color, var(--surface-background-color));
+      box-shadow: var(--tooltip-shadow, 0 10px 15px -3px rgb(0 0 0 / 0.1));
+      font-size: var(--tooltip-font-size, 0.875rem);
+      font-weight: 500;
+      line-height: 1.25;
+      white-space: normal;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(-50%) translateY(0.25rem);
+      transition: opacity 150ms ease, transform 150ms ease;
+    }
+
+    .rsn-required-channel-chip:hover::after,
+    .rsn-required-channel-chip:focus-visible::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
     .rsn-settings-type-list {
       gap: 2.5rem;
     }
@@ -55,35 +90,7 @@
                   <h2 class="text-sm font-semibold text-[var(--surface-content-color)]"><%= type.label %></h2>
                   <div class="mt-3 grid gap-4 md:grid-cols-2">
                     <% if channel_configurable?(type) %>
-                      <div class="flex flex-col gap-2">
-                        <% if type.required_channels.any? %>
-                          <div class="flex flex-wrap gap-1">
-                            <% type.required_channels.each do |channel| %>
-                              <span data-required-channel="<%= channel %>">
-                                <%= tag.input type: "hidden", name: "preferences[#{type.key}][]", value: channel %>
-                                <%= render FlatPack::Tooltip::Component.new(text: notifications_t("settings.required_channel_tooltip")) do %>
-                                  <%= render FlatPack::Chip::Component.new(
-                                        text: notifications_t("channels.#{channel}", default: channel.to_s.humanize),
-                                        size: :sm,
-                                        removable: false
-                                      ) %>
-                                <% end %>
-                              </span>
-                            <% end %>
-                          </div>
-                        <% end %>
-                        <%= render FlatPack::Select::Component.new(
-                          name: "preferences[#{type.key}]",
-                          options: @channel_select_options.fetch(type.key),
-                          label: notifications_t("settings.channel"),
-                          placeholder: (type.optional_channels.any? ? notifications_t("settings.placeholder_search") : notifications_t("settings.placeholder_required")),
-                          searchable: true,
-                          multiple: true,
-                          disabled: type.optional_channels.empty?,
-                          value: @selected_channels.fetch(type.key),
-                          class: "w-full"
-                        ) %>
-                      </div>
+                      <%= notification_channel_select(type) %>
                     <% end %>
 
                     <% if cadence_selectable?(type) %>

@@ -444,11 +444,14 @@ class NotificationAcceptanceTest < Minitest::Test
     refute_includes controller, "channel_settings_help_text"
     refute_includes controller, "required_channels_by_type"
     assert_includes controller, 'Copy.t("channels.none"'
+    channel_select = File.read(File.expand_path("../app/helpers/recording_studio_notifications/channel_select_helper.rb", __dir__))
     refute_includes settings, "(required)"
-    refute_includes settings, "rsn-required-channel-chip"
-    assert_includes settings, "FlatPack::Chip::Component"
-    assert_includes settings, "removable: false"
-    assert_includes settings, "data-required-channel"
+    assert_includes settings, "rsn-required-channel-chip"
+    assert_includes settings, "notification_channel_select(type)"
+    assert_includes channel_select, "chipsContainer"
+    assert_includes channel_select, "FlatPack::Chip::Component"
+    assert_includes channel_select, "removable: false"
+    assert_includes channel_select, "data-required-channel"
     refute_includes controller_js, "removeRequiredOptions"
     refute_includes controller_js, "decorateRequiredChips"
     assert_includes settings, "recording-studio-notifications--notification-settings"
@@ -460,7 +463,7 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes accordion_open, "dataset.flatPackAccordionOpen"
     refute_includes settings, "recording_studio_notifications__notification_settings_required_channels_value"
     refute_includes settings, "recording_studio_notifications__notification_settings_required_channel_tooltip_value"
-    assert_includes settings, 'notifications_t("settings.required_channel_tooltip")'
+    assert_includes channel_select, 'notifications_t("settings.required_channel_tooltip")'
     refute_includes controller_js, "requiredChannelTooltipValue"
     refute_includes controller_js, "This channel can't be removed"
     assert_includes routes, "resource :settings"
@@ -468,15 +471,16 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes settings, "FlatPack::Accordion::Component.new"
     assert_includes settings, 'accordion.item(id: "settings-category-#{category}"'
     assert_includes settings, "FlatPack::Select::Component.new"
+    assert_includes channel_select, "FlatPack::Select::Component.new"
     assert_includes settings, "@notification_type_groups.each do |category, types|"
     assert_includes settings, 'notifications_t("categories.#{category}"'
-    assert_includes settings, 'notifications_t("settings.placeholder_required")'
-    assert_includes settings, "disabled: type.optional_channels.empty?"
+    assert_includes channel_select, 'notifications_t("settings.placeholder_required")'
+    assert_includes channel_select, "disabled: type.optional_channels.empty?"
     refute_includes settings, "help_text:"
-    assert_includes settings, "multiple: true"
-    assert_includes settings, "searchable: true"
+    assert_includes channel_select, "multiple: true"
+    assert_includes channel_select, "searchable: true"
     assert_includes settings, 'name: "cadences[#{type.key}]"'
-    assert_includes settings, 'notifications_t("settings.channel")'
+    assert_includes channel_select, 'notifications_t("settings.channel")'
     assert_includes settings, 'notifications_t("settings.frequency")'
     refute_includes settings, 'notifications_t("settings.cadence_help")'
     assert_includes settings, "mt-3 grid gap-4 md:grid-cols-2"
