@@ -1,0 +1,185 @@
+# frozen_string_literal: true
+
+require "test_helper"
+require "devise/test/integration_helpers"
+
+class NotificationBellShellTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
+  setup do
+    @owner = User.create!(
+      email: "bell-shell-owner-#{SecureRandom.uuid}@example.test",
+      password: "Password123!",
+      password_confirmation: "Password123!"
+    )
+    @viewer = User.create!(
+      email: "bell-shell-viewer-#{SecureRandom.uuid}@example.test",
+      password: "Password123!",
+      password_confirmation: "Password123!"
+    )
+    Current.actor = @owner
+    @root = root_for("0 bell shell #{SecureRandom.hex(4)}")
+    @other_root = root_for("1 bell shell other #{SecureRandom.hex(4)}")
+    @denied_root = root_for("9 bell shell denied #{SecureRandom.hex(4)}")
+    bootstrap_owner!(@root, @owner)
+    bootstrap_owner!(@other_root, @owner)
+    bootstrap_owner!(@denied_root, @owner)
+    grant!(@root, @viewer, :view)
+    grant!(@other_root, @viewer, :view)
+
+    @read_title = "Read mention #{SecureRandom.hex(4)}"
+    notify(@root, "Unread one #{SecureRandom.hex(4)}")
+    notify(@root, "Unread two #{SecureRandom.hex(4)}")
+    notify(@root, @read_title, read: true)
+    notify(@other_root, "Other root #{SecureRandom.hex(4)}")
+    notify(@denied_root, "Denied root #{SecureRandom.hex(4)}")
+    notify_rootless("Rootless #{SecureRandom.hex(4)}")
+
+    @original_scope = RecordingStudioNotifications.configuration.default_inbox_scope
+    Current.actor = nil
+    sign_in @viewer
+    switch_to_root!(@root)
+  end
+
+  teardown do
+    Current.actor = nil
+    RecordingStudioNotifications.configuration.default_inbox_scope = @original_scope if @original_scope
+  end
+
+  test "the bell shell shows the current root unread count in the page html" do
+    get "/"
+
+    assert_response :success
+    assert_bell_count(3)
+    assert_select "[data-controller=?]", "recording-studio-notifications--notification-polling"
+
+    get "/notifications/notifications/menu.json", params: { limit: 5 }
+
+    assert_response :success
+    assert_equal 3, JSON.parse(response.body).fetch("unread_count")
+  end
+
+  test "a notification on a root the viewer cannot access is left out of the shell count" do
+    RecordingStudioNotifications.configuration.default_inbox_scope = "all"
+
+    get "/"
+
+    assert_response :success
+    assert_bell_count(4)
+
+    get "/notifications/notifications/menu.json", params: { limit: 25 }
+
+    assert_equal 4, JSON.parse(response.body).fetch("unread_count")
+  end
+
+  test "zero unread renders the bell without a count badge" do
+    quiet = User.create!(
+      email: "bell-shell-quiet-#{SecureRandom.uuid}@example.test",
+      password: "Password123!",
+      password_confirmation: "Password123!"
+    )
+    sign_in quiet
+
+    get "/"
+
+    assert_response :success
+    assert_select "button[aria-label='Notifications']", count: 1
+    assert_select "button[aria-label='Notifications'] span[aria-hidden='true']", count: 0
+  end
+
+  test "the fallback shell does not use a plain unread count" do
+    scope = RecordingStudioNotifications::Services::InboxScope
+    RecordingStudioNotifications.configuration.default_inbox_scope = "all"
+
+    without_sql_root_ids do
+      plain = scope.unread_count(
+        scope.relation(recipient: @viewer, actor: @viewer, root_recording: @root, inbox_scope: "all")
+      )
+      assert_equal 5, plain
+
+      queries = []
+      callback = lambda { |*, payload| queries << payload[:sql].to_s }
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { get "/" }
+
+      assert_response :success
+      assert_select "button[aria-label='Notifications']", count: 1
+      assert_select "button[aria-label='Notifications'] span[aria-hidden='true']", count: 0
+      refute_includes response.body, "Notifications, #{plain} unread"
+      assert queries.none? { |sql|
+        sql.match?(/COUNT/i) && sql.include?("recording_studio_notifications_notifications")
+      }
+    end
+  end
+
+  private
+
+  def without_sql_root_ids
+    RecordingStudioAccessible.define_singleton_method(:authorized_root_recording_ids_supported?) { false }
+    yield
+  ensure
+    RecordingStudioAccessible.singleton_class.remove_method(:authorized_root_recording_ids_supported?)
+  end
+
+  def assert_bell_count(count)
+    assert_select "button[aria-label=?]", "Notifications, #{count} unread", count: 1 do
+      assert_select "span[aria-hidden='true']", text: count.to_s, count: 1
+    end
+  end
+
+  def notify(root, title, read: false)
+    notification = RecordingStudioNotifications::Notification.create!(
+      recipient: @viewer,
+      actor: @owner,
+      notification_type: :mention,
+      title: title,
+      root_recording: root
+    )
+    notification.mark_read! if read
+    notification
+  end
+
+  def notify_rootless(title)
+    RecordingStudioNotifications::Notification.create!(
+      recipient: @viewer,
+      actor: @owner,
+      notification_type: :system_announcement,
+      title: title
+    )
+  end
+
+  def root_for(name)
+    RecordingStudio.create_root_recording!(Workspace.create!(name: name), actor: @owner)
+  end
+
+  def bootstrap_owner!(recording, actor)
+    result = RecordingStudioAccessible.bootstrap_owner_access!(recording: recording, actor: actor)
+    raise result.error if result.failure?
+  end
+
+  def grant!(recording, actor, role)
+    return if RecordingStudioAccessible.authorized?(actor: actor, recording: recording, role: role)
+
+    original = RecordingStudioAccessible.configuration.access_management_authorizer
+    RecordingStudioAccessible.configuration.access_management_authorizer = ->(**) { true }
+    result = RecordingStudioAccessible.grant_access(
+      recording: recording,
+      actor: actor,
+      role: role,
+      manager_actor: @owner
+    )
+    raise result.error if result.failure?
+  ensure
+    RecordingStudioAccessible.configuration.access_management_authorizer = original
+  end
+
+  def switch_to_root!(root)
+    ensure_switch_page_view!(@viewer)
+    patch "/recording_studio_root_switchable/v1/root_switch", params: {
+      scope: "all_workspaces",
+      root_switch: {
+        root_recording_id: root.id,
+        return_to: "/"
+      }
+    }
+  end
+end
