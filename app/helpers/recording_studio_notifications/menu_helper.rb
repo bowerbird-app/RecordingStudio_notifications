@@ -28,15 +28,10 @@ module RecordingStudioNotifications
                       :div,
                       data: { "recording-studio-notifications--notification-polling-target": "content" }
                     ) do
-                      render(
-                        partial: "recording_studio_notifications/notifications/menu_component",
-                        locals: {
-                          unread_count: unread_count,
-                          notifications: [],
-                          see_all_href: recording_studio_notifications.notifications_path,
-                          bell_label: Copy.t("menu.title", default: "Notifications"),
-                          empty_text: Copy.t("menu.empty", default: "No recent notifications")
-                        }
+                      notification_menu_shell(
+                        unread_count: unread_count,
+                        see_all_href: recording_studio_notifications.notifications_path,
+                        bell_label: Copy.t("menu.title", default: "Notifications")
                       )
                     end
                   ])

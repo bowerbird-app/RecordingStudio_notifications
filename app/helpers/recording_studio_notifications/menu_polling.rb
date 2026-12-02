@@ -18,6 +18,24 @@ module RecordingStudioNotifications
       data
     end
 
+    def notification_menu_shell(unread_count:, see_all_href:, bell_label:)
+      rendered = render(
+        partial: "recording_studio_notifications/notifications/menu_component",
+        locals: {
+          unread_count: unread_count,
+          notifications: [],
+          see_all_href: see_all_href,
+          bell_label: bell_label
+        }
+      )
+      fragment = Nokogiri::HTML::DocumentFragment.parse(rendered.to_s)
+      panel = fragment.at_css("[data-controller~='flat-pack--popover'] > div")
+      return rendered unless panel
+
+      panel.inner_html = notification_menu_loading_state.to_s
+      fragment.to_html.html_safe
+    end
+
     def notification_menu_loading_state
       return "".html_safe unless defined?(FlatPack::Spinner::Component)
 

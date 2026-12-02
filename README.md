@@ -328,7 +328,7 @@ end
 <%= recording_studio_notifications_async_menu(recipient: current_user, limit: 5) %>
 ```
 
-The helper renders FlatPack's `Notification::Component` with the viewer's unread count in the badge. The menu list loads the first time the bell opens. Later opens reuse that list, and the next open loads it again when the unread count has changed. A spinner shows in the menu while that list loads. Polling fetches the unread count only, at `config.polling_interval_seconds` (60 seconds by default), and does not load the menu. The count uses `config.default_inbox_scope` (default `current_root`) for the signed-in viewer. When Accessible can list viewable roots in SQL, the badge is `InboxScope.unread_count` in the page HTML. Otherwise the badge stays empty until one count request, so the shell does not count a root the viewer cannot see. That request and the poll use the same access check as the menu: `InboxScope.unread_count` on the SQL path, and `InboxScope.unread_total` after the per-row visible check otherwise. The helper returns nothing for a blank recipient.
+The helper renders FlatPack's `Notification::Component` with the viewer's unread count in the badge. The bell opens on a loading spinner. The first open requests the menu. Later opens reuse that list, and the next open requests it again when the unread count has changed. The response replaces the spinner with the list, or with the empty message when there are no items. A failed request leaves the spinner, and the next open tries again. Polling fetches the unread count only, at `config.polling_interval_seconds` (60 seconds by default), and does not load the menu. The count uses `config.default_inbox_scope` (default `current_root`) for the signed-in viewer. When Accessible can list viewable roots in SQL, the badge is `InboxScope.unread_count` in the page HTML. Otherwise the badge stays empty until one count request, so the shell does not count a root the viewer cannot see. That request and the poll use the same access check as the menu: `InboxScope.unread_count` on the SQL path, and `InboxScope.unread_total` after the per-row visible check otherwise. The helper returns nothing for a blank recipient.
 
 The polling controller is shipped by the engine as `recording-studio-notifications--notification-polling`. The installer adds this to a standard `app/javascript/controllers/index.js`; apps with a custom controller loader must add:
 
@@ -534,7 +534,7 @@ Notification type scopes are:
 
 `config.layout` defaults to `nil`, which follows `RecordingStudio.configuration.layout` and then `"recording_studio/default_layout"`. Set a layout name, `false`, or `->(controller:) { ... }`. That default layout does not set `lang` or `dir`.
 
-The top-nav bell shows the unread count in the page HTML when Accessible can list viewable roots in SQL. The menu list loads the first time the bell opens. Polling on `config.polling_interval_seconds` (default: 60 seconds) fetches the unread count only.
+The top-nav bell shows the unread count in the page HTML when Accessible can list viewable roots in SQL. The menu opens on a loading spinner and requests the list the first time the bell opens. The empty message appears only when that request returns no items. Polling on `config.polling_interval_seconds` (default: 60 seconds) fetches the unread count only.
 
 To add the menu to a host layout, include the engine helper and render it for the signed-in recipient:
 
