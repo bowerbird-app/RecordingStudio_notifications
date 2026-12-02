@@ -505,6 +505,7 @@ class NotificationAcceptanceTest < Minitest::Test
     tailwind = File.read(File.expand_path("../test/dummy/app/assets/tailwind/application.css", __dir__))
     controllers_index = File.read(File.expand_path("../test/dummy/app/javascript/controllers/index.js", __dir__))
     menu_helper = File.read(File.expand_path("../app/helpers/recording_studio_notifications/menu_helper.rb", __dir__))
+    menu_helper += File.read(File.expand_path("../app/helpers/recording_studio_notifications/menu_polling.rb", __dir__))
     menu_partial = File.read(File.expand_path("../app/views/recording_studio_notifications/notifications/_menu_component.html.erb",
                                               __dir__))
     polling_controller = File.read(File.expand_path(
@@ -519,13 +520,17 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes menu_helper, "recording-studio-notifications--notification-polling-url-value"
     assert_includes menu_helper, "recording-studio-notifications--notification-polling-interval-value"
     assert_includes menu_helper, "recording-studio-notifications--notification-polling-limit-value"
+    assert_includes menu_helper, "recording-studio-notifications--notification-polling-count-known-value"
+    assert_includes menu_helper, "menu.loading"
     assert_includes menu_partial, "FlatPack::Notification::Component"
     assert_includes menu_partial, "href: see_all_href"
     refute_includes menu_partial, "url: see_all_href"
     refute_includes helper, "def recording_studio_accessible_avatars"
-    assert_includes polling_controller, "this.refresh()"
+    assert_includes polling_controller, "this.refreshCount()"
+    assert_includes polling_controller, "this.loadMenu()"
+    assert_includes polling_controller, "count_only"
     assert_includes polling_controller, "setInterval"
-    assert_includes polling_controller, "polling_interval_seconds"
+    refute_includes polling_controller, "this.refresh()"
     assert_includes controllers_index, 'lazyLoadControllersFrom("controllers/recording_studio_notifications", application)'
     assert_includes top_nav, "dummy_language_selector"
     assert_includes top_nav, "recording_studio_notifications_menu"

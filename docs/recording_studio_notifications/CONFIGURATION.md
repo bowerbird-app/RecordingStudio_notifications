@@ -39,7 +39,7 @@ This does the following:
 | `deliver_later` | Boolean | `true` | Whether deliveries enqueue via ActiveJob by default. |
 | `queue_name` | Symbol/String | `:default` | Queue used by notification delivery jobs. |
 | `raise_on_delivery_error` | Boolean | `false` | If true, delivery exceptions bubble; if false, errors are captured/logged. |
-| `polling_interval_seconds` | Integer | `60` | Polling cadence for async notification menu refresh. |
+| `polling_interval_seconds` | Integer | `60` | Polling cadence for the unread count. The menu list loads when the bell opens. |
 | `rollup_reservation_timeout` | ActiveSupport duration | `15.minutes` | Releases an interrupted rollup reservation for a later scheduler retry. |
 | `rollup_delivery_enabled` | Boolean | `false` | Enables scheduled external rollup dispatch after channel adapters and scheduler are ready. |
 | `unsubscribe_expires_in` | ActiveSupport duration | `1.year` | Lifetime of a signed public unsubscribe link. The link only turns one optional channel off. |
@@ -292,10 +292,12 @@ A scope with no block arguments is called with none. Any other scope receives on
 
 ## Notification Menu Polling
 
-The top-nav notification menu is hydrated asynchronously after page load and then polled.
+The top-nav bell shows the unread count in the page when Accessible can list viewable roots in SQL. The menu list loads the first time the bell opens. Polling fetches the unread count only.
 
-- Endpoint: `/notifications/menu.json` (under your mount path)
-- Payload includes unread count, recent items, and rendered menu HTML.
+- Menu endpoint: `/notifications/menu.json` (under your mount path)
+- Count endpoint: the same URL with `count_only=1`
+- The menu payload includes the unread count, recent items, and rendered menu HTML.
+- The count payload is the unread count only. On the SQL path it is `InboxScope.unread_count`. Without SQL root ids it is `InboxScope.unread_total` after the per-row visible check.
 - Poll interval is controlled by `polling_interval_seconds`.
 - Non-positive values are normalized to `60` seconds.
 

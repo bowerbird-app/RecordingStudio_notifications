@@ -2,36 +2,44 @@
 
 module RecordingStudioNotifications
   module MenuHelper
+    include MenuPolling
+
     def recording_studio_notifications_async_menu(recipient:, limit: 5)
       return if recipient.blank?
 
-      interval_seconds = normalized_polling_interval
+      count_known = Services::InboxScope.authorized_root_recording_ids_supported?
+      unread_count = count_known ? shell_unread_count(recipient) : 0
 
       content_tag(
         :div,
-        data: {
-          controller: "recording-studio-notifications--notification-polling",
-          "recording-studio-notifications--notification-polling-url-value":
-            recording_studio_notifications.menu_notifications_path(format: :json),
-          "recording-studio-notifications--notification-polling-interval-value": interval_seconds,
-          "recording-studio-notifications--notification-polling-limit-value": limit
-        }
+        data: polling_menu_data(
+          interval_seconds: normalized_polling_interval,
+          limit: limit,
+          count_known: count_known,
+          unread_count: unread_count
+        )
       ) do
-        content_tag(
-          :div,
-          data: { "recording-studio-notifications--notification-polling-target": "content" }
-        ) do
-          render(
-            partial: "recording_studio_notifications/notifications/menu_component",
-            locals: {
-              unread_count: shell_unread_count(recipient),
-              notifications: [],
-              see_all_href: recording_studio_notifications.notifications_path,
-              bell_label: Copy.t("menu.title", default: "Notifications"),
-              empty_text: Copy.t("menu.empty", default: "No recent notifications")
-            }
-          )
-        end
+        safe_join([
+                    content_tag(
+                      :template,
+                      data: { "recording-studio-notifications--notification-polling-target": "loading" }
+                    ) { notification_menu_loading_state },
+                    content_tag(
+                      :div,
+                      data: { "recording-studio-notifications--notification-polling-target": "content" }
+                    ) do
+                      render(
+                        partial: "recording_studio_notifications/notifications/menu_component",
+                        locals: {
+                          unread_count: unread_count,
+                          notifications: [],
+                          see_all_href: recording_studio_notifications.notifications_path,
+                          bell_label: Copy.t("menu.title", default: "Notifications"),
+                          empty_text: Copy.t("menu.empty", default: "No recent notifications")
+                        }
+                      )
+                    end
+                  ])
       end
     rescue StandardError
       nil

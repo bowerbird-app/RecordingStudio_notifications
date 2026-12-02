@@ -1,0 +1,37 @@
+# frozen_string_literal: true
+
+module RecordingStudioNotifications
+  module MenuPolling
+    private
+
+    def polling_menu_data(interval_seconds:, limit:, count_known:, unread_count:)
+      data = {
+        controller: "recording-studio-notifications--notification-polling",
+        "recording-studio-notifications--notification-polling-url-value":
+          recording_studio_notifications.menu_notifications_path(format: :json),
+        "recording-studio-notifications--notification-polling-interval-value": interval_seconds,
+        "recording-studio-notifications--notification-polling-limit-value": limit,
+        "recording-studio-notifications--notification-polling-count-known-value": (count_known ? "true" : "false"),
+        "recording-studio-notifications--notification-polling-overflow-value": notification_badge_overflow
+      }
+      data["recording-studio-notifications--notification-polling-count-value"] = unread_count if count_known
+      data
+    end
+
+    def notification_menu_loading_state
+      return "".html_safe unless defined?(FlatPack::Spinner::Component)
+
+      render(FlatPack::Stack::Component.new(align: :center, class: "px-4 py-6")) do
+        render(FlatPack::Spinner::Component.new(size: :md, label: Copy.t("menu.loading")))
+      end
+    end
+
+    def notification_badge_overflow
+      return "9+" unless defined?(FlatPack::Copy)
+
+      FlatPack::Copy.t("notification.overflow")
+    rescue StandardError
+      "9+"
+    end
+  end
+end

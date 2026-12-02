@@ -40,7 +40,7 @@ class DocsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: "Configuration & Usage"
     assert_includes response.body, "config.polling_interval_seconds = 60"
     assert_includes response.body, "polling_interval_seconds"
-    assert_includes response.body, "Polling cadence in seconds for async notification menu refresh"
+    assert_includes response.body, "Polling cadence in seconds for the unread count. The menu list loads when the bell opens."
     assert_includes response.body, "Per-Recipient Channel Preferences"
     assert_includes response.body, "Notification Cadences &amp; Digests"
     assert_includes response.body, "allowed_cadences:"

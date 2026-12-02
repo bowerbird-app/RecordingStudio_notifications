@@ -40,6 +40,12 @@ module RecordingStudioNotifications
         rows.count(&:unread?)
       end
 
+      def self.visible_unread_count(relation, &)
+        return unread_count(relation) if authorized_root_recording_ids_supported?
+
+        unread_total(relation, rows(relation, &))
+      end
+
       def self.clear_visible_unread!(relation, &visible)
         unless authorized_root_recording_ids_supported?
           visible_ids = relation.select { |notification| visible.call(notification) }.map(&:id)

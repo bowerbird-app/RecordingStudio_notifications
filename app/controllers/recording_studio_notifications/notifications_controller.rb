@@ -30,22 +30,23 @@ module RecordingStudioNotifications
       @current_root_recording = current_notifications_root_recording
 
       relation = scoped_notifications
-      limit = normalized_menu_limit
-      window = inbox_window(relation, limit:, offset: 0)
-      groups = grouped_notification_sections(window.rows).flat_map(&:groups)
-      recent_groups = groups.sort_by { |group| [group.latest_notification.created_at, group.id] }.reverse.first(limit)
-      payload = recent_groups.map { |group| menu_group_payload(group) }
-      unread_count = window.unread_count
+      if ActiveModel::Type::Boolean.new.cast(params[:count_only])
+        return render json: { unread_count: Services::InboxScope.visible_unread_count(relation) { visible_notification?(_1) } }
+      end
+
+      window = inbox_window(relation, limit: (limit = normalized_menu_limit), offset: 0)
+      ordered = grouped_notification_sections(window.rows).flat_map(&:groups).sort_by { |item| [item.latest_notification.created_at, item.id] }.reverse
+      payload = ordered.first(limit).map { |group| menu_group_payload(group) }
 
       render json: {
-        unread_count: unread_count,
+        unread_count: window.unread_count,
         notifications: payload,
         polling_interval_seconds: RecordingStudioNotifications.configuration.polling_interval_seconds,
         menu_html: render_to_string(
           partial: "recording_studio_notifications/notifications/menu_component",
           formats: [:html],
           locals: {
-            unread_count: unread_count,
+            unread_count: window.unread_count,
             notifications: payload,
             see_all_href: notifications_path,
             bell_label: Copy.t("menu.title", default: "Notifications"),

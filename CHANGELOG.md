@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.4] - 2026-12-02
+
+### Changed
+- The notification menu list loads the first time the bell opens. Later opens reuse it, and the next open loads it again when the unread count has changed. The open menu shows a loading spinner until that list arrives.
+- Polling fetches the unread count only (`GET /notifications/menu.json?count_only=1`). The page does not request the menu on connect. On the SQL path the count is `InboxScope.unread_count`. Without SQL root ids, the badge stays empty in the page and one count request fills it. That count is `InboxScope.unread_total` after the per-row visible check.
+
+### Upgrade notes
+- Bump to `0.22.4`. No migration. `recording_studio_notifications_async_menu` takes the same arguments.
+- A client that expected `menu.json` to return menu HTML on an interval should send `count_only=1` for the count, and request the menu without that param when it needs the list.
+
 ## [0.22.3] - 2026-12-02
 
 ### Changed
@@ -820,7 +830,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.3...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.4...HEAD
+[0.22.4]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.3...v0.22.4
 [0.22.3]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.2...v0.22.3
 [0.22.2]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.1...v0.22.2
 [0.22.1]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.0...v0.22.1

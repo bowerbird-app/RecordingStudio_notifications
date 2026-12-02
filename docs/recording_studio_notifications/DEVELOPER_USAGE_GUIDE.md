@@ -381,9 +381,10 @@ Inbox behavior:
 
 Menu behavior:
 
-- The top-nav polling endpoint returns recent notifications across accessible scope.
-- Endpoint (under mount path): `GET /notifications/menu.json?limit=5`
-- Response includes unread count, recent items, and rendered menu HTML.
+- The menu list loads the first time the bell opens. Endpoint (under mount path): `GET /notifications/menu.json?limit=5`
+- Polling uses `GET /notifications/menu.json?count_only=1` and returns the unread count only.
+- The menu response includes the unread count, recent items, and rendered menu HTML.
+- The count uses `InboxScope.unread_count` when viewable roots are available in SQL. Otherwise it is `InboxScope.unread_total` after the per-row visible check.
 - `limit` defaults to 5 and caps at 25. The unread count still covers notices that are not in that list.
 - With rollup delivery off and root ids in SQL, the menu query is the newest rows up to `limit`. With rollup delivery on, a shown group includes every notice in that group.
 - Without root ids in SQL, `visible_notification?` runs on each candidate before the list is cut.
