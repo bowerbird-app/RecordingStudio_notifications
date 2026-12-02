@@ -52,6 +52,10 @@ class NotificationBellShellTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_bell_count(3)
     assert_select "[data-controller=?]", "recording-studio-notifications--notification-polling"
+    assert_select "[data-recording-studio-notifications--notification-polling-count-known-value=?]", "true"
+    assert_select "[data-recording-studio-notifications--notification-polling-count-value=?]", "3"
+    assert_includes response.body, "Loading notifications"
+    assert_includes response.body, "fp-spinner"
 
     get "/notifications/notifications/menu.json", params: { limit: 5 }
 
@@ -87,6 +91,35 @@ class NotificationBellShellTest < ActionDispatch::IntegrationTest
     assert_select "button[aria-label='Notifications'] span[aria-hidden='true']", count: 0
   end
 
+  test "the count leaves out a root the viewer cannot access" do
+    scope = RecordingStudioNotifications::Services::InboxScope
+    RecordingStudioNotifications.configuration.default_inbox_scope = "all"
+
+    get "/notifications/notifications/menu.json", params: { count_only: 1 }
+
+    assert_response :success
+    assert_count_only(4)
+
+    without_sql_root_ids do
+      plain = scope.unread_count(
+        scope.relation(recipient: @viewer, actor: @viewer, root_recording: @root, inbox_scope: "all")
+      )
+      assert_equal 5, plain
+
+      queries = []
+      callback = lambda { |*, payload| queries << payload[:sql].to_s }
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+        get "/notifications/notifications/menu.json", params: { count_only: 1, inbox_scope: "all" }
+      end
+
+      assert_response :success
+      assert_count_only(4)
+      assert queries.none? { |sql|
+        sql.match?(/COUNT/i) && sql.include?("recording_studio_notifications_notifications")
+      }
+    end
+  end
+
   test "the fallback shell does not use a plain unread count" do
     scope = RecordingStudioNotifications::Services::InboxScope
     RecordingStudioNotifications.configuration.default_inbox_scope = "all"
@@ -104,6 +137,8 @@ class NotificationBellShellTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select "button[aria-label='Notifications']", count: 1
       assert_select "button[aria-label='Notifications'] span[aria-hidden='true']", count: 0
+      assert_select "[data-recording-studio-notifications--notification-polling-count-known-value=?]", "false"
+      assert_select "[data-recording-studio-notifications--notification-polling-count-value]", count: 0
       refute_includes response.body, "Notifications, #{plain} unread"
       assert queries.none? { |sql|
         sql.match?(/COUNT/i) && sql.include?("recording_studio_notifications_notifications")
@@ -112,6 +147,13 @@ class NotificationBellShellTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def assert_count_only(count)
+    payload = JSON.parse(response.body)
+    assert_equal ["unread_count"], payload.keys
+    assert_equal count, payload.fetch("unread_count")
+    refute_includes response.body, "menu_html"
+  end
 
   def without_sql_root_ids
     RecordingStudioAccessible.define_singleton_method(:authorized_root_recording_ids_supported?) { false }

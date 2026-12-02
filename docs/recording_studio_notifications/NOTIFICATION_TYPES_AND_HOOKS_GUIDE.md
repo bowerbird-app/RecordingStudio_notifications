@@ -16,7 +16,7 @@ When someone posts a comment on a Page:
 5. Notification deliveries are queued via ActiveJob.
 6. For in-app channel, delivery marks as delivered.
 7. User clicks a notification, it is marked as read, then user is redirected to the target URL.
-8. Top-nav notification menu hydrates asynchronously and polls `GET /notifications/menu.json`.
+8. The top-nav bell shows the unread count. The menu list loads the first time the bell opens, and polling fetches the unread count from `GET /notifications/menu.json?count_only=1`.
 
 ## 2) Where notification types are registered
 

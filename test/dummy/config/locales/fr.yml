@@ -43,6 +43,7 @@ fr:
         title: Notifications
         title_with_count: "Notifications (%{count})"
         empty: Aucune notification récente
+        loading: Chargement des notifications
       inbox:
         title: Notifications
         clear_all: Tout effacer

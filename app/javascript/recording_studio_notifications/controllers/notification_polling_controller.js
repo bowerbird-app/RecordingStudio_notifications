@@ -1,46 +1,153 @@
 import { Controller } from "@hotwired/stimulus"
 
+const BADGE_CLASS = "absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-[var(--badge-radius)] bg-[var(--color-danger-background-color)] px-1 text-xs font-semibold leading-none text-[var(--color-danger-text-color)] ring-2 ring-[var(--surface-background-color)]"
+
 export default class extends Controller {
-  static targets = ["content"]
+  static targets = ["content", "loading"]
   static values = {
     url: String,
     interval: Number,
-    limit: Number
+    limit: Number,
+    countKnown: Boolean,
+    count: Number,
+    overflow: String
   }
 
   connect() {
-    this.refresh()
+    this.menuCount = null
+    this.bindBell()
+    if (!this.countKnownValue) this.refreshCount()
     this.startPolling()
   }
 
   disconnect() {
     this.stopPolling()
+    this.unbindBell()
   }
 
-  async refresh() {
-    if (!this.urlValue) return
+  bindBell() {
+    this.unbindBell()
+    const button = this.bellButton
+    if (!button) return
+
+    this.onBellClick = () => this.handleBellClick()
+    this.boundButton = button
+    button.addEventListener("click", this.onBellClick)
+  }
+
+  unbindBell() {
+    if (!this.boundButton || !this.onBellClick) return
+
+    this.boundButton.removeEventListener("click", this.onBellClick)
+    this.boundButton = null
+  }
+
+  handleBellClick() {
+    const button = this.bellButton
+    if (!button || button.getAttribute("aria-expanded") === "true") return
+    if (!this.menuStale()) return
+
+    this.showLoading()
+    this.loadMenu()
+  }
+
+  menuStale() {
+    if (this.menuCount == null) return true
+
+    return Number(this.countValue) !== this.menuCount
+  }
+
+  showLoading() {
+    const panel = this.panel
+    if (!panel || !this.hasLoadingTarget) return
+
+    panel.innerHTML = this.loadingTarget.innerHTML
+  }
+
+  async loadMenu() {
+    if (!this.urlValue || this.menuRequest) return
 
     try {
-      const response = await fetch(this.buildMenuUrl(), {
-        headers: { Accept: "application/json" },
-        credentials: "same-origin"
-      })
+      this.menuRequest = this.fetchJson(this.buildMenuUrl())
+      const payload = await this.menuRequest
+      if (!payload || typeof payload.menu_html !== "string") return
 
-      if (!response.ok) return
-
-      const payload = await response.json()
-      if (this.hasContentTarget && typeof payload.menu_html === "string") {
-        this.contentTarget.innerHTML = payload.menu_html
+      const unreadCount = Number(payload.unread_count)
+      if (Number.isFinite(unreadCount)) {
+        this.countValue = unreadCount
+        this.menuCount = unreadCount
+        this.updateBadge(unreadCount)
       }
-
-      const nextInterval = Number(payload.polling_interval_seconds)
-      if (Number.isFinite(nextInterval) && nextInterval > 0 && nextInterval !== this.intervalValue) {
-        this.intervalValue = nextInterval
-        this.startPolling()
-      }
+      this.applyMenu(payload.menu_html)
     } catch (_error) {
-      // Ignore transient polling failures and retry on the next interval.
+      // The next open tries again.
+    } finally {
+      this.menuRequest = null
     }
+  }
+
+  applyMenu(html) {
+    const nextPopover = new DOMParser()
+      .parseFromString(html, "text/html")
+      .querySelector("[data-controller~='flat-pack--popover']")
+
+    if (this.popover && nextPopover) {
+      this.popover.innerHTML = nextPopover.innerHTML
+      return
+    }
+
+    if (!this.hasContentTarget) return
+
+    this.contentTarget.innerHTML = html
+    this.bindBell()
+  }
+
+  async refreshCount() {
+    if (!this.urlValue || this.countRequest) return
+
+    try {
+      this.countRequest = this.fetchJson(this.buildCountUrl())
+      const payload = await this.countRequest
+      const unreadCount = Number(payload?.unread_count)
+      if (!Number.isFinite(unreadCount)) return
+
+      this.countValue = unreadCount
+      this.updateBadge(unreadCount)
+    } catch (_error) {
+      // Ignore a missed count and try again on the next interval.
+    } finally {
+      this.countRequest = null
+    }
+  }
+
+  updateBadge(count) {
+    const button = this.bellButton
+    if (!button) return
+
+    const label = button.querySelector(".sr-only")?.textContent?.trim() || "Notifications"
+    const total = Number(count)
+    const badge = button.querySelector(":scope > span[aria-hidden='true']")
+
+    if (!Number.isFinite(total) || total <= 0) {
+      badge?.remove()
+      button.setAttribute("aria-label", label)
+      return
+    }
+
+    const node = badge || this.createBadge(button)
+    node.textContent = total > 9 ? (this.overflowValue || "9+") : String(total)
+    button.setAttribute(
+      "aria-label",
+      total > 9 ? `${label}, 9 or more unread` : `${label}, ${total} unread`
+    )
+  }
+
+  createBadge(button) {
+    const node = document.createElement("span")
+    node.setAttribute("aria-hidden", "true")
+    node.className = BADGE_CLASS
+    button.appendChild(node)
+    return node
   }
 
   startPolling() {
@@ -48,7 +155,7 @@ export default class extends Controller {
 
     const interval = this.normalizedIntervalSeconds()
     this.pollingTimer = window.setInterval(() => {
-      this.refresh()
+      this.refreshCount()
     }, interval * 1000)
   }
 
@@ -69,8 +176,41 @@ export default class extends Controller {
     return url.toString()
   }
 
+  buildCountUrl() {
+    const url = new URL(this.urlValue, window.location.origin)
+    url.searchParams.set("count_only", "1")
+    return url.toString()
+  }
+
+  async fetchJson(url) {
+    const response = await fetch(url, {
+      headers: { Accept: "application/json" },
+      credentials: "same-origin"
+    })
+
+    if (!response.ok) return null
+
+    return response.json()
+  }
+
   normalizedIntervalSeconds() {
     const interval = this.intervalValue
     return Number.isFinite(interval) && interval > 0 ? interval : 60
+  }
+
+  get bellButton() {
+    if (!this.hasContentTarget) return null
+
+    return this.contentTarget.querySelector("button[aria-haspopup='dialog']")
+  }
+
+  get popover() {
+    if (!this.hasContentTarget) return null
+
+    return this.contentTarget.querySelector("[data-controller~='flat-pack--popover']")
+  }
+
+  get panel() {
+    return this.popover?.querySelector(":scope > div") || null
   }
 }
