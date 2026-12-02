@@ -24,7 +24,7 @@ module RecordingStudioNotifications
           render(
             partial: "recording_studio_notifications/notifications/menu_component",
             locals: {
-              unread_count: 0,
+              unread_count: shell_unread_count(recipient),
               notifications: [],
               see_all_href: recording_studio_notifications.notifications_path,
               bell_label: Copy.t("menu.title", default: "Notifications"),
@@ -79,6 +79,35 @@ module RecordingStudioNotifications
       return 60 if interval <= 0
 
       interval
+    end
+
+    def shell_unread_count(recipient)
+      return 0 unless Services::InboxScope.authorized_root_recording_ids_supported?
+
+      relation = Services::InboxScope.relation(
+        recipient: recipient,
+        actor: shell_viewer(recipient),
+        root_recording: shell_root_recording,
+        inbox_scope: RecordingStudioNotifications.configuration.default_inbox_scope
+      )
+      Services::InboxScope.unread_count(relation)
+    rescue StandardError
+      0
+    end
+
+    def shell_viewer(recipient)
+      return current_notifications_actor if respond_to?(:current_notifications_actor, true)
+      return current_user if respond_to?(:current_user, true)
+
+      RecordingStudioNotifications.configuration.resolve_actor || recipient
+    end
+
+    def shell_root_recording
+      return @current_notifications_root_recording if instance_variable_defined?(:@current_notifications_root_recording)
+      return current_root_recording if respond_to?(:current_root_recording, true)
+
+      page = controller if respond_to?(:controller)
+      RecordingStudioNotifications.configuration.resolve_current_root(controller: page)
     end
   end
 end

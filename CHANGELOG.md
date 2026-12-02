@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.3] - 2026-12-02
+
+### Changed
+- The bell shell renders the viewer's unread count in the page HTML. The count uses the menu's inbox scope (`config.default_inbox_scope`, default `current_root`) and `InboxScope.unread_count` when Accessible can list viewable roots in SQL. Without that list, the shell leaves the badge empty. A `COUNT` on that path would include roots the viewer cannot see. The menu list still loads after render and still polls.
+
+### Upgrade notes
+- Bump to `0.22.3`. No migration. `recording_studio_notifications_async_menu` takes the same arguments. Hosts that render it get the count in the first HTML.
+
 ## [0.22.2] - 2026-12-01
 
 ### Fixed
@@ -812,7 +820,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.2...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.3...HEAD
+[0.22.3]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.2...v0.22.3
 [0.22.2]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.1...v0.22.2
 [0.22.1]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.0...v0.22.1
 [0.22.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.21.2...v0.22.0
