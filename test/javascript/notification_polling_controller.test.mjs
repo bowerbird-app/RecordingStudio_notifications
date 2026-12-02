@@ -36,10 +36,12 @@ function element(tag, attributes = {}) {
       this.children.push(child)
       return child
     },
+    isConnected: true,
     remove() {
       if (!this.parent) return
       this.parent.children = this.parent.children.filter((child) => child !== this)
       this.parent = null
+      this.isConnected = false
     },
     querySelector(selector) {
       if (selector.startsWith(":scope > ")) {
@@ -100,7 +102,7 @@ function bellShell() {
   button.appendChild(badge)
 
   const panel = element("div")
-  panel.innerHTML = "No recent notifications"
+  panel.innerHTML = "<div class=\"fp-spinner\">Loading notifications</div>"
   const popover = element("div", { "data-controller": "flat-pack--popover" })
   popover.appendChild(panel)
   popover.appendChild(element("div"))
@@ -140,6 +142,9 @@ function installBrowser(fetch) {
     setInterval(callback) {
       timers.push(callback)
       return timers.length
+    },
+    setTimeout(callback, delay) {
+      return globalThis.setTimeout(callback, delay)
     },
     clearInterval() {}
   }
@@ -228,18 +233,25 @@ test("the poll requests the count and not the menu", async () => {
 
 test("the first open loads the menu and a later open does not when the count is unchanged", async () => {
   const calls = []
+  let release
   installBrowser(async (url) => {
     calls.push(String(url))
+    await new Promise((resolve) => {
+      release = resolve
+    })
     return jsonResponse({
       unread_count: 3,
       menu_html: "<div data-controller=\"flat-pack--popover\"><div>Unread one</div></div>"
     })
   })
   const { controller, button, panel, popover } = controllerFor()
+  button.addEventListener("click", () => button.setAttribute("aria-expanded", "true"))
 
   controller.connect()
   button.click()
+  await flush()
   assert.equal(panel.innerHTML, "<div class=\"fp-spinner\">Loading notifications</div>")
+  release()
   await flush()
 
   assert.equal(calls.length, 1)
@@ -256,23 +268,34 @@ test("the first open loads the menu and a later open does not when the count is 
 
 test("the next open loads the menu again after the count changes", async () => {
   const calls = []
+  let release
   installBrowser(async (url) => {
     calls.push(String(url))
+    if (calls.length > 1) {
+      await new Promise((resolve) => {
+        release = resolve
+      })
+    }
     return jsonResponse({
       unread_count: Number(new URL(url, "http://example.test").searchParams.get("limit") ? 3 : 4),
       menu_html: "<div data-controller=\"flat-pack--popover\"><div>Unread one</div></div>"
     })
   })
-  const { controller, button } = controllerFor()
+  const { controller, button, panel } = controllerFor()
 
   controller.connect()
+  button.addEventListener("click", () => button.setAttribute("aria-expanded", "true"))
   button.click()
   await flush()
   assert.equal(calls.length, 1)
 
   controller.countValue = 4
+  panel.innerHTML = "<div>Unread one</div>"
   button.setAttribute("aria-expanded", "false")
   button.click()
+  await flush()
+  assert.equal(panel.innerHTML, "<div class=\"fp-spinner\">Loading notifications</div>")
+  release()
   await flush()
 
   assert.equal(calls.length, 2)
@@ -289,8 +312,34 @@ test("closing the bell does not request the menu", async () => {
 
   controller.connect()
   button.setAttribute("aria-expanded", "true")
+  button.addEventListener("click", () => button.setAttribute("aria-expanded", "false"))
   button.click()
   await flush()
 
   assert.deepEqual(calls, [])
+})
+
+test("a failed menu request leaves the spinner and the next open tries again", async () => {
+  const calls = []
+  installBrowser(async (url) => {
+    calls.push(String(url))
+    return { ok: false }
+  })
+  const { controller, button, panel } = controllerFor()
+  button.addEventListener("click", () => button.setAttribute("aria-expanded", "true"))
+
+  controller.connect()
+  button.click()
+  await flush()
+
+  assert.equal(calls.length, 1)
+  assert.equal(panel.innerHTML, "<div class=\"fp-spinner\">Loading notifications</div>")
+  assert.equal(panel.innerHTML.includes("No recent notifications"), false)
+
+  button.setAttribute("aria-expanded", "false")
+  button.click()
+  await flush()
+
+  assert.equal(calls.length, 2)
+  assert.equal(panel.innerHTML, "<div class=\"fp-spinner\">Loading notifications</div>")
 })

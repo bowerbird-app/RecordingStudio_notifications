@@ -60,7 +60,9 @@ class NotificationBellShellTest < ActionDispatch::IntegrationTest
     get "/notifications/notifications/menu.json", params: { limit: 5 }
 
     assert_response :success
-    assert_equal 3, JSON.parse(response.body).fetch("unread_count")
+    payload = JSON.parse(response.body)
+    assert_equal 3, payload.fetch("unread_count")
+    refute_includes payload.fetch("menu_html"), "No recent notifications"
   end
 
   test "a notification on a root the viewer cannot access is left out of the shell count" do
@@ -74,6 +76,30 @@ class NotificationBellShellTest < ActionDispatch::IntegrationTest
     get "/notifications/notifications/menu.json", params: { limit: 25 }
 
     assert_equal 4, JSON.parse(response.body).fetch("unread_count")
+  end
+
+  test "the bell panel is a spinner until a fetched menu is empty" do
+    quiet = User.create!(
+      email: "bell-shell-empty-#{SecureRandom.uuid}@example.test",
+      password: "Password123!",
+      password_confirmation: "Password123!"
+    )
+    sign_in quiet
+
+    get "/"
+
+    assert_response :success
+    assert_select "[data-recording-studio-notifications--notification-polling-target=?]", "content" do
+      assert_select "[data-controller=?] > div .fp-spinner", "flat-pack--popover", minimum: 1
+    end
+    refute_includes response.body, "No recent notifications"
+
+    get "/notifications/notifications/menu.json", params: { limit: 5 }
+
+    assert_response :success
+    menu_html = JSON.parse(response.body).fetch("menu_html")
+    assert_includes menu_html, "No recent notifications"
+    refute_includes menu_html, "fp-spinner"
   end
 
   test "zero unread renders the bell without a count badge" do
