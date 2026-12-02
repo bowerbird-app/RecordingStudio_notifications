@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.5] - 2026-12-02
+
+### Fixed
+- The bell opens on the loading spinner. "No recent notifications" is shown only after the menu request returns no items. A failed request leaves the spinner, and the next open tries again.
+
+### Upgrade notes
+- Bump to `0.22.5`. No migration. `recording_studio_notifications_async_menu` takes the same arguments.
+
 ## [0.22.4] - 2026-12-02
 
 ### Changed

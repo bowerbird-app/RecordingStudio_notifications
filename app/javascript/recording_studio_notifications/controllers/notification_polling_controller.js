@@ -44,11 +44,16 @@ export default class extends Controller {
 
   handleBellClick() {
     const button = this.bellButton
-    if (!button || button.getAttribute("aria-expanded") === "true") return
-    if (!this.menuStale()) return
+    if (!button) return
 
-    this.showLoading()
-    this.loadMenu()
+    window.setTimeout(() => {
+      if (!button.isConnected) return
+      if (button.getAttribute("aria-expanded") !== "true") return
+      if (!this.menuStale()) return
+
+      this.showLoading()
+      this.loadMenu()
+    }, 0)
   }
 
   menuStale() {
@@ -67,22 +72,25 @@ export default class extends Controller {
   async loadMenu() {
     if (!this.urlValue || this.menuRequest) return
 
+    let loaded = false
     try {
       this.menuRequest = this.fetchJson(this.buildMenuUrl())
       const payload = await this.menuRequest
       if (!payload || typeof payload.menu_html !== "string") return
 
+      this.applyMenu(payload.menu_html)
+      loaded = true
       const unreadCount = Number(payload.unread_count)
       if (Number.isFinite(unreadCount)) {
         this.countValue = unreadCount
         this.menuCount = unreadCount
         this.updateBadge(unreadCount)
       }
-      this.applyMenu(payload.menu_html)
     } catch (_error) {
       // The next open tries again.
     } finally {
       this.menuRequest = null
+      if (!loaded) this.menuCount = null
     }
   }
 
