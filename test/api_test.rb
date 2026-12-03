@@ -33,6 +33,11 @@ class ApiTest < Minitest::Test
     assert_includes engine, 'initializer "recording_studio_notifications.api"'
     assert_includes engine, "RecordingStudioNotifications::Api.register!"
     assert_includes api, "RecordingStudioApi.register_endpoint"
+    assert_includes api, "RecordingStudioApi.register_recordable_type_api"
+    assert_includes api, "api: :public"
+    assert_includes api, "RECORDABLE_TYPE = \"Notification\""
+    assert_includes api, "operations: RECORDABLE_OPERATIONS"
+    refute_includes api, "api: :operations"
     assert_includes api, "RecordingStudioApi.configuration.each_api"
     refute_includes api, "already_registered?"
     assert_includes api, "return unless defined?(::RecordingStudioApi)"
@@ -204,5 +209,42 @@ class ApiTest < Minitest::Test
       assert_equal title, openapi.fetch(:summary)
       refute_match(/\ANotifications -/, title)
     end
+  end
+
+  def test_register_puts_notification_on_the_public_api_only
+    type_calls = []
+    RecordingStudioApi.stub(:registered_endpoint, ->(*) {}) do
+      RecordingStudioApi.stub(:register_endpoint, ->(*) {}) do
+        RecordingStudioApi.stub(:register_recordable_type_api, lambda { |type, **options|
+          type_calls << [type, options]
+        }) do
+          RecordingStudioApi.configuration.stub(:each_api, lambda { |&block|
+            block.call(Struct.new(:name).new(:public))
+            block.call(Struct.new(:name).new(:operations))
+          }) do
+            2.times { RecordingStudioNotifications::Api.register! }
+          end
+        end
+      end
+    end
+
+    assert_equal 2, type_calls.size
+    type_calls.each do |type, options|
+      assert_equal "Notification", type
+      assert_equal :public, options.fetch(:api)
+      assert_equal %i[index show], options.fetch(:operations)
+    end
+  end
+
+  def test_public_notification_registration_uses_index_and_show
+    RecordingStudioNotifications::Api.register!
+
+    registration = RecordingStudioApi.recordable_registration_for("Notification", api: :public)
+    assert registration
+    assert_equal %i[index show].sort, registration.operations.sort
+    assert_nil RecordingStudioApi.recordable_type_for_resource("notifications", api: :public)
+    return unless RecordingStudioApi.configuration.api_names.include?("operations")
+
+    assert_nil RecordingStudioApi.recordable_registration_for("Notification", api: :operations)
   end
 end

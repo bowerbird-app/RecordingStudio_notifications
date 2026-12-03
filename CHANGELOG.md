@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.6] - 2026-12-03
+
+### Added
+- `Api.register!` calls `RecordingStudioApi.register_recordable_type_api` for `Notification` on the public API with `operations: %i[index show]`. MCP 0.54.1 requires that registration before `list_notifications`, `show_notification`, and `mark_notification_read` can be listed on the public MCP server. Endpoint names and paths are unchanged. The type is not registered on named APIs.
+
+### Upgrade notes
+- Bump to `0.22.6`. No migration. Gemspec floors stay the same. Hosts that include those three tools on public MCP need this registration; inbox HTTP behavior is unchanged.
+
 ## [0.22.1] - 2026-12-01
 
 ### Added
@@ -794,7 +802,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.6...HEAD
+[0.22.6]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.1...v0.22.6
 [0.22.1]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.0...v0.22.1
 [0.22.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.21.2...v0.22.0
 [0.21.2]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.21.1...v0.21.2

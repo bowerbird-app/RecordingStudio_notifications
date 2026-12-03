@@ -26,6 +26,12 @@ module RecordingStudioNotifications
     # Inbox writes set required_role to view. GET stays on the view default.
     MEMBER_PATH = "notifications/:id"
     PREFERENCES_PATH = "notifications/preferences"
+    RECORDABLE_TYPE = "Notification"
+    # Public Configuration has no default_access. A nil operations list becomes
+    # index/show/create/update/destroy. Named APIs must not get this type: their
+    # api_recordable_types keys are the registry, which would skip the inbox
+    # endpoints and dispatch GET notifications through ResourcesController.
+    RECORDABLE_OPERATIONS = %i[index show].freeze
 
     ENDPOINTS = [
       {
@@ -74,7 +80,16 @@ module RecordingStudioNotifications
         RecordingStudioApi.configuration.each_api do |api|
           ENDPOINTS.each { |endpoint| register_endpoint!(endpoint, api: api.name) }
         end
+        register_recordable_type_api!
         true
+      end
+
+      def register_recordable_type_api!
+        RecordingStudioApi.register_recordable_type_api(
+          RECORDABLE_TYPE,
+          api: :public,
+          operations: RECORDABLE_OPERATIONS
+        )
       end
 
       def register_endpoint!(endpoint, api:)

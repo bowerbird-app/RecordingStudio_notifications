@@ -606,7 +606,7 @@ The engine registers Accessible actions for viewing notifications and managing p
 
 ## JSON API
 
-When Recording Studio API is loaded, this engine registers public endpoints with `RecordingStudioApi.register_endpoint` on every named API. There is no permission logic in RS_API or MCP.
+When Recording Studio API is loaded, this engine registers public endpoints with `RecordingStudioApi.register_endpoint` on every named API. It also registers the MCP type `Notification` on the public API with `RecordingStudioApi.register_recordable_type_api` (`operations: index, show`). There is no permission logic in RS_API or MCP.
 
 | Name | Title | Verb | Path |
 | --- | --- | --- | --- |
