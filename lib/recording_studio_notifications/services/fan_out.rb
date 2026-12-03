@@ -9,7 +9,7 @@ module RecordingStudioNotifications
     class FanOut
       CHUNK_SIZE = 1_000
       Request = Struct.new(
-        :notification_type, :type_definition, :title, :body, :url, :metadata, :actor, :notifiable,
+        :notification_type, :type_definition, :title_key, :body_key, :params, :url, :metadata, :actor, :notifiable,
         :recording, :recording_id, :root_recording_id, :idempotency_key, :idempotency_index, :inbox,
         :requested_channels, :rollup_enabled, :preference_table, :thread_key,
         keyword_init: true
@@ -32,8 +32,9 @@ module RecordingStudioNotifications
         @recipient_scope = @attributes.fetch(:recipient_scope).to_s
         @idempotency_key = @attributes.fetch(:idempotency_key).to_s
         @notification_type = @attributes.fetch(:notification_type).to_s
-        @title = @attributes[:title]
-        @body = @attributes[:body]
+        @title_key = @attributes[:title_key]
+        @body_key = @attributes[:body_key]
+        @params = @attributes[:params].presence || {}
         @url = @attributes[:url]
         @metadata = @attributes[:metadata].presence || {}
         @requested_channels = restore_channels(@attributes[:channels])
@@ -54,7 +55,8 @@ module RecordingStudioNotifications
 
       def check!
         raise ArgumentError, "idempotency_key is required" if @idempotency_key.blank?
-        raise ArgumentError, "title is required" if @title.to_s.blank?
+
+        @params = Translation.prepare!(title_key: @title_key, body_key: @body_key, params: @params)
         raise ArgumentError, "notification_type is not registered" unless type_definition
         raise ArgumentError, "root_recording is required" if type_definition.scope == :root && resolved_root.blank?
         raise ArgumentError, "root_recording does not match recording or notifiable" unless consistent_root?
@@ -174,8 +176,9 @@ module RecordingStudioNotifications
         @request ||= Request.new(
           notification_type: @notification_type,
           type_definition: type_definition,
-          title: @title.to_s,
-          body: @body,
+          title_key: @title_key.to_s.strip,
+          body_key: @body_key.to_s.strip.presence,
+          params: @params,
           url: @url,
           metadata: @metadata,
           actor: @actor,

@@ -107,14 +107,13 @@ begin
       root_recording: attrs[:root_recording],
       recording: attrs[:recording],
       notifiable: attrs[:notifiable],
-      title: attrs.fetch(:title),
-      body: attrs[:body],
+      title_key: attrs.fetch(:title_key, "dummy.notifications.literal.title"),
+      body_key: attrs[:body].present? ? attrs.fetch(:body_key, "dummy.notifications.literal.body") : attrs[:body_key],
+      params: attrs.fetch(:params, { text: attrs[:title].to_s, body: attrs[:body].to_s }),
       url: attrs[:url],
       idempotency_key: key
     )
     notification.update!(
-      title: attrs.fetch(:title),
-      body: attrs[:body],
       url: attrs[:url],
       read_at: attrs[:read] ? (notification.read_at || Time.current) : nil,
       cleared_at: nil
@@ -325,6 +324,24 @@ begin
   ].each do |attrs|
     seed_notification.call(attrs.merge(recipient: user))
   end
+
+  seed_notification.call(
+    type: :system_announcement,
+    recipient: user,
+    title_key: "dummy.notifications.demo.title",
+    body_key: "dummy.notifications.demo.body",
+    params: { name: "Ada" },
+    read: false,
+    key: "seed-locale-demo"
+  )
+  seed_notification.call(
+    type: :system_announcement,
+    recipient: user,
+    title_key: "dummy.notifications.missing.demo",
+    params: {},
+    read: false,
+    key: "seed-unknown-translation"
+  )
 
   RecordingStudioNotifications::Notification.where(recipient: user)
                                             .where("idempotency_key LIKE ?", "seed-%")

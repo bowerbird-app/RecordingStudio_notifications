@@ -13,14 +13,14 @@ class NotifyServiceHooksTest < ActiveSupport::TestCase
     )
     RecordingStudioNotifications.notification_types.register(
       :notify_service_hook,
-      label: "Notify service hook",
+      label_key: "dummy.notifications.types.notify_service_hook.label",
       scope: :global,
       default_channels: [:in_app],
       available_channels: [:in_app]
     )
     RecordingStudioNotifications.notification_types.register(
       :notify_service_hook_quiet,
-      label: "Notify service hook quiet",
+      label_key: "dummy.notifications.types.notify_service_hook_quiet.label",
       scope: :global,
       default_channels: [],
       required_channels: [],
@@ -61,9 +61,10 @@ class NotifyServiceHooksTest < ActiveSupport::TestCase
     ActiveSupport::Notifications.subscribed(callback, "notify.recording_studio_notifications") do
       assert_enqueued_with(job: RecordingStudioNotifications::DeliveryJob) do
         notification = RecordingStudioNotifications.notify(
+          title_key: "dummy.notifications.literal.title",
+          params: { text: "Hooked notice" },
           notification_type: :notify_service_hook,
           recipient: @recipient,
-          title: "Hooked notice",
           idempotency_key: "notify-hooks-#{SecureRandom.uuid}",
           deliver_later: true
         )
@@ -95,9 +96,10 @@ class NotifyServiceHooksTest < ActiveSupport::TestCase
     result = nil
     assert_no_enqueued_jobs only: RecordingStudioNotifications::DeliveryJob do
       result = RecordingStudioNotifications.notify(
+        title_key: "dummy.notifications.literal.title",
+        params: { text: "No channels" },
         notification_type: :notify_service_hook_quiet,
         recipient: @recipient,
-        title: "No channels",
         idempotency_key: "notify-hooks-quiet-#{SecureRandom.uuid}",
         deliver_later: true
       )

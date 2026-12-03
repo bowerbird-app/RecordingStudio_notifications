@@ -71,7 +71,10 @@ module RecordingStudioNotifications
       end
 
       def type_label(type)
-        RecordingStudioNotifications.notification_types[type]&.label.presence || type.to_s.tr("_", " ")
+        definition = RecordingStudioNotifications.notification_types[type]
+        return definition.localized_label if definition
+
+        Translation.fallback_text
       end
 
       def channel_label(channel)

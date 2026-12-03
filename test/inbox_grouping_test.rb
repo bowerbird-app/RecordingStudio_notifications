@@ -14,13 +14,13 @@ class InboxGroupingTest < Minitest::Test
     RecordingStudioNotifications.reset_configuration!
     RecordingStudioNotifications.notification_types.register(
       :page_comment,
-      label: "Page comments",
+      label_key: "recording_studio.notifications.types.generic.label",
       allowed_cadences: %i[individual daily every_other_day weekly biweekly monthly],
       default_cadence: :weekly
     )
     RecordingStudioNotifications.notification_types.register(
       :workspace_change,
-      label: "Workspace changes",
+      label_key: "recording_studio.notifications.types.generic.label",
       allowed_cadences: %i[individual monthly],
       default_cadence: :monthly
     )

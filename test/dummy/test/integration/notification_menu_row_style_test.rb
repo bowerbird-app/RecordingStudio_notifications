@@ -32,7 +32,7 @@ class NotificationMenuRowStyleTest < ActionDispatch::IntegrationTest
 
     RecordingStudioNotifications.notification_types.register(
       :menu_row_hidden,
-      label: "Menu row hidden",
+      label_key: "dummy.notifications.types.menu_row_hidden.label",
       scope: :global,
       inbox: false,
       default_channels: %i[in_app email],
@@ -213,12 +213,13 @@ class NotificationMenuRowStyleTest < ActionDispatch::IntegrationTest
 
   def notify_mention(root, title, read:)
     notification = RecordingStudioNotifications.notify(
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.body",
+      params: { text: title, body: "Someone said your name." },
       notification_type: :mention,
       recipient: @viewer,
       actor: @owner,
       root_recording: root,
-      title: title,
-      body: "Someone said your name.",
       idempotency_key: "menu-style-mention-#{SecureRandom.uuid}"
     )
     notification.mark_read! if read
@@ -227,12 +228,13 @@ class NotificationMenuRowStyleTest < ActionDispatch::IntegrationTest
 
   def notify_approval
     notification = RecordingStudioNotifications.notify(
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.body",
+      params: { text: @read_title, body: "A page is waiting for a yes." },
       notification_type: :approval_requested,
       recipient: @viewer,
       actor: @owner,
       root_recording: @root,
-      title: @read_title,
-      body: "A page is waiting for a yes.",
       idempotency_key: "menu-style-approval-#{SecureRandom.uuid}"
     )
     notification.mark_read!
@@ -240,12 +242,13 @@ class NotificationMenuRowStyleTest < ActionDispatch::IntegrationTest
 
   def notify_comment(title, read:)
     notification = RecordingStudioNotifications.notify(
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.body",
+      params: { text: title, body: "A comment landed on the page." },
       notification_type: :page_comment,
       recipient: @viewer,
       actor: @owner,
       root_recording: @root,
-      title: title,
-      body: "A comment landed on the page.",
       idempotency_key: "menu-style-comment-#{SecureRandom.uuid}"
     )
     notification.mark_read! if read
@@ -254,10 +257,11 @@ class NotificationMenuRowStyleTest < ActionDispatch::IntegrationTest
 
   def notify_hidden
     RecordingStudioNotifications.notify(
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.body",
+      params: { text: @hidden_title, body: "This stays out of the menu." },
       notification_type: :menu_row_hidden,
       recipient: @viewer,
-      title: @hidden_title,
-      body: "This stays out of the menu.",
       inbox: false,
       channels: %i[in_app email],
       idempotency_key: "menu-style-hidden-#{SecureRandom.uuid}"

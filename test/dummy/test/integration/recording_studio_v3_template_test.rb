@@ -127,7 +127,7 @@ class RecordingStudioV3TemplateTest < ActiveSupport::TestCase
     assert_equal %w[approval_requested mention page_comment page_created system_announcement workspace_change], types
     assert seeded.unread.exists?
     assert seeded.where.not(read_at: nil).exists?
-    refute seeded.where("title LIKE ?", "System announcement %").exists?
+    refute seeded.where("params ->> 'text' LIKE ?", "System announcement %").exists?
 
     assert_no_difference -> { User.count } do
       assert_no_difference -> { RecordingStudio::Recording.count } do

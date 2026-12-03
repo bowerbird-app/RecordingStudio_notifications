@@ -118,7 +118,11 @@ fr:
         workspace: Espace
         system: Système
       types:
-        generic: Notification générique
+        generic:
+          label: Notification générique
+          description: Type de notification par défaut pour les applications hôtes.
+      missing:
+        text: Notification
       formats:
         compact_day: "%-d %b"
         compact_month: "%b %Y"
@@ -237,6 +241,14 @@ fr:
     home:
       title: Démo notifications
       subtitle: Cette app dummy est la démo navigateur des notifications Recording Studio.
+    notifications:
+      demo:
+        title: FR votre page est prête
+        body: "FR bonjour %{name}"
+      types:
+        workspace_change:
+          label: FR changement d'espace
+          description: FR mise à jour racine
   flatpack:
     notification:
       bell: Notifications

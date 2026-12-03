@@ -157,9 +157,10 @@ class DocsController < ApplicationController
       @current_root_recording = nil
     elsif view_path.include?("notifications/show")
       @notification = RecordingStudioNotifications::Notification.new(
+        title_key: "dummy.notifications.literal.title",
+        body_key: "dummy.notifications.literal.body",
+        params: { text: "Sample notification", body: "This is a sample notification body for preview purposes." },
         notification_type: "sample",
-        title: "Sample notification",
-        body: "This is a sample notification body for preview purposes.",
         url: nil,
         created_at: Time.current
       )

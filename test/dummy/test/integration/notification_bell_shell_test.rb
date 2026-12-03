@@ -196,10 +196,11 @@ class NotificationBellShellTest < ActionDispatch::IntegrationTest
 
   def notify(root, title, read: false)
     notification = RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: title },
       recipient: @viewer,
       actor: @owner,
       notification_type: :mention,
-      title: title,
       root_recording: root
     )
     notification.mark_read! if read
@@ -208,10 +209,11 @@ class NotificationBellShellTest < ActionDispatch::IntegrationTest
 
   def notify_rootless(title)
     RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: title },
       recipient: @viewer,
       actor: @owner,
       notification_type: :system_announcement,
-      title: title
     )
   end
 

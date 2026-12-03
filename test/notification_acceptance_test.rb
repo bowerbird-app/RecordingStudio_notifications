@@ -19,7 +19,7 @@ class NotificationAcceptanceTest < Minitest::Test
   def test_notification_types_support_channels_scope_and_creation_action
     type = RecordingStudioNotifications.notification_types.register(
       :comment,
-      label: "Comment",
+      label_key: "recording_studio.notifications.types.generic.label",
       category: :page,
       icon: :chat_bubble_left_ellipsis,
       default_channels: [:in_app],
@@ -51,7 +51,7 @@ class NotificationAcceptanceTest < Minitest::Test
     staff_only = ->(recipient) { recipient.id == "staff" }
     type = RecordingStudioNotifications.notification_types.register(
       :staff_terms,
-      label: "Staff terms",
+      label_key: "recording_studio.notifications.types.generic.label",
       visible_to: staff_only
     )
 
@@ -64,7 +64,7 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_raises(ArgumentError) do
       RecordingStudioNotifications.notification_types.register(
         :unknown_option,
-        label: "Unknown option",
+        label_key: "recording_studio.notifications.types.generic.label",
         audience: :staff
       )
     end
@@ -74,7 +74,7 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_raises(ArgumentError) do
       RecordingStudioNotifications.notification_types.register(
         :bad_visible_to,
-        label: "Bad visible to",
+        label_key: "recording_studio.notifications.types.generic.label",
         visible_to: :staff
       )
     end
@@ -82,14 +82,14 @@ class NotificationAcceptanceTest < Minitest::Test
 
   def test_notification_type_scope_is_validated
     assert_raises(ArgumentError) do
-      RecordingStudioNotifications.notification_types.register(:bad, label: "Bad", scope: :workspace)
+      RecordingStudioNotifications.notification_types.register(:bad, label_key: "recording_studio.notifications.types.generic.label", scope: :workspace)
     end
   end
 
   def test_explicit_empty_default_channels_are_preserved
     type = RecordingStudioNotifications.notification_types.register(
       :audit_only,
-      label: "Audit only",
+      label_key: "recording_studio.notifications.types.generic.label",
       default_channels: [],
       required_channels: [:audit],
       available_channels: [:audit]
@@ -101,14 +101,14 @@ class NotificationAcceptanceTest < Minitest::Test
   end
 
   def test_omitted_available_channels_allow_global_default_fallback
-    type = RecordingStudioNotifications.notification_types.register(:fallback, label: "Fallback")
+    type = RecordingStudioNotifications.notification_types.register(:fallback, label_key: "recording_studio.notifications.types.generic.label")
 
     assert_nil type.default_channels
     assert_nil type.available_channels
   end
 
   def test_omitted_icon_defaults_to_bell
-    type = RecordingStudioNotifications.notification_types.register(:fallback_icon, label: "Fallback icon")
+    type = RecordingStudioNotifications.notification_types.register(:fallback_icon, label_key: "recording_studio.notifications.types.generic.label")
 
     assert_equal :bell, type.icon
   end
@@ -117,13 +117,13 @@ class NotificationAcceptanceTest < Minitest::Test
     registry = RecordingStudioNotifications.notification_types
 
     assert_raises(ArgumentError) do
-      registry.register(:no_cadences, label: "No cadences", allowed_cadences: [])
+      registry.register(:no_cadences, label_key: "recording_studio.notifications.types.generic.label", allowed_cadences: [])
     end
 
     assert_raises(ArgumentError) do
       registry.register(
         :invalid_default,
-        label: "Invalid default",
+        label_key: "recording_studio.notifications.types.generic.label",
         allowed_cadences: [:daily],
         default_cadence: :weekly
       )
@@ -132,7 +132,7 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_raises(ArgumentError) do
       registry.register(
         :invalid_required,
-        label: "Invalid required",
+        label_key: "recording_studio.notifications.types.generic.label",
         allowed_cadences: [:daily],
         default_cadence: :daily,
         required_cadence: :weekly
@@ -140,7 +140,7 @@ class NotificationAcceptanceTest < Minitest::Test
     end
 
     assert_raises(ArgumentError) do
-      registry.register(:unknown_cadence, label: "Unknown cadence", allowed_cadences: [:hourly])
+      registry.register(:unknown_cadence, label_key: "recording_studio.notifications.types.generic.label", allowed_cadences: [:hourly])
     end
   end
 

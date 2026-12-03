@@ -39,7 +39,10 @@ module RecordingStudioNotifications
                title: "Scope",
                sortable: false,
                value: ->(row, _context) { AllNotificationsScreen.scope_label_for(row) }
-        column :title, title: "Title"
+        column :rendered_title,
+               title: "Title",
+               sortable: false,
+               value: ->(row, _context) { row.title }
         column :recipient,
                title: "Recipient",
                sortable: false,
@@ -64,7 +67,9 @@ module RecordingStudioNotifications
 
           q = "%#{value.to_s.downcase}%"
           relation.where(
-            "LOWER(notification_type) LIKE :q OR LOWER(title) LIKE :q OR LOWER(COALESCE(actor_type, '')) LIKE :q OR LOWER(recipient_type) LIKE :q",
+            "LOWER(notification_type) LIKE :q OR LOWER(title_key) LIKE :q OR " \
+            "LOWER(COALESCE(params::text, '')) LIKE :q OR LOWER(COALESCE(actor_type, '')) LIKE :q OR " \
+            "LOWER(recipient_type) LIKE :q",
             q: q
           )
         end

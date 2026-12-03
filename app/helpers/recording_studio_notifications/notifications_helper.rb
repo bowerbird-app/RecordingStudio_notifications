@@ -21,7 +21,9 @@ module RecordingStudioNotifications
 
     def notification_type_label(notification)
       type = notification.notification_type_definition
-      notifications_t("types.#{type.key}", default: type.label)
+      return type.localized_label if type
+
+      Translation.fallback_text
     end
 
     def notification_icon_for(notification)

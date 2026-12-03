@@ -13,7 +13,7 @@ class PublicApiTest < Minitest::Test
   end
 
   def test_register_notification_type_delegates_to_registry
-    RecordingStudioNotifications.register_notification_type(:comment, label: "Comment")
+    RecordingStudioNotifications.register_notification_type(:comment, label_key: "recording_studio.notifications.types.generic.label")
 
     assert RecordingStudioNotifications.notification_types.registered?(:comment)
   end

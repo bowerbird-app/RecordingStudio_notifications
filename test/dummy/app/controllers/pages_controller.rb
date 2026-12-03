@@ -117,8 +117,12 @@ class PagesController < ApplicationController
         actor: current_user,
         recording: page_recording,
         root_recording: root_recording,
-        title: "New page created: #{page.title}",
-        body: "#{current_user.display_name} created a new page in this workspace.",
+        title_key: "dummy.notifications.literal.title",
+        body_key: "dummy.notifications.literal.body",
+        params: {
+          text: "New page created: #{page.title}",
+          body: "#{current_user.display_name} created a new page in this workspace."
+        },
         url: page_path(page),
         idempotency_key: "page-created-#{page.id}-#{recipient.id}"
       )

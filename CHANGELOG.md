@@ -8,6 +8,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-03
+
+### BREAKING
+- Notification types store translation keys. `register` takes `label_key:` and `description_key:` (full I18n keys in the registering gem's namespace). `label:` and `description:` are rejected. The type no longer freezes a string at boot. `NotificationType#localized_label` and `#localized_description` resolve the key in the current locale.
+- `notify`, `notify_each`, and `notify_fan_out` take `title_key:`, `body_key:`, and `params:`. `title:` and `body:` are rejected. The notification row stores the keys and a jsonb `params` hash. `#title` and `#body` render that key in the current locale.
+- The migration `20261203010000` deletes every row in `recording_studio_notifications_replies`, then `recording_studio_notifications_deliveries`, then `recording_studio_notifications_notifications`. Preference rows stay. It then drops `title` and `body` and adds `title_key` (required), `body_key`, and `params` (jsonb, default `{}`). `down` is irreversible. This is a pre-launch cutover. Saved English sentences cannot be converted into keys.
+- Channel adapters render in the recipient's locale. `RecordingStudioNotifications.with_recipient_locale` uses `recipient.locale` when that value is one of `I18n.available_locales`, otherwise `I18n.default_locale`. `delivery_payload_for` returns title and body already rendered in that locale. In-app screens still render later, in the viewer's locale.
+- Inbox, menu JSON, settings, unsubscribe, and admin screens render through the same resolvers. An unknown key logs an error. In test and development `Translation.translate` raises `RecordingStudioNotifications::UnknownTranslation`. Screens use `Translation.display`, which falls back to the default locale and then to `recording_studio.notifications.missing.text` ("Notification"). The screen never shows the words "Translation missing".
+- API and MCP notification objects still have `title` and `body`. Those fields are the rendered sentence for the locale in effect when the response is built, not stored columns.
+
+### Added locale keys
+- `recording_studio.notifications.types.generic.label`
+- `recording_studio.notifications.types.generic.description`
+- `recording_studio.notifications.missing.text`
+
+### Removed locale keys
+- `recording_studio.notifications.types.generic` (it was a string; it is now a hash with `label` and `description`)
+
+### Upgrade notes
+- Bump to `0.23.0` and run the new migration. Expect existing notifications, deliveries, and replies to be deleted. Preferences remain.
+- Replace every `register(..., label:, description:)` with `label_key:` and `description_key:`. Put the strings in the registering gem's locale file. Do not resolve them at boot.
+- Replace every `notify` / `notify_each` / `notify_fan_out` call that passes `title:` or `body:` with `title_key:`, `body_key:`, and `params:`.
+- Host locale files that copied `types.generic` as a string need the `label` and `description` keys, plus `missing.text`.
+- Email and push adapters must render with `RecordingStudioNotifications.with_recipient_locale(notification.recipient)`. Read `notification.title` and `notification.body` inside that block, or use `delivery_payload_for`, which already does. Stop reading a `title` or `body` column.
+
 ## [0.22.5] - 2026-12-02
 
 ### Fixed

@@ -144,8 +144,8 @@ Before you call `notify`, register the notification type. This is the key contra
 RecordingStudioNotifications.configure do |config|
   config.notification_types.register(
     :page_comment,
-    label: "Page comment",
-    description: "A collaborator commented on a page.",
+    label_key: "my_app.notifications.page_comment.label",
+    description_key: "my_app.notifications.page_comment.description",
     default_channels: [:in_app],
     required_channels: [],
     available_channels: [:in_app, :email],
@@ -193,8 +193,9 @@ RecordingStudioNotifications.notify(
   notifiable: page,
   recording: page_recording,
   root_recording: workspace_root,
-  title: "New comment",
-  body: "A collaborator commented on your page.",
+  title_key: "my_app.notifications.page_comment.title",
+  body_key: "my_app.notifications.page_comment.body",
+  params: { page_title: page.title },
   url: "/pages/#{page.id}",
   idempotency_key: "comment-#{comment.id}-user-#{user.id}"
 )
@@ -210,8 +211,8 @@ If your app does not use root scoping for a given type, prefer `scope: :global` 
 RecordingStudioNotifications.notify(
   notification_type: :generic,
   recipient: user,
-  title: "Welcome",
-  body: "Thanks for joining"
+  title_key: "my_app.notifications.welcome.title",
+  body_key: "my_app.notifications.welcome.body"
 )
 ```
 
@@ -225,8 +226,9 @@ notification = RecordingStudioNotifications.notify(
   notifiable: page,
   recording: page_recording,
   root_recording: page_recording.root_recording,
-  title: "New comment on #{page.title}",
-  body: comment.body.to_s,
+  title_key: "my_app.notifications.page_comment.title",
+  body_key: "my_app.notifications.page_comment.body",
+  params: { page_title: page.title, comment_body: comment.body.to_s },
   url: Rails.application.routes.url_helpers.page_path(page),
   metadata: {
     comment_id: comment.id,
@@ -243,8 +245,9 @@ notification = RecordingStudioNotifications.notify(
 
 - `notification_type:` required, must be registered
 - `recipient:` required
-- `title:` required
-- `body:` optional
+- `title_key:` required, a full I18n key
+- `body_key:` optional full I18n key
+- `params:` optional hash of interpolation values. Keys are stored as strings. Do not pass HTML.
 - `url:` optional, sanitized for safety
 - `metadata:` optional hash. After save, keys are strings. Read `notification.metadata["comment_id"]`, not a symbol key.
 - `actor:` optional, falls back to configured resolver
@@ -268,8 +271,9 @@ notifications = RecordingStudioNotifications.notify_each(
   notifiable: page,
   recording: page_recording,
   root_recording: page_recording.root_recording,
-  title: "New comment on #{page.title}",
-  body: comment.body.to_s,
+  title_key: "my_app.notifications.page_comment.title",
+  body_key: "my_app.notifications.page_comment.body",
+  params: { page_title: page.title, comment_body: comment.body.to_s },
   url: Rails.application.routes.url_helpers.page_path(page)
 )
 ```
@@ -288,14 +292,15 @@ RecordingStudioNotifications.notify_fan_out(
   notifiable: page,
   recording: page_recording,
   root_recording: page_recording.root_recording,
-  title: "New comment on #{page.title}",
-  body: comment.body.to_s,
+  title_key: "my_app.notifications.page_comment.title",
+  body_key: "my_app.notifications.page_comment.body",
+  params: { page_title: page.title, comment_body: comment.body.to_s },
   url: Rails.application.routes.url_helpers.page_path(page),
   idempotency_key: "comment-#{comment.id}"
 )
 ```
 
-`idempotency_key` is required. One key covers the fan-out. The partial unique index on recipient plus key keeps the first row, including its `inbox` flag and channels. The job validates the type, title, channels, URL, root, and `creation_action` once. It then inserts about 1,000 recipients per transaction: one preference query per chunk, cadence and time zone and `available_for?` per recipient, `insert_all` with `ON CONFLICT DO NOTHING`, and deliveries only for the ids that insert created. `inbox: false` skips `:in_app`. After the chunk commits, the job finds deliveries for this idempotency key and these recipients that are still pending and immediate, and enqueues those. A retry therefore sends deliveries that were committed before a crash and never enqueued. Deferred deliveries are not enqueued. The delivery job calls `adapter.deliver` once per delivery. Running it again skips a delivery that is already delivered, failed, or processing.
+`idempotency_key` is required. One key covers the fan-out. The partial unique index on recipient plus key keeps the first row, including its `inbox` flag and channels. The job validates the type, title key, channels, URL, root, and `creation_action` once. It then inserts about 1,000 recipients per transaction: one preference query per chunk, cadence and time zone and `available_for?` per recipient, `insert_all` with `ON CONFLICT DO NOTHING`, and deliveries only for the ids that insert created. `inbox: false` skips `:in_app`. After the chunk commits, the job finds deliveries for this idempotency key and these recipients that are still pending and immediate, and enqueues those. A retry therefore sends deliveries that were committed before a crash and never enqueued. Deferred deliveries are not enqueued. The delivery job calls `adapter.deliver` once per delivery. Running it again skips a delivery that is already delivered, failed, or processing.
 
 `before_service`, `around_service`, and `after_service` run on `RecordingStudio.configuration.hooks` once per inserted recipient inside the job. The service class is `RecordingStudioNotifications::Services::FanOut`. `notify.recording_studio_notifications` runs with them. A retry that inserts nothing does not run them again.
 
@@ -311,8 +316,9 @@ RecordingStudioNotifications.notify_fan_out(
   actor: comment.author,
   recording: comment_recording,
   root_recording: comment_recording.root_recording,
-  title: "New comment on #{page.title}",
-  body: comment.body.to_s,
+  title_key: "my_app.notifications.page_comment.title",
+  body_key: "my_app.notifications.page_comment.body",
+  params: { page_title: page.title, comment_body: comment.body.to_s },
   url: Rails.application.routes.url_helpers.page_path(page),
   idempotency_key: "comment-#{comment.id}"
 )
@@ -617,8 +623,8 @@ RecordingStudioNotifications.configure do |config|
 
   config.notification_types.register(
     :page_comment,
-    label: "Page comment",
-    description: "Someone commented on a page you can access",
+    label_key: "my_app.notifications.page_comment.label",
+    description_key: "my_app.notifications.page_comment.description",
     default_channels: [:in_app],
     available_channels: [:in_app],
     scope: :root
@@ -642,8 +648,9 @@ class Comments::CreateAndNotify
       notifiable: page,
       recording: page_recording,
       root_recording: root,
-      title: "New comment on #{page.title}",
-      body: body.to_s,
+      title_key: "my_app.notifications.page_comment.title",
+      body_key: "my_app.notifications.page_comment.body",
+      params: { page_title: page.title, comment_body: body.to_s },
       url: Rails.application.routes.url_helpers.page_path(page),
       idempotency_key: "comment-#{comment.id}"
     )

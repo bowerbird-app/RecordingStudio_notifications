@@ -8,7 +8,7 @@ class NotificationTypeRegistryTest < Minitest::Test
   end
 
   def test_omitted_channel_options_are_an_empty_frozen_hash
-    registered = @registry.register(:plain, label: "Plain")
+    registered = @registry.register(:plain, label_key: "recording_studio.notifications.types.generic.label")
 
     assert_equal({}, registered.channel_options)
     assert registered.channel_options.frozen?
@@ -26,7 +26,7 @@ class NotificationTypeRegistryTest < Minitest::Test
 
     registered = @registry.register(
       :page_comment,
-      label: "Page comment",
+      label_key: "recording_studio.notifications.types.generic.label",
       default_channels: [:in_app],
       available_channels: %i[in_app email],
       channel_options: source
@@ -44,7 +44,7 @@ class NotificationTypeRegistryTest < Minitest::Test
 
   def test_unknown_top_level_register_options_still_raise
     error = assert_raises(ArgumentError) do
-      @registry.register(:page_comment, label: "Page comment", individual_mailer: "PageCommentMailer")
+      @registry.register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", individual_mailer: "PageCommentMailer")
     end
 
     assert_equal "unknown register option: individual_mailer", error.message
@@ -55,7 +55,7 @@ class NotificationTypeRegistryTest < Minitest::Test
     error = assert_raises(ArgumentError) do
       @registry.register(
         :page_comment,
-        label: "Page comment",
+        label_key: "recording_studio.notifications.types.generic.label",
         available_channels: [:in_app],
         channel_options: { emial: { individual_mailer: "PageCommentMailer" } }
       )
@@ -66,7 +66,7 @@ class NotificationTypeRegistryTest < Minitest::Test
 
     registered = @registry.register(
       :page_comment,
-      label: "Page comment",
+      label_key: "recording_studio.notifications.types.generic.label",
       available_channels: [:email],
       channel_options: { email: { individual_mailer: "PageCommentMailer" } }
     )
@@ -75,17 +75,21 @@ class NotificationTypeRegistryTest < Minitest::Test
 
   def test_channel_options_must_be_hashes
     error = assert_raises(ArgumentError) do
-      @registry.register(:page_comment, label: "Page comment", channel_options: "email")
+      @registry.register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", channel_options: "email")
     end
     assert_equal "channel_options must be a Hash", error.message
 
     nested = assert_raises(ArgumentError) do
-      @registry.register(:page_comment, label: "Page comment", channel_options: { email: "PageCommentMailer" })
+      @registry.register(
+        :page_comment,
+        label_key: "recording_studio.notifications.types.generic.label",
+        channel_options: { email: "PageCommentMailer" }
+      )
     end
     assert_equal "channel_options for email must be a Hash", nested.message
 
     blank = assert_raises(ArgumentError) do
-      @registry.register(:page_comment, label: "Page comment", channel_options: { "" => {} })
+      @registry.register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", channel_options: { "" => {} })
     end
     assert_equal "channel_options channel is required", blank.message
   end
@@ -93,8 +97,8 @@ class NotificationTypeRegistryTest < Minitest::Test
   def test_existing_register_options_are_unchanged
     registered = @registry.register(
       :weekly_digest,
-      label: "Weekly digest",
-      description: "A digest",
+      label_key: "recording_studio.notifications.types.generic.label",
+      description_key: "recording_studio.notifications.types.generic.description",
       icon: :bell,
       default_channels: [:email],
       required_channels: [],
@@ -110,8 +114,12 @@ class NotificationTypeRegistryTest < Minitest::Test
     )
 
     assert_equal :weekly_digest, registered.key
-    assert_equal "Weekly digest", registered.label
-    assert_equal "A digest", registered.description
+    assert_equal "recording_studio.notifications.types.generic.label", registered.label_key
+    assert_equal "recording_studio.notifications.types.generic.description", registered.description_key
+    refute_includes RecordingStudioNotifications::NotificationType.members, :label
+    refute_includes RecordingStudioNotifications::NotificationType.members, :description
+    assert_equal "Generic notification", registered.localized_label
+    assert_equal "Default notification type for host applications.", registered.localized_description
     assert_equal :bell, registered.icon
     assert_equal [:email], registered.default_channels
     assert_equal [], registered.required_channels

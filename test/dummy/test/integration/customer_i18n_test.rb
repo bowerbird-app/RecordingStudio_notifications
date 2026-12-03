@@ -72,31 +72,41 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Save settings"
   end
 
-  test "menu payload follows French for chrome and leaves stored titles alone" do
-    stored_title = "Jo likes the new heading"
+  test "menu payload translates the notice in the viewer locale" do
     RecordingStudioNotifications.notify(
+      title_key: "dummy.notifications.demo.title",
+      body_key: "dummy.notifications.demo.body",
+      params: { name: "Ada" },
       notification_type: :system_announcement,
       recipient: @user,
-      title: stored_title,
-      body: "Stored body stays in the language it was written.",
       url: "/",
       idempotency_key: "i18n-menu-#{SecureRandom.uuid}"
     )
+
+    get "/notifications/notifications/menu.json"
+
+    assert_response :success
+    english = JSON.parse(response.body)
+    assert_includes english.fetch("menu_html"), "Your page is ready"
+    assert_includes english.fetch("notifications").map { |row| row["title"] }, "Your page is ready"
 
     switch_to_french
     get "/notifications/notifications/menu.json"
 
     assert_response :success
     payload = JSON.parse(response.body)
-    assert_includes payload.fetch("menu_html"), stored_title
+    assert_includes payload.fetch("menu_html"), "FR votre page est prête"
     assert_includes payload.fetch("menu_html"), "Voir toutes les notifications"
-    assert_includes payload.fetch("menu_html"), "Notifications"
+    assert_includes payload.fetch("notifications").map { |row| row["title"] }, "FR votre page est prête"
+    refute_includes payload.fetch("menu_html"), "Your page is ready"
   end
 
-  test "show subtitle uses the registered type label and a host translation" do
+  test "show subtitle reads the type label at render time" do
+    label_key = "dummy.notifications.types.show_subtitle_kind.label"
+    I18n.backend.store_translations(:en, dummy: { notifications: { types: { show_subtitle_kind: { label: "Quiet ping" } } } })
     RecordingStudioNotifications.notification_types.register(
       :show_subtitle_kind,
-      label: "Quiet ping",
+      label_key: label_key,
       scope: :global,
       default_channels: [:in_app],
       available_channels: [:in_app],
@@ -104,9 +114,10 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
       default_cadence: :individual
     )
     notification = RecordingStudioNotifications.notify(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "A quiet ping" },
       notification_type: :show_subtitle_kind,
       recipient: @user,
-      title: "A quiet ping",
       deliver_later: false,
       idempotency_key: "show-subtitle-#{SecureRandom.uuid}"
     )
@@ -117,21 +128,13 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "Quiet ping"
     refute_includes response.body, "Show subtitle kind"
 
-    I18n.backend.store_translations(
-      :en,
-      recording_studio: { notifications: { types: { show_subtitle_kind: "Soft ping" } } }
-    )
+    I18n.backend.store_translations(:en, dummy: { notifications: { types: { show_subtitle_kind: { label: "Soft ping" } } } })
 
     get "/notifications/notifications/#{notification.id}"
 
     assert_response :success
     assert_select "p", text: "Soft ping"
     refute_includes response.body, "Quiet ping"
-  ensure
-    I18n.backend.store_translations(
-      :en,
-      recording_studio: { notifications: { types: { show_subtitle_kind: "Quiet ping" } } }
-    )
   end
 
   test "menu component text overrides still win" do

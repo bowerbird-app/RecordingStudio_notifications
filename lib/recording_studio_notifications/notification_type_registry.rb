@@ -1,13 +1,14 @@
 # frozen_string_literal: true
 
 require "active_model"
+require_relative "translation"
 
 module RecordingStudioNotifications
   NotificationType = Struct.new(
     :key,
-    :label,
+    :label_key,
     :category,
-    :description,
+    :description_key,
     :icon,
     :default_channels,
     :required_channels,
@@ -31,6 +32,16 @@ module RecordingStudioNotifications
 
       visible_to.call(recipient)
     end
+
+    def localized_label(locale: I18n.locale)
+      Translation.display(label_key, {}, locale: locale)
+    end
+
+    def localized_description(locale: I18n.locale)
+      return if description_key.nil? || description_key.empty?
+
+      Translation.display(description_key, {}, locale: locale)
+    end
   end
 
   class NotificationTypeRegistry
@@ -42,8 +53,8 @@ module RecordingStudioNotifications
       @mutex = Mutex.new
     end
 
-    def register(key, label:, **options)
-      metadata = build_notification_type(key, label, parse_register_options!(options))
+    def register(key, label_key:, description_key: nil, **options)
+      metadata = build_notification_type(key, label_key, description_key, parse_register_options!(options))
       @mutex.synchronize { @types[metadata.key] = metadata }
       metadata
     end
@@ -78,7 +89,6 @@ module RecordingStudioNotifications
 
     def parse_register_options!(options)
       parsed = {
-        description: options.delete(:description),
         icon: options.delete(:icon),
         default_channels: options.delete(:default_channels),
         required_channels: options.delete(:required_channels) { [] },
@@ -98,7 +108,7 @@ module RecordingStudioNotifications
       parsed
     end
 
-    def build_notification_type(key, label, parsed)
+    def build_notification_type(key, label_key, description_key, parsed)
       normalized_key = normalize_key!(key)
       normalized_required = normalize_channels(parsed[:required_channels])
       default_channels_provided = !parsed[:default_channels].nil?
@@ -121,9 +131,9 @@ module RecordingStudioNotifications
 
       NotificationType.new(
         key: normalized_key,
-        label: label.to_s,
+        label_key: normalize_translation_key!(label_key, name: "label_key"),
         category: normalize_category(parsed[:category]),
-        description: parsed[:description]&.to_s,
+        description_key: normalize_translation_key!(description_key, name: "description_key", required: false),
         icon: normalize_icon(parsed[:icon]),
         default_channels: normalized_default,
         required_channels: normalized_required,
@@ -239,6 +249,15 @@ module RecordingStudioNotifications
       return normalized if CADENCES.include?(normalized)
 
       raise ArgumentError, "cadence must be one of: #{CADENCES.join(', ')}"
+    end
+
+    def normalize_translation_key!(key, name:, required: true)
+      normalized = key.to_s.strip
+      return nil if normalized.empty? && !required
+      raise ArgumentError, "#{name} is required" if normalized.empty?
+      raise ArgumentError, "#{name} must be a full I18n key" unless Translation.key?(normalized)
+
+      normalized
     end
 
     def normalize_key!(key)

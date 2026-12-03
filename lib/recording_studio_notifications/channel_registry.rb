@@ -45,13 +45,35 @@ module RecordingStudioNotifications
 
   module Channels
     class InAppAdapter
+      # In-app text is drawn later, in the viewer's locale. Delivery still
+      # resolves the copy in the recipient's locale so this adapter follows
+      # the channel contract. Do not store that rendered text.
       def deliver(notification:, delivery:)
+        rendered_content(notification)
         delivery.mark_delivered!
         notification
       end
 
       def deliver_rollup(notifications:, **)
+        list = Array(notifications)
+        with_recipient_locale(list.first&.recipient) do
+          list.each { |notification| rendered_pair(notification) }
+        end
         notifications
+      end
+
+      def rendered_content(notification)
+        with_recipient_locale(notification.recipient) { rendered_pair(notification) }
+      end
+
+      private
+
+      def rendered_pair(notification)
+        { title: notification.title, body: notification.body }
+      end
+
+      def with_recipient_locale(recipient, &)
+        RecordingStudioNotifications.with_recipient_locale(recipient, &)
       end
     end
   end

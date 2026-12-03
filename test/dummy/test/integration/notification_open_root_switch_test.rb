@@ -28,14 +28,14 @@ class NotificationOpenRootSwitchTest < ActionDispatch::IntegrationTest
     grant!(@root_b, @viewer, :view)
     RecordingStudioNotifications.notification_types.register(
       :open_root_switch_test,
-      label: "Open root switch test",
+      label_key: "dummy.notifications.types.open_root_switch_test.label",
       scope: :root,
       default_channels: [:in_app],
       available_channels: [:in_app]
     )
     RecordingStudioNotifications.notification_types.register(
       :open_root_switch_global,
-      label: "Open root switch global",
+      label_key: "dummy.notifications.types.open_root_switch_global.label",
       scope: :global,
       default_channels: [:in_app],
       available_channels: [:in_app],
@@ -110,9 +110,10 @@ class NotificationOpenRootSwitchTest < ActionDispatch::IntegrationTest
 
   test "opening a rootless notification does not switch" do
     notification = RecordingStudioNotifications.notify(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "No workspace" },
       notification_type: :open_root_switch_global,
       recipient: @viewer,
-      title: "No workspace",
       url: "/",
       deliver_later: false,
       idempotency_key: "open-root-switch-global-#{SecureRandom.uuid}"
@@ -131,11 +132,12 @@ class NotificationOpenRootSwitchTest < ActionDispatch::IntegrationTest
 
   def notify_on(root, title:, url:)
     RecordingStudioNotifications.notify(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: title },
       notification_type: :open_root_switch_test,
       recipient: @viewer,
       actor: @owner,
       root_recording: root,
-      title: title,
       url: url,
       deliver_later: false,
       idempotency_key: "open-root-switch-#{SecureRandom.uuid}"

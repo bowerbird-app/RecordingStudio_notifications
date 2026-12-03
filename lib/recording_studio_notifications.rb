@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require "recording_studio_notifications/version"
+require "recording_studio_notifications/translation"
+require "recording_studio_notifications/translation_params"
 require "recording_studio_notifications/notification_url"
 require "recording_studio_notifications/copy"
 require "recording_studio_notifications/engine"
@@ -82,6 +84,8 @@ module RecordingStudioNotifications
       Services::Notify.call(**attributes)
     end
 
+    def with_recipient_locale(...) = Translation.with_recipient_locale(...)
+
     def notify_each(recipients:, **attributes)
       Array(recipients).map { |recipient| notify(recipient: recipient, **attributes) }
     end
@@ -139,11 +143,10 @@ module RecordingStudioNotifications
     private
 
     def persisted_delivery_payload(notification)
-      DeliveryPayload.new(
-        title: notification.title,
-        body: notification.body,
-        url: notification.url
-      )
+      recipient = notification.respond_to?(:recipient) ? notification.recipient : nil
+      Translation.with_recipient_locale(recipient) do
+        DeliveryPayload.new(title: notification.title, body: notification.body, url: notification.url)
+      end
     end
 
     def mounted_notification_routes

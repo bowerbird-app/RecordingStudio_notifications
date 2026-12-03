@@ -29,8 +29,8 @@ Code excerpt:
 RecordingStudioNotifications.configure do |config|
   config.notification_types.register(
     :page_comment,
-    label: "Page comment",
-    description: "Optional-root notification for comments on pages.",
+    label_key: "my_app.notifications.page_comment.label",
+    description_key: "my_app.notifications.page_comment.description",
     default_channels: [:in_app],
     available_channels: [:in_app],
     scope: :optional_root
@@ -40,7 +40,7 @@ end
 
 What this means:
 - :page_comment is the internal key used when creating notifications.
-- label/description are metadata for humans/admin UI.
+- `label_key` and `description_key` are full I18n keys. Screens translate them when they render.
 - default_channels: [:in_app] means in-app bell/inbox is used by default.
 - available_channels: [:in_app] means only in-app is currently enabled.
 - scope: :optional_root means notification can be tied to a workspace root, but can also be rootless.
@@ -92,8 +92,9 @@ RecordingStudio.configuration.hooks.after_service(priority: 10) do |service_clas
     notifiable: comment,
     recording: comment_recording,
     root_recording: root_recording,
-    title: "New comment on #{page_recordable.title}",
-    body: comment.body.to_s,
+    title_key: "my_app.notifications.page_comment.title",
+    body_key: "my_app.notifications.page_comment.body",
+    params: { page_title: page_recordable.title, comment_body: comment.body.to_s },
     url: url,
     idempotency_key: "comment-#{comment.id}"
   )
@@ -269,8 +270,8 @@ Use this as a repeatable checklist.
 RecordingStudioNotifications.configure do |config|
   config.notification_types.register(
     :task_assigned,
-    label: "Task assigned",
-    description: "A user was assigned to a task.",
+    label_key: "my_app.notifications.task_assigned.label",
+    description_key: "my_app.notifications.task_assigned.description",
     default_channels: [:in_app],
     available_channels: [:in_app],
     scope: :root
@@ -292,8 +293,9 @@ RecordingStudioNotifications.notify(
   actor: current_user,
   recording: task_recording,
   root_recording: task_recording.root_recording,
-  title: "Task assigned: #{task.title}",
-  body: "#{current_user.email} assigned you a task",
+  title_key: "my_app.notifications.task_assigned.title",
+  body_key: "my_app.notifications.task_assigned.body",
+  params: { task_title: task.title, actor_email: current_user.email },
   url: Rails.application.routes.url_helpers.task_path(task),
   idempotency_key: "task-assigned-#{task.id}-#{assignee.id}"
 )

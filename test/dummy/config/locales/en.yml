@@ -23,3 +23,117 @@ en:
     home:
       title: Notifications Demo
       subtitle: This dummy app is the browser-facing demo surface for Recording Studio notifications.
+    notifications:
+      literal:
+        title: "%{text}"
+        body: "%{body}"
+      demo:
+        title: Your page is ready
+        body: "Hello %{name}"
+      types:
+        workspace_change:
+          label: Workspace change
+          description: Root-scoped notification for workspace-level updates.
+        system_announcement:
+          label: System announcement
+          description: Global rootless notification sent to all recipients.
+        page_comment:
+          label: Page comment
+          description: Optional-root notification for comments on pages.
+        page_created:
+          label: Page created
+          description: Root-scoped notification when a new page is created.
+        mention:
+          label: Mention
+          description: Someone mentioned a person on a page.
+        approval_requested:
+          label: Approval requested
+          description: Someone asked for a page to be approved.
+        settings_cadence_test:
+          label: 'Settings cadence test'
+        required_settings_cadence_test:
+          label: 'Required settings cadence test'
+        group_action_test:
+          label: 'Group action test'
+        read_group_weight:
+          label: 'Read group'
+        inbox_scope_test:
+          label: 'Inbox scope test'
+        inbox_skip_notice:
+          label: 'Inbox skip notice'
+        inbox_visible_notice:
+          label: 'Inbox visible notice'
+        inbox_required_in_app:
+          label: 'Inbox required in app'
+        window_daily:
+          label: 'Window daily'
+        window_daily_page:
+          label: 'Window daily page'
+        member_action_global:
+          label: 'Member action global'
+        member_action_daily:
+          label: 'Member action daily'
+        member_action_root:
+          label: 'Member action root'
+        menu_row_hidden:
+          label: 'Menu row hidden'
+        open_root_switch_test:
+          label: 'Open root switch test'
+        open_root_switch_global:
+          label: 'Open root switch global'
+        root_view_inbox_test:
+          label: 'Root view inbox test'
+        staff_terms_settings_test:
+          label: 'Staff terms'
+        settings_edge_mixed:
+          label: 'Settings edge mixed'
+        open_url_notice:
+          label: 'Open URL notice'
+        digest_mail:
+          label: 'Digest mail'
+        product_mail:
+          label: 'Product mail'
+        required_mail:
+          label: 'Required mail'
+        error_message_persistence_grouped:
+          label: 'Error message persistence grouped'
+        notify_job_test:
+          label: 'Notify job test'
+        admin_screen_global:
+          label: 'Admin screen global'
+        admin_screen_root:
+          label: 'Admin screen root'
+        email_mark_optional:
+          label: 'Email mark optional'
+        email_mark_required:
+          label: 'Email mark required'
+        notification_state_global:
+          label: 'Notification state global'
+        notification_state_root:
+          label: 'Notification state root'
+        notification_state_optional:
+          label: 'Notification state optional'
+        cadence_preference_test:
+          label: 'Cadence preference test'
+        required_cadence_preference_test:
+          label: 'Required cadence preference test'
+        inbound_reply_notice:
+          label: 'Inbound reply notice'
+        inbound_reply_rooted:
+          label: 'Inbound reply rooted'
+        notify_edge_plain:
+          label: 'Notify edge plain'
+        notify_edge_closed:
+          label: 'Notify edge closed'
+        notify_edge_denied:
+          label: 'Notify edge denied'
+        notify_edge_allowed:
+          label: 'Notify edge allowed'
+        empty_channel_notify_test:
+          label: 'Empty channel notify test'
+        fan_out_optional_mail:
+          label: 'Optional mail'
+        notify_service_hook:
+          label: 'Notify service hook'
+        notify_service_hook_quiet:
+          label: 'Notify service hook quiet'

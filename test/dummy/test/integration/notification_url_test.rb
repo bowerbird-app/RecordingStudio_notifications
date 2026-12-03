@@ -11,15 +11,16 @@ class NotificationUrlTest < ActiveSupport::TestCase
     )
     RecordingStudioNotifications.notification_types.register(
       :open_url_notice,
-      label: "Open URL notice",
+      label_key: "dummy.notifications.types.open_url_notice.label",
       scope: :global,
       default_channels: [:in_app],
       available_channels: [:in_app]
     )
     @notification = RecordingStudioNotifications.notify(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "Open me #{SecureRandom.hex(4)}" },
       notification_type: :open_url_notice,
       recipient: @user,
-      title: "Open me #{SecureRandom.hex(4)}",
       deliver_later: false,
       idempotency_key: "open-url-#{SecureRandom.uuid}"
     )

@@ -41,7 +41,7 @@ class ApiToolDescriptionsTest < Minitest::Test
             "Use notifications.mark_read, notifications.mark_unread, or notifications.archive to change one. " \
             "Take id from a record in this list. Returns records and meta. Each record has " \
             "#{api::NOTIFICATION_FIELDS}. type is the string notification. read is true when read_at or " \
-            "cleared_at is set. meta has page, per_page, total_count, and total_pages."
+            "cleared_at is set. #{api::RENDERED_TEXT} meta has page, per_page, total_count, and total_pages."
     show = "Read one notification for the signed-in person in this workspace, or one with no workspace. " \
            "Use this when you have an id from notifications.inbox and need the full item. #{api::HIDDEN} " \
            "Use notifications.mark_read, notifications.mark_unread, or notifications.archive to change it. " \

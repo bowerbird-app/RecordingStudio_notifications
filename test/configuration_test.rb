@@ -48,7 +48,7 @@ class ConfigurationTest < Minitest::Test
   def test_inbox_defaults_true_and_rejects_a_required_in_app_channel
     hidden = @configuration.notification_types.register(
       :inbox_hidden,
-      label: "Inbox hidden",
+      label_key: "recording_studio.notifications.types.generic.label",
       inbox: false,
       default_channels: [:in_app],
       available_channels: [:in_app]
@@ -58,7 +58,7 @@ class ConfigurationTest < Minitest::Test
     error = assert_raises(ArgumentError) do
       @configuration.notification_types.register(
         :inbox_required,
-        label: "Inbox required",
+        label_key: "recording_studio.notifications.types.generic.label",
         inbox: false,
         required_channels: [:in_app],
         available_channels: [:in_app]
@@ -76,7 +76,7 @@ class ConfigurationTest < Minitest::Test
 
   def test_notification_type_registry_requires_non_blank_keys
     assert_raises(ArgumentError) do
-      @configuration.notification_types.register("", label: "Blank")
+      @configuration.notification_types.register("", label_key: "recording_studio.notifications.types.generic.label")
     end
   end
 

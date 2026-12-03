@@ -11,7 +11,7 @@ class NotifyEmptyChannelsTest < ActiveSupport::TestCase
     )
     RecordingStudioNotifications.notification_types.register(
       :empty_channel_notify_test,
-      label: "Empty channel notify test",
+      label_key: "dummy.notifications.types.empty_channel_notify_test.label",
       scope: :global,
       default_channels: [],
       required_channels: [],
@@ -22,9 +22,10 @@ class NotifyEmptyChannelsTest < ActiveSupport::TestCase
   test "notify with no selected channels delivers nothing" do
     assert_no_difference -> { RecordingStudioNotifications::Notification.where(recipient: @recipient).count } do
       result = RecordingStudioNotifications.notify(
+        title_key: "dummy.notifications.literal.title",
+        params: { text: "Quiet kind" },
         notification_type: :empty_channel_notify_test,
         recipient: @recipient,
-        title: "Quiet kind",
         idempotency_key: "empty-channel-#{SecureRandom.uuid}"
       )
 
@@ -42,9 +43,10 @@ class NotifyEmptyChannelsTest < ActiveSupport::TestCase
 
     assert_no_difference -> { RecordingStudioNotifications::Notification.where(recipient: @recipient).count } do
       result = RecordingStudioNotifications.notify(
+        title_key: "dummy.notifications.literal.title",
+        params: { text: "Still quiet" },
         notification_type: :empty_channel_notify_test,
         recipient: @recipient,
-        title: "Still quiet",
         channels: [:in_app],
         idempotency_key: "empty-channel-none-#{SecureRandom.uuid}"
       )
@@ -62,9 +64,10 @@ class NotifyEmptyChannelsTest < ActiveSupport::TestCase
     )
 
     notification = RecordingStudioNotifications.notify(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "In app on" },
       notification_type: :empty_channel_notify_test,
       recipient: @recipient,
-      title: "In app on",
       idempotency_key: "empty-channel-on-#{SecureRandom.uuid}"
     )
 

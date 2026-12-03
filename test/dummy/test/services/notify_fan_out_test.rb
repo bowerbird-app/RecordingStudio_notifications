@@ -36,11 +36,12 @@ class NotifyFanOutTest < ActiveSupport::TestCase
 
     assert_no_difference -> { RecordingStudioNotifications::Notification.count } do
       @job = RecordingStudioNotifications.notify_fan_out(
+        title_key: "dummy.notifications.literal.title",
+        params: { text: "Board copy" },
         recipient_scope: :fan_out_test_users,
         notification_type: :fan_out_notice,
         actor: @actor,
         notifiable: notice,
-        title: "Board copy",
         metadata: { "wave" => "one" },
         idempotency_key: "fan-enqueue-key"
       )
@@ -222,7 +223,7 @@ class NotifyFanOutTest < ActiveSupport::TestCase
     register_mail_adapter
     RecordingStudioNotifications.notification_types.register(
       :fan_out_optional_mail,
-      label: "Optional mail",
+      label_key: "dummy.notifications.types.fan_out_optional_mail.label",
       scope: :global,
       default_channels: [],
       available_channels: [:fan_out_mail],
@@ -315,18 +316,18 @@ class NotifyFanOutTest < ActiveSupport::TestCase
   test "enqueue rejects a missing key, an unknown scope, and unknown options" do
     assert_raises(ArgumentError) do
       RecordingStudioNotifications.notify_fan_out(
-        recipient_scope: :fan_out_test_users, notification_type: :fan_out_notice, title: "Nope", idempotency_key: " "
+        recipient_scope: :fan_out_test_users, notification_type: :fan_out_notice, title_key: "dummy.notifications.literal.title", idempotency_key: " "
       )
     end
     error = assert_raises(ArgumentError) do
       RecordingStudioNotifications.notify_fan_out(
-        recipient_scope: :missing_people, notification_type: :fan_out_notice, title: "Nope", idempotency_key: "fan-missing"
+        recipient_scope: :missing_people, notification_type: :fan_out_notice, title_key: "dummy.notifications.literal.title", idempotency_key: "fan-missing"
       )
     end
     assert_includes error.message, "recipient scope is not registered"
     assert_raises(ArgumentError) do
       RecordingStudioNotifications.notify_fan_out(
-        recipient_scope: :fan_out_test_users, notification_type: :fan_out_notice, title: "Nope",
+        recipient_scope: :fan_out_test_users, notification_type: :fan_out_notice, title_key: "dummy.notifications.literal.title",
         idempotency_key: "fan-unknown", recipient: @actor
       )
     end
@@ -336,7 +337,7 @@ class NotifyFanOutTest < ActiveSupport::TestCase
   test "shared checks run once and write nothing when they fail" do
     create_users("fan-checks", 2)
     assert_raises(ArgumentError) do
-      run_fan_out(prefix: "fan-checks", idempotency_key: "fan-blank", title: " ")
+      run_fan_out(prefix: "fan-checks", idempotency_key: "fan-blank", title_key: " ")
     end
     assert_raises(ArgumentError) do
       run_fan_out(prefix: "fan-checks", idempotency_key: "fan-type", notification_type: :not_registered)
@@ -363,18 +364,18 @@ class NotifyFanOutTest < ActiveSupport::TestCase
   test "bad arguments and a required channel the adapter refuses are rejected" do
     assert_raises(ArgumentError) do
       RecordingStudioNotifications.notify_fan_out(
-        recipient_scope: " ", notification_type: :fan_out_notice, title: "Nope", idempotency_key: "fan-blank-scope"
+        recipient_scope: " ", notification_type: :fan_out_notice, title_key: "dummy.notifications.literal.title", idempotency_key: "fan-blank-scope"
       )
     end
     assert_raises(ArgumentError) do
       RecordingStudioNotifications.notify_fan_out(
-        recipient_scope: :fan_out_test_users, notification_type: :fan_out_notice, title: "Nope",
+        recipient_scope: :fan_out_test_users, notification_type: :fan_out_notice, title_key: "dummy.notifications.literal.title",
         idempotency_key: "fan-metadata", metadata: "nope"
       )
     end
     assert_raises(ArgumentError) do
       RecordingStudioNotifications.notify_fan_out(
-        recipient_scope: :fan_out_test_users, notification_type: :fan_out_notice, title: "Nope",
+        recipient_scope: :fan_out_test_users, notification_type: :fan_out_notice, title_key: "dummy.notifications.literal.title",
         idempotency_key: "fan-gid", actor: "not-a-record"
       )
     end
@@ -468,7 +469,7 @@ class NotifyFanOutTest < ActiveSupport::TestCase
   def register_type(key, channels: [:in_app], cadence: :individual, cadences: [cadence], scope: :global, required: [], creation_action: nil)
     RecordingStudioNotifications.notification_types.register(
       key,
-      label: key.to_s.humanize,
+      label_key: "recording_studio.notifications.types.generic.label",
       scope: scope,
       default_channels: channels,
       available_channels: (Array(channels) + Array(required)).uniq,
@@ -497,11 +498,18 @@ class NotifyFanOutTest < ActiveSupport::TestCase
 
   def fan_out_payload(prefix: nil, scope: :fan_out_test_users, idempotency_key: "fan-out", notification_type: :fan_out_notice, **attributes)
     self.class.email_prefix = prefix if prefix
+    text = attributes.delete(:title) || "Fan out"
+    body = attributes.delete(:body)
+    title_key = attributes.delete(:title_key) || "dummy.notifications.literal.title"
+    params = { text: text }
+    params[:body] = body if body
     job = RecordingStudioNotifications.notify_fan_out(
+      title_key: title_key,
+      body_key: ("dummy.notifications.literal.body" if body),
+      params: params,
       recipient_scope: scope,
       notification_type: notification_type,
       actor: @actor,
-      title: "Fan out",
       idempotency_key: idempotency_key,
       **attributes
     )

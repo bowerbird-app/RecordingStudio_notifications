@@ -75,10 +75,11 @@ class AdminFailedDeliveriesTest < ActionDispatch::IntegrationTest
     )
     Current.actor = @user
     notification = RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "Failed admin #{SecureRandom.hex(4)}" },
       notification_type: :mention,
       recipient: recipient,
       actor: @user,
-      title: "Failed admin #{SecureRandom.hex(4)}"
     )
     notification.deliveries.create!(channel: "email", status: "failed", error_message: "provider unavailable")
     Current.actor = nil

@@ -15,9 +15,10 @@
     language: :ruby,
     code: <<~'CODE'
       RecordingStudioNotifications.notify(
+        title_key: "dummy.notifications.literal.title",
+        params: { text: "New comment" },
         notification_type: :page_comment,
         recipient: user,
-        title: "New comment",
         url: "/pages/42",
         idempotency_key: "comment-42-user-#{user.id}"
       )
@@ -30,7 +31,7 @@
   ) %>
   <%= render FlatPack::CodeBlock::Component.new(
     language: :ruby,
-    code: "RecordingStudioNotifications.notify_each(recipients: workspace_members, notification_type: :workspace_change, title: \"Workspace updated\")"
+    code: "RecordingStudioNotifications.notify_each(recipients: workspace_members, notification_type: :workspace_change, title_key: \"my_app.notifications.workspace_change.title\")"
   ) %>
 
   <%= render FlatPack::SectionTitle::Component.new(

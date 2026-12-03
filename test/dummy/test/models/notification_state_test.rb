@@ -11,21 +11,21 @@ class NotificationStateTest < ActiveSupport::TestCase
     )
     RecordingStudioNotifications.notification_types.register(
       :notification_state_global,
-      label: "Notification state global",
+      label_key: "dummy.notifications.types.notification_state_global.label",
       scope: :global,
       default_channels: [:in_app],
       available_channels: [:in_app]
     )
     RecordingStudioNotifications.notification_types.register(
       :notification_state_root,
-      label: "Notification state root",
+      label_key: "dummy.notifications.types.notification_state_root.label",
       scope: :root,
       default_channels: [:in_app],
       available_channels: [:in_app]
     )
     RecordingStudioNotifications.notification_types.register(
       :notification_state_optional,
-      label: "Notification state optional",
+      label_key: "dummy.notifications.types.notification_state_optional.label",
       scope: :optional_root,
       default_channels: [:in_app],
       available_channels: [:in_app]
@@ -34,9 +34,10 @@ class NotificationStateTest < ActiveSupport::TestCase
 
   test "read archive and scope helpers keep the first timestamp" do
     notification = RecordingStudioNotifications.notify(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "State helpers" },
       notification_type: :notification_state_global,
       recipient: @recipient,
-      title: "State helpers",
       deliver_later: false,
       idempotency_key: "notification-state-#{SecureRandom.uuid}"
     )
@@ -67,9 +68,10 @@ class NotificationStateTest < ActiveSupport::TestCase
 
   test "root scope requires a root and global scope rejects one" do
     missing_root = RecordingStudioNotifications::Notification.new(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "Needs a root" },
       notification_type: "notification_state_root",
       recipient: @recipient,
-      title: "Needs a root"
     )
     refute missing_root.valid?
     assert_includes missing_root.errors[:root_recording], "is required"
@@ -80,9 +82,10 @@ class NotificationStateTest < ActiveSupport::TestCase
       actor: @recipient
     )
     global_with_root = RecordingStudioNotifications::Notification.new(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "Global stays rootless" },
       notification_type: "notification_state_global",
       recipient: @recipient,
-      title: "Global stays rootless",
       root_recording: root
     )
     refute global_with_root.valid?
@@ -102,9 +105,10 @@ class NotificationStateTest < ActiveSupport::TestCase
       actor: @recipient
     )
     mismatched = RecordingStudioNotifications::Notification.new(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "Mismatched roots" },
       notification_type: "notification_state_optional",
       recipient: @recipient,
-      title: "Mismatched roots",
       root_recording: first_root,
       recording: second_root
     )

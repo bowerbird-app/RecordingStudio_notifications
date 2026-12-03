@@ -78,7 +78,8 @@ class DeliveryPayloadTest < Minitest::Test
     )
 
     generic = RecordingStudioNotifications.notification_types.fetch(:generic)
-    assert_equal "Default in-app notification", generic.description
+    assert_equal "recording_studio.notifications.types.generic.description", generic.description_key
+    assert_equal "Default notification type for host applications.", generic.localized_description
     assert_equal :optional_root, generic.scope
   ensure
     RecordingStudioNotifications.instance_variable_set(:@configuration, original)

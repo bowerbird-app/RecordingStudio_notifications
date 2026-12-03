@@ -34,14 +34,15 @@ RecordingStudio.configuration.hooks.after_service(priority: 10) do |service_clas
 
   url = Rails.application.routes.url_helpers.page_path(page_recordable)
   RecordingStudioNotifications.notify_fan_out(
+    title_key: "dummy.notifications.literal.title",
+    body_key: "dummy.notifications.literal.body",
+    params: { text: "New comment on #{page_recordable.title}", body: comment.body.to_s },
     recipient_scope: :page_comment_viewers,
     notification_type: :page_comment,
     actor: comment.author,
     notifiable: comment,
     recording: comment_recording,
     root_recording: root_recording,
-    title: "New comment on #{page_recordable.title}",
-    body: comment.body.to_s,
     url: url,
     idempotency_key: "comment-#{comment.id}"
   )

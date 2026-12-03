@@ -1,0 +1,11 @@
+# Test-only locale. It exists so a screen can show the same notice in two languages.
+xx:
+  dummy:
+    notifications:
+      demo:
+        title: XX your page is ready
+        body: "XX hello %{name}"
+      types:
+        workspace_change:
+          label: XX workspace change
+          description: XX root update

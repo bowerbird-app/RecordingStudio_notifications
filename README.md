@@ -342,13 +342,13 @@ The host layout must include its normal `javascript_importmap_tags` and a Stimul
 
 The engine ships English defaults in `config/locales/en.yml` under `recording_studio.notifications.*`. Rails engines load `config/locales` automatically; this gem does not append to `I18n.load_path` in an initializer (that would re-add English after the host and wipe host overrides). Menu chrome, inbox, settings, flashes, channel and cadence labels, category names, the notification show subtitle, compact date formats, badge overflow, and Admin chrome other than table column headers resolve those keys at request time. Admin column headers stay literal English.
 
-Inbox counts (`inbox.count`, `inbox.unread`, `inbox.unread_aria`) use `one` and `other`. `inbox.heading` interpolates those phrases. Compact dates read `formats.compact_day` (`%b %-d`), `formats.compact_month` (`%b %Y`), and `formats.compact_day_with_year` (`%b %-d, %Y`). Override those strings to change the order. The show subtitle looks up `types.<key>` and falls back to the label passed to `register`. The built-in generic type uses `categories.system` and `types.generic`.
+Inbox counts (`inbox.count`, `inbox.unread`, `inbox.unread_aria`) use `one` and `other`. `inbox.heading` interpolates those phrases. Compact dates read `formats.compact_day` (`%b %-d`), `formats.compact_month` (`%b %Y`), and `formats.compact_day_with_year` (`%b %-d, %Y`). Override those strings to change the order. The show subtitle is `NotificationType#localized_label`, the `label_key` registered on the type, translated in the viewer's locale. The built-in generic type uses `categories.system`, `types.generic.label`, and `types.generic.description`. Unknown keys fall back to the default locale, then to `missing.text`.
 
 Other languages are the host's job. Copy the same keys into `config/locales/<locale>.yml` and list that locale in `config.i18n.available_locales`. A host key with the same name overrides the English default. The dummy app's `test/dummy/config/locales/fr.yml` is a complete French override you can copy.
 
 `RecordingStudio_Internationalization` is optional and a host dependency. This gem does not declare it. Hosts that want a language selector add that gem themselves.
 
-Notification titles and bodies stored in the database stay as written. Accessible action labels stay English at registration. A host translates a show subtitle with `types.<key>`; without that key the subtitle is the registered label.
+A notification stores `title_key`, `body_key`, and `params`. The inbox, the menu, and the notification page translate those keys in the viewer's locale. Accessible action labels stay English at registration. A host translates a type by putting strings under the `label_key` it registered.
 
 Menu arguments that already accept custom text (`bell_label`, `empty_text`) still override the locale default, including `nil`.
 
@@ -360,10 +360,17 @@ The bundled `:in_app` adapter marks deliveries as delivered. Register an externa
 RecordingStudioNotifications.register_channel(:email, MyEmailAdapter.new)
 ```
 
-Every adapter must implement:
+Every adapter must implement `deliver(notification:, delivery:)`. Render title and body inside the recipient's locale. `with_recipient_locale` uses `recipient.locale` when that value is an available locale, and `I18n.default_locale` otherwise.
 
 ```ruby
-deliver(notification:, delivery:)
+def deliver(notification:, delivery:)
+  RecordingStudioNotifications.with_recipient_locale(notification.recipient) do
+    title = notification.title
+    body = notification.body
+    # send title and body
+  end
+  delivery.mark_delivered!
+end
 ```
 
 Adapters may optionally implement:
@@ -374,7 +381,7 @@ available_for?(recipient:, notification: nil, delivery: nil)
 
 Optional channels are skipped when `available_for?` returns false. Required channels that are not available raise an error.
 
-Sensitive content such as OTP codes must not be stored in persisted `title`, `body`, or `metadata`. Register a delivery payload resolver per notification type and call `delivery_payload_for` at send time:
+Sensitive content such as OTP codes must not be stored in persisted `params` or `metadata`. Register a delivery payload resolver per notification type and call `delivery_payload_for` at send time. The fallback payload renders `title` and `body` in the recipient's locale:
 
 ```ruby
 RecordingStudioNotifications.register_delivery_payload_resolver(:otp_sign_in) do |notification:, delivery:|
@@ -384,7 +391,7 @@ end
 payload = RecordingStudioNotifications.delivery_payload_for(notification: notification, delivery: delivery)
 ```
 
-Types without a resolver keep using the stored `title`, `body`, and `url`.
+Types without a resolver use the rendered `title`, `body`, and stored `url`.
 
 When `rollup_delivery_enabled` is true, adapters used with a non-individual cadence must additionally implement:
 

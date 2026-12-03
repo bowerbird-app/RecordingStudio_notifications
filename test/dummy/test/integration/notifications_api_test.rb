@@ -365,10 +365,11 @@ class NotificationsApiTest < ActionDispatch::IntegrationTest
       root_recording: other_root
     )
     global = RecordingStudioNotifications.notify(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "Global #{SecureRandom.hex(4)}" },
       notification_type: :system_announcement,
       recipient: @actor,
       actor: @owner,
-      title: "Global #{SecureRandom.hex(4)}",
       deliver_later: false,
       idempotency_key: "notifications-api-global-#{SecureRandom.uuid}"
     )
@@ -405,11 +406,12 @@ class NotificationsApiTest < ActionDispatch::IntegrationTest
 
   def notify!(recipient:, title:, inbox: true, channels: nil, root_recording: @root)
     RecordingStudioNotifications.notify(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: title },
       notification_type: :page_comment,
       recipient: recipient,
       actor: @owner,
       root_recording: root_recording,
-      title: title,
       inbox: inbox,
       channels: channels,
       deliver_later: false,

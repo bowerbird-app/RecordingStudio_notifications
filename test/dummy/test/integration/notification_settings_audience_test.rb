@@ -19,9 +19,9 @@ class NotificationSettingsAudienceTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :staff_terms_settings_test,
-      label: "Staff terms",
+      label_key: "dummy.notifications.types.staff_terms_settings_test.label",
       category: :system,
-      description: "Staff-only terms notices.",
+      description_key: "recording_studio.notifications.types.generic.description",
       default_channels: [:in_app],
       available_channels: [:in_app],
       visible_to: ->(recipient) { recipient.email.end_with?("@staff.example.test") }

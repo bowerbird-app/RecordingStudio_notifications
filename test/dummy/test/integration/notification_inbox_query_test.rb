@@ -161,18 +161,20 @@ class NotificationInboxQueryTest < ActionDispatch::IntegrationTest
 
   def add_announcement(title, recipient: @viewer, read: false)
     RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: title },
       recipient: recipient,
       notification_type: :system_announcement,
-      title: title,
       read_at: (Time.current if read)
     )
   end
 
   def add_root_notification(title, root)
     RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: title },
       recipient: @viewer,
       notification_type: :page_comment,
-      title: title,
       root_recording: root
     )
   end

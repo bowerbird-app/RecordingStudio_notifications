@@ -88,8 +88,8 @@ RecordingStudioNotifications.configure do |config|
 
   config.notification_types.register(
     :generic,
-    label: "Generic notification",
-    description: "Default in-app notification",
+    label_key: "recording_studio.notifications.types.generic.label",
+    description_key: "recording_studio.notifications.types.generic.description",
     icon: :bell,
     default_channels: [:in_app],
     available_channels: [:in_app],

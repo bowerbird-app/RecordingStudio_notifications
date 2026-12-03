@@ -11,23 +11,24 @@ class DeliveryEmailMarksTest < ActiveSupport::TestCase
     )
     RecordingStudioNotifications.notification_types.register(
       :email_mark_optional,
-      label: "Email mark optional",
+      label_key: "dummy.notifications.types.email_mark_optional.label",
       scope: :global,
       default_channels: [:email],
       available_channels: %i[in_app email]
     )
     RecordingStudioNotifications.notification_types.register(
       :email_mark_required,
-      label: "Email mark required",
+      label_key: "dummy.notifications.types.email_mark_required.label",
       scope: :global,
       default_channels: [:email],
       required_channels: [:email],
       available_channels: [:email]
     )
     @notification = RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "Optional email" },
       recipient: @recipient,
       notification_type: "email_mark_optional",
-      title: "Optional email"
     )
     @delivery = @notification.deliveries.create!(
       channel: "email",
@@ -99,9 +100,10 @@ class DeliveryEmailMarksTest < ActiveSupport::TestCase
 
   test "unsubscribe of a required email channel stores nothing" do
     notification = RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "Required email" },
       recipient: @recipient,
       notification_type: "email_mark_required",
-      title: "Required email"
     )
     delivery = notification.deliveries.create!(channel: "email", status: "delivered", metadata: {})
 

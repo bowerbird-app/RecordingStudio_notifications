@@ -12,7 +12,8 @@ module RecordingStudioNotifications
     has_many :deliveries, class_name: "RecordingStudioNotifications::Delivery", dependent: :destroy
     has_many :replies, class_name: "RecordingStudioNotifications::Reply", dependent: :destroy
 
-    validates :notification_type, :title, :recipient, presence: true
+    validates :notification_type, :title_key, :recipient, presence: true
+    validate :translation_keys
     validates :url, length: { maximum: 2048 }, allow_blank: true
     validate :registered_notification_type
     validate :safe_url
@@ -38,6 +39,21 @@ module RecordingStudioNotifications
     scope :for_current_root_inbox, lambda { |root_recording|
       root_recording ? where(root_recording_id: [nil, root_recording.id]) : rootless_or_global
     }
+
+    def title
+      Translation.display(title_key, translation_params)
+    end
+
+    def body
+      return if body_key.blank?
+
+      Translation.display(body_key, translation_params)
+    end
+
+    def translation_params
+      raw = self[:params]
+      raw.is_a?(Hash) ? raw : {}
+    end
 
     def notification_type_key
       notification_type.to_s.to_sym
@@ -113,6 +129,14 @@ module RecordingStudioNotifications
       )
         errors.add(:root_recording, "must match recording and notifiable root")
       end
+    end
+
+    def translation_keys
+      errors.add(:title_key, "must be a full I18n key") if title_key.present? && !Translation.key?(title_key)
+      errors.add(:body_key, "must be a full I18n key") if body_key.present? && !Translation.key?(body_key)
+      return if params.is_a?(Hash)
+
+      errors.add(:params, "must be a hash")
     end
 
     def safe_url

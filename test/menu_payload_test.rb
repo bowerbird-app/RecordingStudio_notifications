@@ -36,7 +36,6 @@ class MenuPayloadTest < Minitest::Test
 
     group = RecordingStudioNotifications::Services::InboxGrouping::Group.new(
       notification_type: "system_alert",
-      notification_type_label: "System alert",
       cadence: :daily,
       period_starts_at: Time.utc(2026, 7, 3, 0, 0, 0),
       period_ends_at: Time.utc(2026, 7, 4, 0, 0, 0),
