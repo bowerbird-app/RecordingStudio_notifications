@@ -13,9 +13,9 @@ RecordingStudioNotifications.configure do |config|
 
   config.notification_types.register(
     :workspace_change,
-    label: "Workspace change",
+    label_key: "dummy.notifications.types.workspace_change.label",
+    description_key: "dummy.notifications.types.workspace_change.description",
     category: :workspace,
-    description: "Root-scoped notification for workspace-level updates.",
     icon: :bell,
     default_channels: [:in_app],
     available_channels: %i[in_app email],
@@ -26,9 +26,9 @@ RecordingStudioNotifications.configure do |config|
 
   config.notification_types.register(
     :system_announcement,
-    label: "System announcement",
+    label_key: "dummy.notifications.types.system_announcement.label",
+    description_key: "dummy.notifications.types.system_announcement.description",
     category: :system,
-    description: "Global rootless notification sent to all recipients.",
     icon: :exclamation_triangle,
     default_channels: [],
     required_channels: [:in_app],
@@ -41,9 +41,9 @@ RecordingStudioNotifications.configure do |config|
 
   config.notification_types.register(
     :page_comment,
-    label: "Page comment",
+    label_key: "dummy.notifications.types.page_comment.label",
+    description_key: "dummy.notifications.types.page_comment.description",
     category: :page,
-    description: "Optional-root notification for comments on pages.",
     icon: :chat_bubble_left_ellipsis,
     default_channels: [:in_app],
     available_channels: %i[in_app email],
@@ -54,9 +54,9 @@ RecordingStudioNotifications.configure do |config|
 
   config.notification_types.register(
     :page_created,
-    label: "Page created",
+    label_key: "dummy.notifications.types.page_created.label",
+    description_key: "dummy.notifications.types.page_created.description",
     category: :page,
-    description: "Root-scoped notification when a new page is created.",
     icon: :document_text,
     default_channels: [:in_app],
     available_channels: %i[in_app email],
@@ -67,9 +67,9 @@ RecordingStudioNotifications.configure do |config|
 
   config.notification_types.register(
     :mention,
-    label: "Mention",
+    label_key: "dummy.notifications.types.mention.label",
+    description_key: "dummy.notifications.types.mention.description",
     category: :page,
-    description: "Someone mentioned a person on a page.",
     icon: :at_symbol,
     default_channels: [:in_app],
     available_channels: %i[in_app email],
@@ -80,9 +80,9 @@ RecordingStudioNotifications.configure do |config|
 
   config.notification_types.register(
     :approval_requested,
-    label: "Approval requested",
+    label_key: "dummy.notifications.types.approval_requested.label",
+    description_key: "dummy.notifications.types.approval_requested.description",
     category: :page,
-    description: "Someone asked for a page to be approved.",
     icon: :check_circle,
     default_channels: [:in_app],
     available_channels: %i[in_app email],

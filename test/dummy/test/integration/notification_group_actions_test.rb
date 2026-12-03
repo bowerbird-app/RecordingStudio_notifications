@@ -13,7 +13,7 @@ class NotificationGroupActionsTest < ActionDispatch::IntegrationTest
     end
     RecordingStudioNotifications.notification_types.register(
       :group_action_test,
-      label: "Group action test",
+      label_key: "dummy.notifications.types.group_action_test.label",
       scope: :global,
       default_channels: [:in_app],
       available_channels: [:in_app],
@@ -26,7 +26,7 @@ class NotificationGroupActionsTest < ActionDispatch::IntegrationTest
   test "unread titles are semibold and read titles are regular weight" do
     RecordingStudioNotifications.notification_types.register(
       :read_group_weight,
-      label: "Read group",
+      label_key: "dummy.notifications.types.read_group_weight.label",
       scope: :global,
       default_channels: [:in_app],
       available_channels: [:in_app],
@@ -41,9 +41,10 @@ class NotificationGroupActionsTest < ActionDispatch::IntegrationTest
       body: "A note under the regular title"
     )
     RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "Already read rollup item" },
       recipient: @user,
       notification_type: :read_group_weight,
-      title: "Already read rollup item",
       created_at: Time.current,
       updated_at: Time.current,
       read_at: Time.current
@@ -219,10 +220,11 @@ class NotificationGroupActionsTest < ActionDispatch::IntegrationTest
 
   def create_notification(title:, created_at:, read_at: nil, recipient: @user, body: nil)
     RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.body",
+      params: { text: title, body: body },
       recipient: recipient,
       notification_type: :group_action_test,
-      title: title,
-      body: body,
       created_at: created_at,
       updated_at: created_at,
       read_at: read_at

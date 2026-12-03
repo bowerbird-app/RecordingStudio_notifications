@@ -15,8 +15,9 @@ class ValidationErrorTypesTest < ActiveSupport::TestCase
 
   test "notification string error types match main english details" do
     notification = RecordingStudioNotifications::Notification.new(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "Title" },
       notification_type: "not_a_real_type",
-      title: "Title",
       recipient: @user,
       url: "javascript:alert(1)"
     )
@@ -68,8 +69,9 @@ class ValidationErrorTypesTest < ActiveSupport::TestCase
 
   test "mark_failed! persists main english for channel validation under fr" do
     notification = RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "Title" },
       notification_type: "generic",
-      title: "Title",
       recipient: @user
     )
     delivery = notification.deliveries.create!(channel: "in_app", status: "pending")
@@ -112,8 +114,9 @@ class ValidationErrorTypesTest < ActiveSupport::TestCase
 
   test "mark_failed! persists main english when host overrides delivery channel key" do
     notification = RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "Title" },
       notification_type: "generic",
-      title: "Title",
       recipient: @user
     )
     delivery = notification.deliveries.create!(channel: "in_app", status: "pending")

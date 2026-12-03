@@ -10,8 +10,10 @@ module RecordingStudioNotifications
       PREFERENCE_FIELDS = "id, type, notification_type, channel, enabled, and cadence"
       CADENCES = NotificationTypeRegistry::CADENCES.map(&:to_s).freeze
       CADENCE_LIST = "#{CADENCES[0..-2].join(', ')}, and #{CADENCES.last}".freeze
+      RENDERED_TEXT = "title and body are the words for the signed-in person's language when the " \
+                      "response is built. A missing phrase uses the app's default language, then a generic label."
       NOTIFICATION_SHAPE = "Returns #{NOTIFICATION_FIELDS}. type is the string notification. " \
-                           "read is true when read_at or cleared_at is set.".freeze
+                           "read is true when read_at or cleared_at is set. #{RENDERED_TEXT}".freeze
       PREFERENCE_SHAPE = "Returns records. Each record has #{PREFERENCE_FIELDS}. " \
                          "type is the string notification_preference. A channel row has channel and enabled, " \
                          "and cadence is empty. A cadence row has cadence, and channel and enabled are empty.".freeze
@@ -33,7 +35,7 @@ module RecordingStudioNotifications
         "Use %<read>s, %<unread>s, or %<archive>s to change one. " \
         "Take id from a record in this list. Returns records and meta. Each record has " \
         "#{NOTIFICATION_FIELDS}. type is the string notification. read is true when read_at or " \
-        "cleared_at is set. meta has page, per_page, total_count, and total_pages.".freeze
+        "cleared_at is set. #{RENDERED_TEXT} meta has page, per_page, total_count, and total_pages.".freeze
 
       MARK_READ_FORMAT =
         "Mark one notification read for the signed-in person. Use this when a %<inbox>s " \

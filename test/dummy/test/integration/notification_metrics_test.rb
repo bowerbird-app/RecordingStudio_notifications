@@ -290,10 +290,11 @@ class NotificationMetricsTest < ActiveSupport::TestCase
 
   def create_notification(type:, title:, read_at:, deliveries:)
     notification = RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: title },
       notification_type: type,
       recipient: @outsider,
       actor: @staff,
-      title: title,
       root_recording: type.to_s == "mention" ? nil : @root,
       read_at: read_at
     )

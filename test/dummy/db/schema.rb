@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_19_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -281,7 +281,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_120000) do
     t.uuid "actor_id"
     t.string "actor_type"
     t.datetime "archived_at"
-    t.text "body"
+    t.string "body_key"
     t.datetime "cleared_at"
     t.datetime "created_at", null: false
     t.string "idempotency_key"
@@ -290,12 +290,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_120000) do
     t.uuid "notifiable_id"
     t.string "notifiable_type"
     t.string "notification_type", null: false
+    t.jsonb "params", default: {}, null: false
     t.datetime "read_at"
     t.uuid "recipient_id", null: false
     t.string "recipient_type", null: false
     t.uuid "recording_id"
     t.uuid "root_recording_id"
-    t.string "title", null: false
+    t.string "title_key", null: false
     t.datetime "updated_at", null: false
     t.string "url"
     t.string "thread_key"

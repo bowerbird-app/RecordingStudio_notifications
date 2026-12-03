@@ -6,11 +6,14 @@ require_relative "cadence_period"
 module RecordingStudioNotifications
   module Services
     class InboxGrouping
-      Section = Struct.new(:notification_type, :label, :groups, keyword_init: true)
+      Section = Struct.new(:notification_type, :groups, keyword_init: true) do
+        def label
+          groups.first&.notification_type_label
+        end
+      end
 
       Group = Struct.new(
         :notification_type,
-        :notification_type_label,
         :cadence,
         :period_starts_at,
         :period_ends_at,
@@ -19,6 +22,11 @@ module RecordingStudioNotifications
         :id,
         keyword_init: true
       ) do
+        def notification_type_label
+          type = RecordingStudioNotifications.notification_types[notification_type]
+          type&.localized_label || Translation.fallback_text
+        end
+
         def individual?
           cadence == :individual
         end
@@ -98,7 +106,6 @@ module RecordingStudioNotifications
 
           groups[key] ||= Group.new(
             notification_type: type.key,
-            notification_type_label: type.label,
             cadence: cadence,
             period_starts_at: period_starts_at,
             period_ends_at: period_ends_at,
@@ -117,8 +124,7 @@ module RecordingStudioNotifications
                              .group_by(&:notification_type)
                              .map do |type, groups|
           sorted_groups = groups.sort_by { |group| [group.latest_notification.created_at, group.id] }.reverse
-          Section.new(notification_type: type, label: sorted_groups.first.notification_type_label,
-                      groups: sorted_groups)
+          Section.new(notification_type: type, groups: sorted_groups)
         end
           .sort_by { |section| [section.groups.first.latest_notification.created_at, section.notification_type.to_s] }
                              .reverse

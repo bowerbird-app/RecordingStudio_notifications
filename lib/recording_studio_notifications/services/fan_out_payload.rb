@@ -4,7 +4,8 @@ module RecordingStudioNotifications
   module Services
     class FanOutPayload
       OPTIONS = %i[
-        notification_type title body url metadata actor notifiable recording root_recording channels inbox thread_key
+        notification_type title_key body_key params url metadata actor notifiable recording root_recording
+        channels inbox thread_key
       ].freeze
 
       def self.build(recipient_scope:, idempotency_key:, **attributes)
@@ -14,8 +15,9 @@ module RecordingStudioNotifications
           "recipient_scope" => recipient_scope.to_s.strip,
           "idempotency_key" => idempotency_key.to_s,
           "notification_type" => attributes[:notification_type].to_s,
-          "title" => attributes[:title],
-          "body" => attributes[:body],
+          "title_key" => attributes[:title_key].to_s,
+          "body_key" => attributes[:body_key].to_s.strip.presence,
+          "params" => json_params(attributes[:params]),
           "url" => attributes[:url],
           "metadata" => json_metadata(attributes[:metadata]),
           "channels" => json_channels(attributes[:channels]),
@@ -40,6 +42,14 @@ module RecordingStudioNotifications
         raise ArgumentError, "recipient scope is not registered: #{scope}"
       end
       private_class_method :assert_arguments!
+
+      def self.json_params(params)
+        return {} if params.blank?
+        raise ArgumentError, "params must be a Hash" unless params.is_a?(Hash)
+
+        Translation.store_params(params)
+      end
+      private_class_method :json_params
 
       def self.json_metadata(metadata)
         return {} if metadata.blank?

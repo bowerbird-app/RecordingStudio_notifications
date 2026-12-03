@@ -19,7 +19,7 @@ class NotificationMemberActionsTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :member_action_global,
-      label: "Member action global",
+      label_key: "dummy.notifications.types.member_action_global.label",
       scope: :global,
       default_channels: [:in_app],
       available_channels: [:in_app],
@@ -28,7 +28,7 @@ class NotificationMemberActionsTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :member_action_daily,
-      label: "Member action daily",
+      label_key: "dummy.notifications.types.member_action_daily.label",
       scope: :global,
       default_channels: [:in_app],
       available_channels: [:in_app],
@@ -37,7 +37,7 @@ class NotificationMemberActionsTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :member_action_root,
-      label: "Member action root",
+      label_key: "dummy.notifications.types.member_action_root.label",
       scope: :root,
       default_channels: [:in_app],
       available_channels: [:in_app]
@@ -163,9 +163,10 @@ class NotificationMemberActionsTest < ActionDispatch::IntegrationTest
       create_global(type: :member_action_global, title: "Menu item #{index}")
     end
     rollup = RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "Rolled up item" },
       recipient: @user,
       notification_type: "member_action_daily",
-      title: "Rolled up item"
     )
 
     get "/notifications/notifications/menu.json", params: { limit: 0 }
@@ -193,9 +194,10 @@ class NotificationMemberActionsTest < ActionDispatch::IntegrationTest
 
   def create_global(type:, title:, recipient: @user, url: nil)
     RecordingStudioNotifications.notify(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: title },
       notification_type: type,
       recipient: recipient,
-      title: title,
       url: url,
       deliver_later: false,
       idempotency_key: "member-action-#{SecureRandom.uuid}"
@@ -209,10 +211,11 @@ class NotificationMemberActionsTest < ActionDispatch::IntegrationTest
       actor: @user
     )
     RecordingStudioNotifications.notify(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "Hidden root notification" },
       notification_type: :member_action_root,
       recipient: @user,
       root_recording: root,
-      title: "Hidden root notification",
       deliver_later: false,
       idempotency_key: "member-action-root-#{SecureRandom.uuid}"
     )

@@ -120,7 +120,9 @@ module RecordingStudioNotifications
     end
 
     def type_label
-      @type&.label.presence || @notification_type.to_s.humanize
+      return @type.localized_label if @type
+
+      Translation.fallback_text
     end
 
     def channel_label

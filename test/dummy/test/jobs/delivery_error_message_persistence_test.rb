@@ -46,7 +46,7 @@ class DeliveryErrorMessagePersistenceTest < ActiveSupport::TestCase
     RecordingStudioNotifications.channels.register(:error_message_persistence_test, @adapter)
     RecordingStudioNotifications.notification_types.register(
       :error_message_persistence_immediate,
-      label: "Error message persistence immediate",
+      label_key: "recording_studio.notifications.types.generic.label",
       scope: :global,
       default_channels: [:error_message_persistence_test],
       available_channels: [:error_message_persistence_test],
@@ -55,7 +55,7 @@ class DeliveryErrorMessagePersistenceTest < ActiveSupport::TestCase
     )
     RecordingStudioNotifications.notification_types.register(
       :error_message_persistence_grouped,
-      label: "Error message persistence grouped",
+      label_key: "dummy.notifications.types.error_message_persistence_grouped.label",
       scope: :global,
       default_channels: [:error_message_persistence_test],
       available_channels: [:error_message_persistence_test],
@@ -91,8 +91,9 @@ class DeliveryErrorMessagePersistenceTest < ActiveSupport::TestCase
     notification = nil
     I18n.with_locale(:fr) do
       notification = RecordingStudioNotifications::Notification.create!(
+        title_key: "dummy.notifications.literal.title",
+        params: { text: "Immediate failure" },
         notification_type: "error_message_persistence_immediate",
-        title: "Immediate failure",
         recipient: @recipient
       )
       notification.deliveries.create!(
@@ -128,8 +129,9 @@ class DeliveryErrorMessagePersistenceTest < ActiveSupport::TestCase
     assert_equal HOST_PREFERENCE_SHAPE_MESSAGE, I18n.t(HOST_PREFERENCE_SHAPE_KEY)
 
     notification = RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "Immediate host override failure" },
       notification_type: "error_message_persistence_immediate",
-      title: "Immediate host override failure",
       recipient: @recipient
     )
     notification.deliveries.create!(
@@ -167,9 +169,10 @@ class DeliveryErrorMessagePersistenceTest < ActiveSupport::TestCase
     travel_to Time.utc(2026, 7, 8, 12) do
       I18n.with_locale(:fr) do
         notification = RecordingStudioNotifications.notify(
+          title_key: "dummy.notifications.literal.title",
+          params: { text: "Grouped failure" },
           notification_type: :error_message_persistence_grouped,
           recipient: @recipient,
-          title: "Grouped failure",
           deliver_later: false
         )
         delivery = notification.deliveries.sole
@@ -207,9 +210,10 @@ class DeliveryErrorMessagePersistenceTest < ActiveSupport::TestCase
     delivery = nil
     travel_to Time.utc(2026, 7, 8, 12) do
       notification = RecordingStudioNotifications.notify(
+        title_key: "dummy.notifications.literal.title",
+        params: { text: "Grouped host override failure" },
         notification_type: :error_message_persistence_grouped,
         recipient: @recipient,
-        title: "Grouped host override failure",
         deliver_later: false
       )
       delivery = notification.deliveries.sole

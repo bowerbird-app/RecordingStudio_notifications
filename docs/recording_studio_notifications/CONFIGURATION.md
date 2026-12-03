@@ -114,9 +114,9 @@ Register types in the initializer with `config.notification_types.register(...)`
 RecordingStudioNotifications.configure do |config|
   config.notification_types.register(
     :page_comment,
-    label: "Page comment",
+    label_key: "my_app.notifications.page_comment.label",
     category: :page,
-    description: "Optional-root notification for comments on pages.",
+    description_key: "my_app.notifications.page_comment.description",
     icon: :chat_bubble_left_ellipsis,
     default_channels: [:in_app],
     available_channels: [:in_app],
@@ -136,7 +136,7 @@ end
 ```ruby
 config.notification_types.register(
   :page_comment,
-  label: "Page comment",
+  label_key: "my_app.notifications.page_comment.label",
   channel_options: {
     email: {
       individual_mailer: "PageCommentMailer",
@@ -342,12 +342,23 @@ deliveries) lives under `recording_studio.notifications.*` in
 depend on Recording Studio Internationalization. Hosts copy those keys into
 their own locale files.
 
-The show subtitle uses `types.<key>`, then the label registered on the type.
-The built-in generic type uses `categories.system` and `types.generic`. Inbox
+Type labels and descriptions are full I18n keys (`label_key`, `description_key`)
+resolved when a screen renders, in the viewer's locale. The built-in generic
+type uses `categories.system`, `types.generic.label`, and
+`types.generic.description`. Notification rows store `title_key`, `body_key`,
+and `params`. `#title` and `#body` translate those keys in the current locale.
+An unknown key falls back to the default locale, then to `missing.text`. Inbox
 counts use `one` and `other` on `inbox.count`, `inbox.unread`, and
 `inbox.unread_aria`. `inbox.heading` interpolates those phrases. Compact dates
 are `formats.compact_day`, `formats.compact_month`, and
 `formats.compact_day_with_year`.
+
+Channel adapters render in the recipient's locale. Call
+`RecordingStudioNotifications.with_recipient_locale(notification.recipient)`
+and read `notification.title` inside the block. `recipient.locale` is used when
+it is one of `I18n.available_locales`. Otherwise the locale is
+`I18n.default_locale`. `delivery_payload_for` already wraps the fallback title
+and body in that locale.
 
 ## File Reference
 

@@ -93,7 +93,7 @@ class NotificationInboxWindowTest < ActionDispatch::IntegrationTest
   test "a shown rollup keeps every notice in the group and the group page stays capped" do
     RecordingStudioNotifications.notification_types.register(
       :window_daily,
-      label: "Window daily",
+      label_key: "dummy.notifications.types.window_daily.label",
       scope: :global,
       default_channels: [ :in_app ],
       available_channels: [ :in_app ],
@@ -130,7 +130,7 @@ class NotificationInboxWindowTest < ActionDispatch::IntegrationTest
   test "a long rollup group page does not instantiate the whole group" do
     RecordingStudioNotifications.notification_types.register(
       :window_daily_page,
-      label: "Window daily page",
+      label_key: "dummy.notifications.types.window_daily_page.label",
       scope: :global,
       default_channels: [ :in_app ],
       available_channels: [ :in_app ],
@@ -162,9 +162,10 @@ class NotificationInboxWindowTest < ActionDispatch::IntegrationTest
     count.times.map do |offset|
       index = start + offset
       RecordingStudioNotifications::Notification.create!(
+        title_key: "dummy.notifications.literal.title",
+        params: { text: "Notice #{index}" },
         recipient: @viewer,
         notification_type: :system_announcement,
-        title: "Notice #{index}",
         created_at: created_at - index.minutes,
         updated_at: created_at - index.minutes
       )
@@ -173,9 +174,10 @@ class NotificationInboxWindowTest < ActionDispatch::IntegrationTest
 
   def add_daily(title, index, type: :window_daily)
     RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: title },
       recipient: @viewer,
       notification_type: type,
-      title: title,
       created_at: Time.current - index.minutes,
       updated_at: Time.current - index.minutes
     )
@@ -183,9 +185,10 @@ class NotificationInboxWindowTest < ActionDispatch::IntegrationTest
 
   def add_hidden(title)
     RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: title },
       recipient: @viewer,
       notification_type: :page_comment,
-      title: title,
       root_recording: @hidden_root,
       created_at: 1.hour.from_now,
       updated_at: 1.hour.from_now

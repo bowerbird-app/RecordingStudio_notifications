@@ -33,9 +33,9 @@ module RecordingStudioNotifications
       channels.register(:in_app, Channels::InAppAdapter.new)
       notification_types.register(
         :generic,
-        label: "Generic notification",
+        label_key: Translation::GENERIC_LABEL_KEY,
+        description_key: Translation::GENERIC_DESCRIPTION_KEY,
         category: :system,
-        description: "Default notification type for host applications.",
         default_channels: default_channels,
         available_channels: default_channels,
         scope: :optional_root

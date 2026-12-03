@@ -14,7 +14,7 @@ class NotificationInboxTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :inbox_skip_notice,
-      label: "Inbox skip notice",
+      label_key: "dummy.notifications.types.inbox_skip_notice.label",
       scope: :global,
       inbox: false,
       default_channels: %i[in_app email],
@@ -24,7 +24,7 @@ class NotificationInboxTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :inbox_visible_notice,
-      label: "Inbox visible notice",
+      label_key: "dummy.notifications.types.inbox_visible_notice.label",
       scope: :global,
       default_channels: %i[in_app email],
       available_channels: %i[in_app email],
@@ -33,7 +33,7 @@ class NotificationInboxTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :inbox_required_in_app,
-      label: "Inbox required in app",
+      label_key: "dummy.notifications.types.inbox_required_in_app.label",
       scope: :global,
       default_channels: [:in_app],
       required_channels: [:in_app],
@@ -168,7 +168,8 @@ class NotificationInboxTest < ActionDispatch::IntegrationTest
     attributes = {
       notification_type: type,
       recipient: @user,
-      title: title,
+      title_key: "dummy.notifications.literal.title",
+      params: { text: title },
       channels: channels,
       deliver_later: true,
       idempotency_key: idempotency_key || "inbox-flag-#{SecureRandom.uuid}"

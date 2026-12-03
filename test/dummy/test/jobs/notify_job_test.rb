@@ -13,7 +13,7 @@ class NotifyJobTest < ActiveSupport::TestCase
     )
     RecordingStudioNotifications.notification_types.register(
       :notify_job_test,
-      label: "Notify job test",
+      label_key: "dummy.notifications.types.notify_job_test.label",
       scope: :global,
       default_channels: [:in_app],
       available_channels: [:in_app]
@@ -25,12 +25,14 @@ class NotifyJobTest < ActiveSupport::TestCase
       RecordingStudioNotifications::NotifyJob.perform_now(
         "notification_type" => "notify_job_test",
         "recipient" => @recipient,
-        "title" => "From the job",
+        "title_key" => "dummy.notifications.literal.title",
+        "params" => { "text" => "From the job" },
         "idempotency_key" => "notify-job-#{SecureRandom.uuid}"
       )
     end
 
-    notification = RecordingStudioNotifications::Notification.find_by!(title: "From the job", recipient: @recipient)
+    notification = RecordingStudioNotifications::Notification.find_by!(recipient: @recipient)
+    assert_equal "From the job", notification.title
     assert notification.deliveries.sole.delivered?
   end
 end

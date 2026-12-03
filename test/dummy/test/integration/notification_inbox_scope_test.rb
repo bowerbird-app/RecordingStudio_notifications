@@ -26,7 +26,7 @@ class NotificationInboxScopeTest < ActionDispatch::IntegrationTest
     grant!(@root_b, @viewer, :view)
     RecordingStudioNotifications.notification_types.register(
       :inbox_scope_test,
-      label: "Inbox scope test",
+      label_key: "dummy.notifications.types.inbox_scope_test.label",
       scope: :root,
       default_channels: [:in_app],
       available_channels: [:in_app]
@@ -99,11 +99,12 @@ class NotificationInboxScopeTest < ActionDispatch::IntegrationTest
 
   def notify_on(root, title)
     RecordingStudioNotifications.notify(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: title },
       notification_type: :inbox_scope_test,
       recipient: @viewer,
       actor: @owner,
       root_recording: root,
-      title: title,
       idempotency_key: "inbox-scope-#{SecureRandom.uuid}"
     )
   end

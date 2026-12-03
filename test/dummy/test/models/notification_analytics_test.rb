@@ -204,10 +204,11 @@ class NotificationAnalyticsTest < ActiveSupport::TestCase
   def stamp(type, days_ago, read: false, root: false)
     created_at = Time.zone.now.beginning_of_day - days_ago.days + 12.hours
     notification = RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "#{type} #{SecureRandom.hex(4)}" },
       notification_type: type,
       recipient: @recipient,
       actor: @staff,
-      title: "#{type} #{SecureRandom.hex(4)}",
       root_recording: (root ? admin_root : nil),
       read_at: (read ? created_at : nil)
     )

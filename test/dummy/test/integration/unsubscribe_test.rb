@@ -15,7 +15,7 @@ class UnsubscribeTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :digest_mail,
-      label: "Digest mail",
+      label_key: "dummy.notifications.types.digest_mail.label",
       scope: :global,
       default_channels: %i[in_app email],
       available_channels: %i[in_app email],
@@ -24,7 +24,7 @@ class UnsubscribeTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :product_mail,
-      label: "Product mail",
+      label_key: "dummy.notifications.types.product_mail.label",
       scope: :global,
       default_channels: %i[in_app email],
       available_channels: %i[in_app email],
@@ -34,7 +34,7 @@ class UnsubscribeTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :required_mail,
-      label: "Required mail",
+      label_key: "dummy.notifications.types.required_mail.label",
       scope: :global,
       default_channels: [:email],
       required_channels: [:email],

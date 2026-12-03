@@ -88,7 +88,7 @@
             <div class="rsn-settings-type-list flex flex-col gap-10">
               <% types.each do |type| %>
                 <section class="rsn-settings-type-row border-b border-[var(--surface-border-color)] pb-10 last:border-b-0 last:pb-0">
-                  <h2 class="text-sm font-semibold text-[var(--surface-content-color)]"><%= type.label %></h2>
+                  <h2 class="text-sm font-semibold text-[var(--surface-content-color)]"><%= type.localized_label %></h2>
                   <div class="mt-3 grid gap-4 md:grid-cols-2">
                     <% if channel_configurable?(type) %>
                       <%= notification_channel_select(type) %>

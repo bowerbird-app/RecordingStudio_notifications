@@ -12,6 +12,10 @@ This guide explains how to work with database migrations in RecordingStudioNotif
 
 ---
 
+## 0.23.0 translation keys
+
+`ReplaceNotificationTextWithTranslationKeys` is a pre-launch cutover. It deletes every row in `recording_studio_notifications_replies`, then `recording_studio_notifications_deliveries`, then `recording_studio_notifications_notifications`. Preference rows stay. It then drops `title` and `body` and adds `title_key`, `body_key`, and `params`. `down` raises `ActiveRecord::IrreversibleMigration`. Saved sentences are not converted into keys.
+
 ## Installing Migrations in a Host App
 
 RecordingStudioNotifications includes a migrations generator that copies engine migrations to your host application with proper timestamps.

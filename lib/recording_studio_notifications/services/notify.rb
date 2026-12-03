@@ -14,13 +14,14 @@ module RecordingStudioNotifications
         new(...).call
       end
 
-      def initialize(notification_type:, recipient:, title:, body: nil, url: nil, metadata: {}, actor: nil, # rubocop:disable Metrics/ParameterLists
-                     notifiable: nil, recording: nil, root_recording: nil, channels: nil, idempotency_key: nil,
-                     deliver_later: nil, inbox: nil, thread_key: nil)
+      def initialize(notification_type:, recipient:, title_key:, body_key: nil, params: {}, url: nil, metadata: {}, # rubocop:disable Metrics/ParameterLists
+                     actor: nil, notifiable: nil, recording: nil, root_recording: nil, channels: nil,
+                     idempotency_key: nil, deliver_later: nil, inbox: nil, thread_key: nil)
         @notification_type = notification_type.to_s
         @recipient = recipient
-        @title = title
-        @body = body
+        @title_key = title_key
+        @body_key = body_key
+        @params = params || {}
         @url = url
         @metadata = metadata.presence || {}
         @actor = actor || RecordingStudioNotifications.configuration.resolve_actor
@@ -78,7 +79,8 @@ module RecordingStudioNotifications
 
       def validate_inputs!
         raise ArgumentError, "recipient is required" unless @recipient
-        raise ArgumentError, "title is required" if @title.to_s.blank?
+
+        @params = Translation.prepare!(title_key: @title_key, body_key: @body_key, params: @params)
         raise ArgumentError, "notification_type is not registered" unless type_definition
         raise ArgumentError, "root_recording is required" if type_definition.scope == :root && resolved_root_recording.blank?
         raise ArgumentError, "root_recording does not match recording or notifiable" unless consistent_root_scope?
@@ -161,8 +163,9 @@ module RecordingStudioNotifications
           notifiable: @notifiable,
           recording: type_definition.scope == :global ? nil : @recording,
           root_recording: type_definition.scope == :global ? nil : resolved_root_recording,
-          title: @title,
-          body: @body,
+          title_key: @title_key.to_s.strip,
+          body_key: @body_key.to_s.strip.presence,
+          params: @params,
           url: @url,
           metadata: @metadata,
           idempotency_key: @idempotency_key,

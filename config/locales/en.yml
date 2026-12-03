@@ -80,7 +80,11 @@ en:
         general: General
         system: System
       types:
-        generic: Generic notification
+        generic:
+          label: Generic notification
+          description: Default notification type for host applications.
+      missing:
+        text: Notification
       formats:
         compact_day: "%b %-d"
         compact_month: "%b %Y"

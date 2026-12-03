@@ -69,7 +69,9 @@ class LocalesTest < Minitest::Test
         assert_equal "Notification preferences updated.", Copy.t("flashes.preferences_updated")
         assert_equal "This channel can't be removed", Copy.t("settings.required_channel_tooltip")
         assert_equal "System", Copy.t("categories.system")
-        assert_equal "Generic notification", Copy.t("types.generic")
+        assert_equal "Generic notification", Copy.t("types.generic.label")
+        assert_equal "Default notification type for host applications.", Copy.t("types.generic.description")
+        assert_equal "Notification", Copy.t("missing.text")
         assert_equal OVERFLOW_ENGLISH, Copy.t(OVERFLOW_KEY)
         ADMIN_KEYS.each do |key, english|
           assert_equal english, Copy.t("admin.all_notifications.#{key}")

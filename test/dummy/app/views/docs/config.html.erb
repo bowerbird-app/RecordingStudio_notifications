@@ -141,9 +141,9 @@
         # Root-scoped: must have a root recording (e.g., workspace-level event)
         config.notification_types.register(
           :workspace_change,
-          label: "Workspace change",
+          label_key: "my_app.notifications.workspace_change.label",
           category: :workspace,
-          description: "Root-scoped notification for workspace-level updates.",
+          description_key: "my_app.notifications.workspace_change.description",
           icon: :bell,
           default_channels: [:in_app],
           available_channels: [:in_app],
@@ -155,9 +155,9 @@
         # Global: must NOT have a root recording (e.g., system-wide announcement)
         config.notification_types.register(
           :system_announcement,
-          label: "System announcement",
+          label_key: "my_app.notifications.system_announcement.label",
           category: :system,
-          description: "Global rootless notification sent to all recipients.",
+          description_key: "my_app.notifications.system_announcement.description",
           icon: :exclamation_triangle,
           default_channels: [],
           required_channels: [:in_app],
@@ -171,9 +171,9 @@
         # Optional-root: either is fine (e.g., a comment on a page)
         config.notification_types.register(
           :page_comment,
-          label: "Page comment",
+          label_key: "my_app.notifications.page_comment.label",
           category: :page,
-          description: "Optional-root notification for comments on pages.",
+          description_key: "my_app.notifications.page_comment.description",
           icon: :chat_bubble_left_ellipsis,
           default_channels: [:in_app],
           available_channels: [:in_app],
@@ -204,16 +204,16 @@
           <td class="py-2">Symbol key used when calling notify (e.g., <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">:page_comment</code>).</td>
         </tr>
         <tr class="border-b border-slate-100">
-          <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">label:</code></td>
+          <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">label_key:</code></td>
           <td class="py-2 pr-4">Yes</td>
           <td class="py-2 pr-4">—</td>
-          <td class="py-2">Human-readable label shown in the UI.</td>
+          <td class="py-2">Full I18n key. The settings page translates it for the viewer.</td>
         </tr>
         <tr class="border-b border-slate-100">
-          <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">description:</code></td>
+          <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">description_key:</code></td>
           <td class="py-2 pr-4">No</td>
           <td class="py-2 pr-4"><code class="text-xs">nil</code></td>
-          <td class="py-2">Optional longer description for admin/settings views.</td>
+          <td class="py-2">Optional full I18n key for the longer description on settings.</td>
         </tr>
         <tr class="border-b border-slate-100">
           <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">category:</code></td>
@@ -323,11 +323,12 @@
     language: :ruby,
     code: <<~'CODE'
       RecordingStudioNotifications.notify(
+        title_key: "dummy.notifications.literal.title",
+        body_key: "dummy.notifications.literal.body",
+        params: { text: "New comment on #{page.title}", body: comment.body.to_s.truncate(200) },
         notification_type: :page_comment,   # Registered type key
         recipient: viewer,                   # The user who receives this notification
         actor: current_user,                 # Who performed the action (optional; falls back to config.actor_resolver)
-        title: "New comment on #{page.title}",
-        body: comment.body.to_s.truncate(200),
         url: page_path(page),                # Where clicking the notification takes the user
         recording: comment_recording,         # Optional: a RecordingStudio::Recording
         root_recording: root_recording,       # Workspace root (required for :root scope)
@@ -362,14 +363,19 @@
           <td class="py-2">The user/actor who receives the notification.</td>
         </tr>
         <tr class="border-b border-slate-100">
-          <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">title:</code></td>
+          <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">title_key:</code></td>
           <td class="py-2 pr-4">Yes</td>
-          <td class="py-2">Notification title shown in the inbox.</td>
+          <td class="py-2">Full I18n key for the title. The inbox translates it in the viewer's language.</td>
         </tr>
         <tr class="border-b border-slate-100">
-          <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">body:</code></td>
+          <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">body_key:</code></td>
           <td class="py-2 pr-4">No</td>
-          <td class="py-2">Optional body/summary text.</td>
+          <td class="py-2">Optional full I18n key for the body.</td>
+        </tr>
+        <tr class="border-b border-slate-100">
+          <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">params:</code></td>
+          <td class="py-2 pr-4">No</td>
+          <td class="py-2">Hash of interpolation values stored as JSON. Do not pass HTML.</td>
         </tr>
         <tr class="border-b border-slate-100">
           <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">url:</code></td>
@@ -430,10 +436,11 @@
     code: <<~'CODE'
       # Notify multiple recipients with the same notification content
       RecordingStudioNotifications.notify_each(
+        title_key: "dummy.notifications.literal.title",
+        body_key: "dummy.notifications.literal.body",
+        params: { text: "Workspace settings updated", body: "The workspace name has been changed to #{workspace.name}." },
         recipients: workspace_members,
         notification_type: :workspace_change,
-        title: "Workspace settings updated",
-        body: "The workspace name has been changed to #{workspace.name}.",
         url: workspace_path(workspace),
         root_recording: workspace_recording,
         idempotency_key: "workspace-change-#{workspace.id}-#{timestamp}"
@@ -493,8 +500,8 @@
       RecordingStudioNotifications.configure do |config|
         config.notification_types.register(
           :task_assigned,
-          label: "Task assigned",
-          description: "A user was assigned to a task.",
+          label_key: "my_app.notifications.task_assigned.label",
+          description_key: "my_app.notifications.task_assigned.description",
           default_channels: [:in_app, :email],
           available_channels: [:in_app, :email],
           scope: :root
@@ -556,11 +563,12 @@
 
         viewers.each do |viewer|
           RecordingStudioNotifications.notify(
+            title_key: "dummy.notifications.literal.title",
+            body_key: "dummy.notifications.literal.body",
+            params: { text: "New comment on #{page.title}", body: comment.body.to_s.truncate(200) },
             notification_type: :page_comment,
             recipient: viewer,
             actor: comment.author,
-            title: "New comment on #{page.title}",
-            body: comment.body.to_s.truncate(200),
             url: page_path(page),
             recording: comment.recording,
             root_recording: root,
@@ -610,8 +618,8 @@
       RecordingStudioNotifications.configure do |config|
         config.notification_types.register(
           :task_assigned,
-          label: "Task assigned",
-          description: "A user was assigned to a task.",
+          label_key: "my_app.notifications.task_assigned.label",
+          description_key: "my_app.notifications.task_assigned.description",
           icon: :check_circle,
           default_channels: [:in_app],
           available_channels: [:in_app],
@@ -626,11 +634,12 @@
     language: :ruby,
     code: <<~'CODE'
       RecordingStudioNotifications.notify(
+        title_key: "dummy.notifications.literal.title",
+        body_key: "dummy.notifications.literal.body",
+        params: { text: "Task assigned: #{task.title}", body: "#{current_user.name} assigned you a task" },
         notification_type: :task_assigned,
         recipient: task.assignee,
         actor: current_user,
-        title: "Task assigned: #{task.title}",
-        body: "#{current_user.name} assigned you a task",
         url: task_path(task),
         recording: task.recording,
         root_recording: task.recording.root_recording,

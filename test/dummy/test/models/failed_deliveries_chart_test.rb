@@ -19,10 +19,11 @@ class FailedDeliveriesChartTest < ActiveSupport::TestCase
     @admin_root = RecordingStudio.create_root_recording!(AdminRoot.first_or_create!, actor: @staff)
     Current.actor = @staff
     notification = RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "Failed chart #{SecureRandom.hex(4)}" },
       notification_type: :mention,
       recipient: @recipient,
       actor: @staff,
-      title: "Failed chart #{SecureRandom.hex(4)}"
     )
     @failed = notification.deliveries.create!(
       channel: "email",
@@ -121,10 +122,11 @@ class FailedDeliveriesChartTest < ActiveSupport::TestCase
     )
     Current.actor = @staff
     other = RecordingStudioNotifications::Notification.create!(
+      title_key: "dummy.notifications.literal.title",
+      params: { text: "Failed chart #{SecureRandom.hex(4)}" },
       notification_type: :mention,
       recipient: second,
       actor: @staff,
-      title: "Failed chart #{SecureRandom.hex(4)}"
     ).deliveries.create!(channel: "email", status: "failed", error_message: "timeout")
     Current.actor = nil
 

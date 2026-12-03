@@ -24,8 +24,8 @@ RecordingStudioNotifications.configure do |config|
   # Icons come from Heroicons v2 names. Omit icon: to default to :bell.
   config.notification_types.register(
     :generic,
-    label: "Generic notification",
-    description: "Default in-app notification",
+    label_key: "recording_studio.notifications.types.generic.label",
+    description_key: "recording_studio.notifications.types.generic.description",
     icon: :bell,
     default_channels: [:in_app],
     available_channels: [:in_app],
@@ -42,6 +42,7 @@ end
 # RecordingStudioNotifications.notify_fan_out(
 #   recipient_scope: :all_users,
 #   notification_type: :generic,
-#   title: "Hello",
+#   title_key: "my_app.notifications.hello.title",
+#   params: { name: "Ada" },
 #   idempotency_key: "hello-#{Time.current.to_date}"
 # )

@@ -14,7 +14,7 @@ class NotificationSettingsEdgesTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :settings_edge_mixed,
-      label: "Settings edge mixed",
+      label_key: "dummy.notifications.types.settings_edge_mixed.label",
       scope: :global,
       default_channels: [:in_app],
       required_channels: [:in_app],
