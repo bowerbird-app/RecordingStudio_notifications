@@ -220,7 +220,7 @@ class NotificationsApiTest < ActionDispatch::IntegrationTest
     refute RecordingStudioAccessible.authorized?(actor: actor, recording: @root, role: :edit)
 
     %w[
-      notifications.mark_read
+      notifications_mark_read
       notifications.mark_unread
       notifications.archive
       notifications.unarchive
@@ -229,7 +229,7 @@ class NotificationsApiTest < ActionDispatch::IntegrationTest
       assert_equal :view, RecordingStudioApi.registered_endpoint(name).required_role, name
     end
 
-    %w[notifications.inbox notifications.show notifications.preferences].each do |name|
+    %w[notifications_inbox notifications_show notifications.preferences].each do |name|
       assert_nil RecordingStudioApi.registered_endpoint(name).required_role, name
     end
 
