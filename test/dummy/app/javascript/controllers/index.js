@@ -1,8 +1,4 @@
 import { application } from "controllers/application"
 import { lazyLoadControllersFrom } from "@hotwired/stimulus-loading"
 
-// Lazy load controllers from the host app and FlatPack engine on first use.
 lazyLoadControllersFrom("controllers", application)
-lazyLoadControllersFrom("controllers/flat_pack", application)
-lazyLoadControllersFrom("controllers/recording_studio_admin", application)
-lazyLoadControllersFrom("controllers/recording_studio_notifications", application)

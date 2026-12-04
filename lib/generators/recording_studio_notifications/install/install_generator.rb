@@ -9,6 +9,9 @@ module RecordingStudioNotifications
 
       desc "Installs RecordingStudioNotifications engine into your application"
 
+      POLLING_LOADER = 'lazyLoadControllersFrom("controllers", application)'
+      DOUBLED_POLLING_LOADER = 'lazyLoadControllersFrom("controllers/recording_studio_notifications", application)'
+
       class_option(
         :mount_path,
         type: :string,
@@ -53,25 +56,25 @@ module RecordingStudioNotifications
 
       def add_notification_polling_controller_loader
         controllers_index_path = Rails.root.join("app/javascript/controllers/index.js")
-        loader_line = 'lazyLoadControllersFrom("controllers/recording_studio_notifications", application)'
 
         unless File.exist?(controllers_index_path)
           say "Stimulus controller index not detected. Add this line to your controller loader:", :yellow
-          say "  #{loader_line}", :yellow
+          say "  #{POLLING_LOADER}", :yellow
           return
         end
 
         controllers_index = File.read(controllers_index_path)
-        return if controllers_index.include?(loader_line)
-
         unless controllers_index.include?('import { lazyLoadControllersFrom } from "@hotwired/stimulus-loading"')
           say "Could not find the Stimulus lazy loader. Add this line to your controller loader:", :yellow
-          say "  #{loader_line}", :yellow
+          say "  #{POLLING_LOADER}", :yellow
           return
         end
 
-        append_to_file controllers_index_path, "\n#{loader_line}\n"
-        say "Added RecordingStudioNotifications polling controller to the Stimulus loader.", :green
+        updated = polling_loader_index(controllers_index)
+        return if updated == controllers_index
+
+        File.write(controllers_index_path, updated)
+        say "RecordingStudioNotifications controllers use the standard Stimulus loader.", :green
       end
 
       def show_readme
@@ -79,6 +82,13 @@ module RecordingStudioNotifications
       end
 
       private
+
+      def polling_loader_index(controllers_index)
+        updated = controllers_index.gsub(/^[ \t]*#{Regexp.escape(DOUBLED_POLLING_LOADER)}[ \t]*\r?\n/, "")
+        return updated if updated.include?(POLLING_LOADER)
+
+        "#{updated.rstrip}\n#{POLLING_LOADER}\n"
+      end
 
       def show_missing_tailwind_notice
         say "Tailwind CSS not detected. Skipping Tailwind configuration.", :yellow

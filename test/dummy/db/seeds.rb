@@ -343,6 +343,25 @@ begin
     key: "seed-unknown-translation"
   )
 
+  [
+    "Riley wrote a very long note about the launch checklist, the pricing FAQ, and who owns the next draft",
+    "Sam asked for the date, the owner, and the legal line to sit in the title",
+    "Jo left one more comment before the daily digest closes"
+  ].each_with_index do |title, index|
+    seed_notification.call(
+      type: :page_comment,
+      recipient: user,
+      actor: commenter,
+      root_recording: accessible_root_recording,
+      recording: accessible_root_recording,
+      title: title,
+      body: "A comment landed on Getting Started.",
+      url: page_url,
+      read: false,
+      key: "seed-page-comment-long-#{index + 1}"
+    )
+  end
+
   RecordingStudioNotifications::Notification.where(recipient: user)
                                             .where("idempotency_key LIKE ?", "seed-%")
                                             .where.not(idempotency_key: seed_keys)

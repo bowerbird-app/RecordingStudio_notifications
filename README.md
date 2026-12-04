@@ -330,11 +330,9 @@ end
 
 The helper renders FlatPack's `Notification::Component` with the viewer's unread count in the badge. The bell opens on a loading spinner. The first open requests the menu. Later opens reuse that list, and the next open requests it again when the unread count has changed. The response replaces the spinner with the list, or with the empty message when there are no items. A failed request leaves the spinner, and the next open tries again. Polling fetches the unread count only, at `config.polling_interval_seconds` (60 seconds by default), and does not load the menu. The count uses `config.default_inbox_scope` (default `current_root`) for the signed-in viewer. When Accessible can list viewable roots in SQL, the badge is `InboxScope.unread_count` in the page HTML. Otherwise the badge stays empty until one count request, so the shell does not count a root the viewer cannot see. That request and the poll use the same access check as the menu: `InboxScope.unread_count` on the SQL path, and `InboxScope.unread_total` after the per-row visible check otherwise. The helper returns nothing for a blank recipient.
 
-The polling controller is shipped by the engine as `recording-studio-notifications--notification-polling`. The installer adds this to a standard `app/javascript/controllers/index.js`; apps with a custom controller loader must add:
+The polling controller is `recording-studio-notifications--notification-polling`. `lazyLoadControllersFrom("controllers", application)` loads it. Do not add `lazyLoadControllersFrom("controllers/recording_studio_notifications", application)`. That second root requests `controllers/recording_studio_notifications/recording_studio_notifications/...`, and the import fails.
 
-```javascript
-lazyLoadControllersFrom("controllers/recording_studio_notifications", application)
-```
+While the bell is open, the menu panel is appended to `document.body`. Flatpack then positions that panel with viewport coordinates. A top bar with `backdrop-filter` would otherwise be the containing block for `position: fixed` and shift the panel by the bar's offset.
 
 The host layout must include its normal `javascript_importmap_tags` and a Stimulus application. The engine registers its importmap pins and JavaScript asset path automatically.
 
@@ -556,11 +554,7 @@ end
 <%= recording_studio_notifications_async_menu(recipient: current_user, limit: 5) %>
 ```
 
-The engine ships the `recording-studio-notifications--notification-polling` Stimulus controller. The install generator adds it to a standard controller loader; custom loaders must include:
-
-```javascript
-lazyLoadControllersFrom("controllers/recording_studio_notifications", application)
-```
+The engine ships `recording-studio-notifications--notification-polling`. The standard loader is `lazyLoadControllersFrom("controllers", application)`. Do not add a call rooted at `controllers/recording_studio_notifications`.
 
 ## Usage
 

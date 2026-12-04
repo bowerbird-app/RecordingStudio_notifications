@@ -122,28 +122,55 @@ class InstallGeneratorTest < Minitest::Test
     end
   end
 
-  def test_adds_notification_polling_controller_to_stimulus_loader
+  def test_standard_stimulus_loader_does_not_gain_a_namespaced_polling_root
     with_temp_app do |dir|
-      controllers_path = File.join(dir, "app/javascript/controllers")
-      FileUtils.mkdir_p(controllers_path)
-      index_path = File.join(controllers_path, "index.js")
-      File.write(index_path, <<~JAVASCRIPT)
+      index_path = write_controller_index(dir, <<~JAVASCRIPT)
         import { application } from "controllers/application"
         import { lazyLoadControllersFrom } from "@hotwired/stimulus-loading"
 
         lazyLoadControllersFrom("controllers", application)
       JAVASCRIPT
+      original = File.read(index_path)
 
-      generator = build_generator(dir)
+      run_polling_loader(dir)
 
-      Rails.stub(:root, Pathname.new(dir)) do
-        generator.stub(:say, nil) do
-          generator.add_notification_polling_controller_loader
-        end
-      end
+      assert_equal original, File.read(index_path)
+      refute_includes File.read(index_path), "controllers/recording_studio_notifications"
+    end
+  end
 
-      assert_includes File.read(index_path),
-                      'lazyLoadControllersFrom("controllers/recording_studio_notifications", application)'
+  def test_namespaced_polling_root_is_replaced_by_the_standard_loader
+    with_temp_app do |dir|
+      index_path = write_controller_index(dir, <<~JAVASCRIPT)
+        import { application } from "controllers/application"
+        import { lazyLoadControllersFrom } from "@hotwired/stimulus-loading"
+
+        lazyLoadControllersFrom("controllers/recording_studio_notifications", application)
+      JAVASCRIPT
+
+      run_polling_loader(dir)
+
+      index = File.read(index_path)
+      assert_includes index, 'lazyLoadControllersFrom("controllers", application)'
+      refute_includes index, "controllers/recording_studio_notifications"
+    end
+  end
+
+  def test_doubled_polling_root_is_removed_when_the_standard_loader_is_present
+    with_temp_app do |dir|
+      index_path = write_controller_index(dir, <<~JAVASCRIPT)
+        import { application } from "controllers/application"
+        import { lazyLoadControllersFrom } from "@hotwired/stimulus-loading"
+
+        lazyLoadControllersFrom("controllers", application)
+        lazyLoadControllersFrom("controllers/recording_studio_notifications", application)
+      JAVASCRIPT
+
+      run_polling_loader(dir)
+
+      index = File.read(index_path)
+      assert_equal 1, index.scan('lazyLoadControllersFrom("controllers", application)').length
+      refute_includes index, "controllers/recording_studio_notifications"
     end
   end
 
@@ -204,7 +231,7 @@ class InstallGeneratorTest < Minitest::Test
 
       assert_includes messages, ["Stimulus controller index not detected. Add this line to your controller loader:", :yellow]
       assert_includes messages,
-                      ["  lazyLoadControllersFrom(\"controllers/recording_studio_notifications\", application)", :yellow]
+                      ["  lazyLoadControllersFrom(\"controllers\", application)", :yellow]
     end
   end
 
@@ -233,6 +260,23 @@ class InstallGeneratorTest < Minitest::Test
 
     Bundler.stub(:bundle_path, ->(*) { raise "bundle path unavailable" }) do
       assert_equal [], generator.send(:bundler_install_source_lines)
+    end
+  end
+
+  def write_controller_index(dir, source)
+    controllers_path = File.join(dir, "app/javascript/controllers")
+    FileUtils.mkdir_p(controllers_path)
+    index_path = File.join(controllers_path, "index.js")
+    File.write(index_path, source)
+    index_path
+  end
+
+  def run_polling_loader(dir)
+    generator = build_generator(dir)
+    Rails.stub(:root, Pathname.new(dir)) do
+      generator.stub(:say, nil) do
+        generator.add_notification_polling_controller_loader
+      end
     end
   end
 

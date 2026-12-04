@@ -31,9 +31,32 @@ function element(tag, attributes = {}) {
     click() {
       ;(this.listeners.get("click") || []).forEach((handler) => handler())
     },
+    get parentElement() {
+      return this.parent
+    },
+    get nextSibling() {
+      if (!this.parent) return null
+      const index = this.parent.children.indexOf(this)
+      return this.parent.children[index + 1] || null
+    },
     appendChild(child) {
+      if (child.parent) {
+        child.parent.children = child.parent.children.filter((item) => item !== child)
+      }
       child.parent = this
+      child.isConnected = this.isConnected
       this.children.push(child)
+      return child
+    },
+    insertBefore(child, before) {
+      if (child.parent) {
+        child.parent.children = child.parent.children.filter((item) => item !== child)
+      }
+      child.parent = this
+      child.isConnected = this.isConnected
+      const index = this.children.indexOf(before)
+      if (index === -1) this.children.push(child)
+      else this.children.splice(index, 0, child)
       return child
     },
     isConnected: true,
@@ -150,6 +173,7 @@ function installBrowser(fetch) {
   }
   globalThis.fetch = fetch
   globalThis.document = {
+    body: element("body"),
     createElement(tag) {
       return element(tag)
     }
@@ -300,6 +324,24 @@ test("the next open loads the menu again after the count changes", async () => {
 
   assert.equal(calls.length, 2)
   assert.doesNotMatch(calls[1], /count_only/)
+})
+
+test("opening the bell parks the popover on document.body and disconnect puts it back", async () => {
+  installBrowser(async () => jsonResponse({ unread_count: 3, menu_html: "<div></div>" }))
+  const { controller, button, popover, content } = controllerFor()
+  button.addEventListener("click", () => button.setAttribute("aria-expanded", "true"))
+
+  controller.connect()
+  assert.equal(popover.parent, content)
+
+  button.click()
+  assert.equal(popover.parentElement, document.body)
+  await flush()
+  assert.equal(content.querySelector("[data-controller~='flat-pack--popover']"), null)
+
+  controller.disconnect()
+  assert.equal(popover.parentElement, content)
+  assert.equal(content.querySelector("[data-controller~='flat-pack--popover']"), popover)
 })
 
 test("closing the bell does not request the menu", async () => {
