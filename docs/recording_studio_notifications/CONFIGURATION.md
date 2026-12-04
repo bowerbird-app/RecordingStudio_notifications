@@ -146,6 +146,34 @@ config.notification_types.register(
 )
 ```
 
+### Catalog preview
+
+`title_key`, `body_key`, `trigger_key`, and `sample_params` are optional. `notify` still takes the title and body keys at send time. These register options are what Notification catalog shows before a notification exists.
+
+| Option | Stored as | Used for |
+| --- | --- | --- |
+| `title_key` | Full I18n key, or nil | Preview of the title |
+| `body_key` | Full I18n key, or nil | Preview of the body |
+| `trigger_key` | Full I18n key, or nil | Sentence for when the type is sent |
+| `sample_params` | Frozen hash, default `{}` | Placeholder values in the preview |
+
+A blank key is stored as nil. A key that is not a full I18n key raises `ArgumentError`. `sample_params` must be a Hash. The registry freezes a copy, so later changes to the hash you passed in do not change the type.
+
+```ruby
+config.notification_types.register(
+  :page_comment,
+  label_key: "my_app.notifications.page_comment.label",
+  title_key: "my_app.notifications.page_comment.title",
+  body_key: "my_app.notifications.page_comment.body",
+  trigger_key: "my_app.notifications.page_comment.trigger",
+  sample_params: { name: "Ada", page: "Getting Started" }
+)
+```
+
+When Recording Studio Admin is loaded, the All notifications section links to Notification catalog (`recording_studio_notifications_notification_catalog`). The table has one row per registered type. Columns are the type label, the trigger, title, body, channels (default and required), and cadence (default and allowed). A language filter lists `I18n.available_locales`. Title and body use `Translation.display` with `sample_params` in that locale.
+
+If a type has no `title_key` or `body_key`, that cell uses the newest saved notification of the type and renders its stored key and params. If there is no saved notification, the cell says "No example yet". A missing `trigger_key` says "No trigger described". The screen does not send anything and has no row actions. It is not loaded when Recording Studio Admin is absent. Hosts can leave the new keys unset.
+
 ### Notification Cadence Rules
 
 Notification cadence controls when enabled channels deliver notifications and how source notifications are grouped in the in-app inbox.
