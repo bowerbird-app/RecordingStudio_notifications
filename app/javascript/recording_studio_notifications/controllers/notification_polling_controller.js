@@ -23,6 +23,7 @@ export default class extends Controller {
   disconnect() {
     this.stopPolling()
     this.unbindBell()
+    this.restorePopover()
   }
 
   bindBell() {
@@ -32,17 +33,18 @@ export default class extends Controller {
 
     this.onBellClick = () => this.handleBellClick()
     this.boundButton = button
-    button.addEventListener("click", this.onBellClick)
+    button.addEventListener("click", this.onBellClick, true)
   }
 
   unbindBell() {
     if (!this.boundButton || !this.onBellClick) return
 
-    this.boundButton.removeEventListener("click", this.onBellClick)
+    this.boundButton.removeEventListener("click", this.onBellClick, true)
     this.boundButton = null
   }
 
   handleBellClick() {
+    this.parkPopover()
     const button = this.bellButton
     if (!button) return
 
@@ -206,6 +208,35 @@ export default class extends Controller {
     return Number.isFinite(interval) && interval > 0 ? interval : 60
   }
 
+  parkPopover() {
+    const popover = this.popover
+    if (!popover || popover.parentElement === document.body) {
+      this.portaledPopover = popover
+      return
+    }
+
+    this.popoverHome = popover.parentElement
+    this.popoverNext = popover.nextSibling
+    document.body.appendChild(popover)
+    this.portaledPopover = popover
+  }
+
+  restorePopover() {
+    const popover = this.portaledPopover
+    if (!popover) return
+
+    const home = this.popoverHome
+    if (home?.isConnected) {
+      const next = this.popoverNext
+      if (next?.parentElement === home) home.insertBefore(popover, next)
+      else home.appendChild(popover)
+    } else if (popover.parentElement === document.body) {
+      popover.remove()
+    }
+
+    this.portaledPopover = null
+  }
+
   get bellButton() {
     if (!this.hasContentTarget) return null
 
@@ -213,6 +244,7 @@ export default class extends Controller {
   }
 
   get popover() {
+    if (this.portaledPopover?.isConnected) return this.portaledPopover
     if (!this.hasContentTarget) return null
 
     return this.contentTarget.querySelector("[data-controller~='flat-pack--popover']")

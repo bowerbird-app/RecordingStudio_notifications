@@ -153,6 +153,7 @@ class NotificationMenuRowStyleTest < ActionDispatch::IntegrationTest
     assert_read_row(read_row)
     assert_rollup_row(rollup_row)
     assert_unread_row(child_row)
+    assert_title_keeps_space_before_time(child_row)
   end
 
   def assert_unread_row(row)
@@ -200,6 +201,17 @@ class NotificationMenuRowStyleTest < ActionDispatch::IntegrationTest
     assert_equal "1", badge.text.strip
     assert_nil row.at_css("span.h-3.w-3.rounded-full.bg-red-600")
     refute_includes row["class"].to_s, "list-item-active-background-color"
+  end
+
+  def assert_title_keeps_space_before_time(row)
+    title = title_node(row)
+    flex = title.ancestors("div").find { |node| node["class"].to_s.split.include?("flex") && node.at_css("time") }
+    time = row.at_css("time")
+    time_slot = time.ancestors("span").find { |node| node["class"].to_s.split.include?("ml-2") }
+
+    assert_includes title["class"].split, "truncate"
+    assert_includes flex["class"].split, "min-w-0"
+    assert_includes time_slot["class"].split, "shrink-0"
   end
 
   def row_for(document, title)

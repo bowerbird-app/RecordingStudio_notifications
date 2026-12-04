@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioNotificationsTest < Minitest::Test
   def test_version_and_engine_exist
-    assert_equal "0.23.0", ::RecordingStudioNotifications::VERSION
+    assert_equal "0.23.1", ::RecordingStudioNotifications::VERSION
     assert_kind_of Class, ::RecordingStudioNotifications::Engine
     refute RecordingStudioNotifications.const_defined?(:Hooks)
     refute_respond_to RecordingStudioNotifications.configuration, :hooks
@@ -102,8 +102,10 @@ class RecordingStudioNotificationsTest < Minitest::Test
     assert_includes initializer, ":page_created"
     assert_includes initializer, ":mention"
     assert_includes initializer, ":approval_requested"
-    assert_includes controllers_index, 'lazyLoadControllersFrom("controllers/flat_pack", application)'
-    assert_includes controllers_index, 'lazyLoadControllersFrom("controllers/recording_studio_notifications", application)'
+    assert_includes controllers_index, 'lazyLoadControllersFrom("controllers", application)'
+    refute_includes controllers_index, 'lazyLoadControllersFrom("controllers/flat_pack", application)'
+    refute_includes controllers_index, 'lazyLoadControllersFrom("controllers/recording_studio_admin", application)'
+    refute_includes controllers_index, 'lazyLoadControllersFrom("controllers/recording_studio_notifications", application)'
     assert_includes polling_controller, "class extends Controller"
     assert_includes polling_controller, "this.refreshCount()"
     assert_includes polling_controller, "count_only"

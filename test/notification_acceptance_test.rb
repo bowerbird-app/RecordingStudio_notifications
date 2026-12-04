@@ -531,7 +531,9 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes polling_controller, "count_only"
     assert_includes polling_controller, "setInterval"
     refute_includes polling_controller, "this.refresh()"
-    assert_includes controllers_index, 'lazyLoadControllersFrom("controllers/recording_studio_notifications", application)'
+    assert_includes controllers_index, 'lazyLoadControllersFrom("controllers", application)'
+    refute_includes controllers_index, 'lazyLoadControllersFrom("controllers/flat_pack", application)'
+    refute_includes controllers_index, 'lazyLoadControllersFrom("controllers/recording_studio_notifications", application)'
     assert_includes top_nav, "dummy_language_selector"
     assert_includes top_nav, "recording_studio_notifications_menu"
     assert_operator top_nav.index("dummy_language_selector"), :<, top_nav.index("recording_studio_notifications_menu")

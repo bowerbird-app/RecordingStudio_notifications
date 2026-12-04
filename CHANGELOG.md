@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.1] - 2026-12-04
+
+### Fixed
+- The bell menu stays inside the window. While the bell is open, the panel is appended to `document.body`, and Flatpack positions it from viewport coordinates. Flatpack's popover leaves the panel in place. A top bar with `backdrop-filter` (Flatpack's `.fp-layout-top-nav` uses `blur(0)`) then becomes the containing block for `position: fixed` and shifts the panel by the bar's offset. `Button::Dropdown` already appends its menu to `document.body`. This gem does the same for the bell panel. The positioning fix belongs in Flatpack's popover.
+- A long rollup child title in the bell ellipsizes, with space before the time. The child row is a flex item, so it needs `min-w-0` or the title and the time stay on one line at the full title width.
+- Stimulus no longer requests doubled controller paths such as `controllers/flat_pack/flat_pack/...` and `controllers/recording_studio_notifications/recording_studio_notifications/...`. Those paths come from a lazy-load root that already includes the namespace. The install generator no longer adds `lazyLoadControllersFrom("controllers/recording_studio_notifications", application)`. The dummy keeps a single `lazyLoadControllersFrom("controllers", application)`. Flatpack's own installer already uses that root. The doubled `controllers/flat_pack` line was only in this dummy.
+
+### Upgrade notes
+- Bump to `0.23.1`. No migration.
+- Delete `lazyLoadControllersFrom("controllers/recording_studio_notifications", application)` from `app/javascript/controllers/index.js` if that line is present. Keep `lazyLoadControllersFrom("controllers", application)`.
+- Channel gems do not register this controller. No change for them.
+
 ## [0.23.0] - 2026-12-03
 
 ### BREAKING
