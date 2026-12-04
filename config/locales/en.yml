@@ -83,6 +83,9 @@ en:
         generic:
           label: Generic notification
           description: Default notification type for host applications.
+          title: "Hi %{name}, you have a new notification"
+          body: "%{name}, there's something new for you."
+          trigger: Sent when the app needs to reach someone and no specific type fits.
       missing:
         text: Notification
       formats:

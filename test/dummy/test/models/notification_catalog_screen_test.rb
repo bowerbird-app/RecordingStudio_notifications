@@ -32,6 +32,46 @@ class NotificationCatalogScreenTest < ActiveSupport::TestCase
     assert_equal Screen, RecordingStudioAdmin.screen_for(Screen.key)
   end
 
+  test "declared keys render the sample text in English" do
+    comment = render_without_sending(:page_comment, context)
+
+    assert_equal "Page comment", comment.fetch(:type)
+    assert_equal "Sent when someone comments on a page you can see.", comment.fetch(:trigger)
+    assert_equal "Ada commented on Getting Started", comment.fetch(:title)
+    assert_equal "Ada wrote: Can we add a screenshot here?", comment.fetch(:body)
+    assert_equal "Default: In app. Required: None.", comment.fetch(:channels)
+    assert_equal "Default: Daily. Allowed: Instant, Daily, Weekly, Monthly.", comment.fetch(:cadence)
+
+    generic = render_without_sending(:generic, context)
+    assert_equal "Sent when the app needs to reach someone and no specific type fits.", generic.fetch(:trigger)
+    assert_equal "Hi Ada, you have a new notification", generic.fetch(:title)
+    assert_equal "Ada, there's something new for you.", generic.fetch(:body)
+  end
+
+  test "the French locale filter renders French title, body, and trigger" do
+    comment = render_without_sending(:page_comment, context(locale: "fr"))
+
+    assert_equal "Envoyée quand quelqu’un commente une page que vous pouvez voir.", comment.fetch(:trigger)
+    assert_equal "Ada a commenté Getting Started", comment.fetch(:title)
+    assert_equal "Ada a écrit : Can we add a screenshot here?", comment.fetch(:body)
+    assert_equal "Par défaut : Dans l’app. Obligatoires : Aucun.", comment.fetch(:channels)
+  end
+
+  test "declared keys win over stored notifications of the same type" do
+    RecordingStudioNotifications::Notification.create!(
+      notification_type: "page_comment",
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.body",
+      params: { text: "Stored title", body: "Stored body" },
+      recipient: @recipient
+    )
+
+    comment = render_without_sending(:page_comment, context)
+
+    assert_equal "Ada commented on Getting Started", comment.fetch(:title)
+    assert_equal "Ada wrote: Can we add a screenshot here?", comment.fetch(:body)
+  end
+
   test "a type with no keys and no notification falls back to placeholder text" do
     cells = render_without_sending(:catalog_fallback, context)
 

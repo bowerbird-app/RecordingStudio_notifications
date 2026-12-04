@@ -39,6 +39,18 @@ class AdminNotificationCatalogTest < ActionDispatch::IntegrationTest
     end
     assert_includes response.body, "Generic notification"
     assert_includes response.body, "Workspace change"
+    assert_includes response.body, "Ada commented on Getting Started"
+    assert_includes response.body, "Sent when someone comments on a page you can see."
     refute_includes response.body, "translation missing"
+  end
+
+  test "the language filter switches the preview to French" do
+    get CATALOG_PATH, params: { locale: "fr" }, headers: { "Turbo-Frame" => "screen-table" }
+
+    assert_response :success
+    assert_includes response.body, "Ada a commenté Getting Started"
+    assert_includes response.body, "Ada a écrit : Can we add a screenshot here?"
+    assert_includes response.body, "Envoyée quand quelqu’un commente une page que vous pouvez voir."
+    refute_includes response.body, "Ada commented on Getting Started"
   end
 end

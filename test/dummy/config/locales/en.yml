@@ -34,21 +34,39 @@ en:
         workspace_change:
           label: Workspace change
           description: Root-scoped notification for workspace-level updates.
+          title: "%{name} updated %{workspace}"
+          body: "%{name} changed the name or settings of %{workspace}."
+          trigger: Sent when someone changes a workspace's name or settings.
         system_announcement:
           label: System announcement
           description: Global rootless notification sent to all recipients.
+          title: "Heads up: maintenance at %{time}"
+          body: "%{name} from support says the app will be offline for an hour from %{time}."
+          trigger: Sent to everyone when the team posts a site-wide announcement.
         page_comment:
           label: Page comment
           description: Optional-root notification for comments on pages.
+          title: "%{name} commented on %{page}"
+          body: "%{name} wrote: %{comment}"
+          trigger: Sent when someone comments on a page you can see.
         page_created:
           label: Page created
           description: Root-scoped notification when a new page is created.
+          title: "%{name} created %{page}"
+          body: "%{page} is ready to read in %{workspace}."
+          trigger: Sent when someone adds a page to a workspace you belong to.
         mention:
           label: Mention
           description: Someone mentioned a person on a page.
+          title: "%{name} mentioned you"
+          body: "%{name} mentioned you on %{page}."
+          trigger: Sent when someone mentions you on a page.
         approval_requested:
           label: Approval requested
           description: Someone asked for a page to be approved.
+          title: "%{name} asked you to approve %{page}"
+          body: "%{page} is waiting on your approval."
+          trigger: Sent when someone asks you to approve a page.
         settings_cadence_test:
           label: 'Settings cadence test'
         required_settings_cadence_test:

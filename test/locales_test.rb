@@ -71,6 +71,7 @@ class LocalesTest < Minitest::Test
         assert_equal "System", Copy.t("categories.system")
         assert_equal "Generic notification", Copy.t("types.generic.label")
         assert_equal "Default notification type for host applications.", Copy.t("types.generic.description")
+        assert_equal "Sent when the app needs to reach someone and no specific type fits.", Copy.t("types.generic.trigger")
         assert_equal "Notification", Copy.t("missing.text")
         assert_equal OVERFLOW_ENGLISH, Copy.t(OVERFLOW_KEY)
         ADMIN_KEYS.each do |key, english|

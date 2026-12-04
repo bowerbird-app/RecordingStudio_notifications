@@ -21,6 +21,14 @@ class ConfigurationTest < Minitest::Test
     assert_equal true, generic_type.inbox
     assert_equal({}, generic_type.channel_options)
     assert generic_type.channel_options.frozen?
+    assert_equal "recording_studio.notifications.types.generic.title", generic_type.title_key
+    assert_equal "recording_studio.notifications.types.generic.body", generic_type.body_key
+    assert_equal "recording_studio.notifications.types.generic.trigger", generic_type.trigger_key
+    assert_equal({ name: "Ada" }, generic_type.sample_params)
+    assert_equal "Hi Ada, you have a new notification",
+                 RecordingStudioNotifications::Translation.display(generic_type.title_key, generic_type.sample_params)
+    assert_equal "Ada, there's something new for you.",
+                 RecordingStudioNotifications::Translation.display(generic_type.body_key, generic_type.sample_params)
     assert_equal "current_root", @configuration.default_inbox_scope
     assert_equal "current_root", @configuration.to_h.fetch(:default_inbox_scope)
     assert_equal 1.year, @configuration.unsubscribe_expires_in
