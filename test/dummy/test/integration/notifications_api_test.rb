@@ -47,6 +47,39 @@ class NotificationsApiTest < ActionDispatch::IntegrationTest
     Current.actor = nil
   end
 
+  test "public API registers Notification without generic notification CRUD" do
+    registration = RecordingStudioApi.recordable_registration_for("Notification", api: :public)
+    assert registration
+    assert_equal %i[index show].sort, registration.operations.sort
+    assert_nil RecordingStudioApi.recordable_type_for_resource("notifications", api: :public)
+    if RecordingStudioApi.configuration.api_names.include?("operations")
+      assert_nil RecordingStudioApi.recordable_registration_for("Notification", api: :operations)
+    end
+
+    get_collection = recognize_api("/api/v1/notifications", :get)
+    get_member = recognize_api("/api/v1/notifications/#{@notification.id}", :get)
+    post_collection = recognize_api("/api/v1/notifications", :post)
+    patch_member = recognize_api("/api/v1/notifications/#{@notification.id}", :patch)
+    delete_member = recognize_api("/api/v1/notifications/#{@notification.id}", :delete)
+
+    assert_equal "recording_studio_api/api/v1/registered_endpoints", get_collection[:controller]
+    assert_equal "invoke", get_collection[:action]
+    assert_equal "recording_studio_api/api/v1/registered_endpoints", get_member[:controller]
+    assert_equal "invoke", get_member[:action]
+    assert_equal "recording_studio_api/api/v1/registered_endpoints", post_collection[:controller]
+    assert_equal "recording_studio_api/api/v1/registered_endpoints", patch_member[:controller]
+    assert_equal "recording_studio_api/api/v1/registered_endpoints", delete_member[:controller]
+
+    token = bearer_headers(@issued.fetch(:token))
+    post "#{API_ROOT}/notifications", headers: token, as: :json
+    assert_response :method_not_allowed
+    patch "#{API_ROOT}/notifications/#{@notification.id}", headers: token, as: :json
+    assert_response :method_not_allowed
+    delete "#{API_ROOT}/notifications/#{@notification.id}", headers: token, as: :json
+    assert_response :method_not_allowed
+    assert RecordingStudioNotifications::Notification.exists?(@notification.id)
+  end
+
   test "catalog lists every notifications endpoint" do
     RecordingStudioNotifications::Api::ENDPOINTS.each do |endpoint|
       registered = RecordingStudioApi.registered_endpoint(endpoint.fetch(:name))
@@ -414,6 +447,10 @@ class NotificationsApiTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def recognize_api(path, method)
+    RecordingStudioApi::Engine.routes.recognize_path(path, method: method)
+  end
 
   def notify!(recipient:, title:, inbox: true, channels: nil, root_recording: @root)
     RecordingStudioNotifications.notify(
