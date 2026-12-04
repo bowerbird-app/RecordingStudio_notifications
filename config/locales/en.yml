@@ -179,3 +179,20 @@ en:
             last_sent: Last sent
           rate: "%{rate}%"
           empty_rate: "-"
+        notification_catalog:
+          title: Notification catalog
+          subtitle: What each notification says, and when it goes out
+          table: Types
+          filters:
+            locale: Language
+          columns:
+            type: Type
+            trigger: When it's sent
+            title: Title
+            body: Body
+            channels: Channels
+            cadence: Cadence
+          no_trigger: No trigger described
+          no_example: No example yet
+          channels_value: "Default: %{default_channels}. Required: %{required_channels}."
+          cadence_value: "Default: %{default_cadence}. Allowed: %{allowed_cadences}."

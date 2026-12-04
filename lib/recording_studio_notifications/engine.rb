@@ -151,6 +151,7 @@ module RecordingStudioNotifications
       require "recording_studio_notifications/admin/deliveries_by_channel_widget"
       require "recording_studio_notifications/admin/notification_activity_screen"
       require "recording_studio_notifications/admin/notification_types_screen"
+      require "recording_studio_notifications/admin/notification_catalog_screen"
       require "recording_studio_notifications/admin/all_notifications_screen"
       require "recording_studio_notifications/admin/all_notifications_section"
 
@@ -164,6 +165,7 @@ module RecordingStudioNotifications
         RecordingStudioAdmin.register_screen(RecordingStudioNotifications::Admin::AllNotificationsScreen)
         RecordingStudioAdmin.register_screen(RecordingStudioNotifications::Admin::NotificationActivityScreen)
         RecordingStudioAdmin.register_screen(RecordingStudioNotifications::Admin::NotificationTypesScreen)
+        RecordingStudioAdmin.register_screen(RecordingStudioNotifications::Admin::NotificationCatalogScreen)
         RecordingStudioAdmin.register_section(RecordingStudioNotifications::Admin::AllNotificationsSection)
       end
     end

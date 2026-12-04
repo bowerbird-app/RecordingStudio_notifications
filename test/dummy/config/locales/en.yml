@@ -137,3 +137,5 @@ en:
           label: 'Notify service hook'
         notify_service_hook_quiet:
           label: 'Notify service hook quiet'
+        catalog_fallback:
+          label: 'Catalog fallback'

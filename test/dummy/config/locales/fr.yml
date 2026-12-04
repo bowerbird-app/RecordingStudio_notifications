@@ -217,6 +217,23 @@ fr:
             last_sent: Dernier envoi
           rate: "%{rate} %"
           empty_rate: "-"
+        notification_catalog:
+          title: Catalogue des notifications
+          subtitle: Ce que dit chaque notification, et quand elle part
+          table: Types
+          filters:
+            locale: Langue
+          columns:
+            type: Type
+            trigger: Quand elle part
+            title: Titre
+            body: Texte
+            channels: Canaux
+            cadence: Fréquence
+          no_trigger: Aucun déclencheur décrit
+          no_example: Pas encore d’exemple
+          channels_value: "Par défaut : %{default_channels}. Obligatoires : %{required_channels}."
+          cadence_value: "Par défaut : %{default_cadence}. Permises : %{allowed_cadences}."
   dummy:
     nav:
       toggle_sidebar: Ouvrir le menu
