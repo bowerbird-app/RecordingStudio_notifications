@@ -24,8 +24,8 @@ class ApiToolDescriptionsTest < Minitest::Test
   ].freeze
 
   NOTIFICATION_TOOLS = %w[
-    notifications.show
-    notifications.mark_read
+    notifications_show
+    notifications_mark_read
     notifications.mark_unread
     notifications.archive
     notifications.unarchive
@@ -37,22 +37,22 @@ class ApiToolDescriptionsTest < Minitest::Test
             "Notifications with no workspace are included. Archived notifications are left out. " \
             "A notification sent with the inbox turned off is left out. A notice still waiting on a " \
             "grouped in-app delivery is left out. Another person's notifications are left out. " \
-            "Pass page and per_page to choose the page. Use notifications.show when you need one item. " \
-            "Use notifications.mark_read, notifications.mark_unread, or notifications.archive to change one. " \
+            "Pass page and per_page to choose the page. Use notifications_show when you need one item. " \
+            "Use notifications_mark_read, notifications.mark_unread, or notifications.archive to change one. " \
             "Take id from a record in this list. Returns records and meta. Each record has " \
             "#{api::NOTIFICATION_FIELDS}. type is the string notification. read is true when read_at or " \
             "cleared_at is set. #{api::RENDERED_TEXT} meta has page, per_page, total_count, and total_pages."
     show = "Read one notification for the signed-in person in this workspace, or one with no workspace. " \
-           "Use this when you have an id from notifications.inbox and need the full item. #{api::HIDDEN} " \
-           "Use notifications.mark_read, notifications.mark_unread, or notifications.archive to change it. " \
+           "Use this when you have an id from notifications_inbox and need the full item. #{api::HIDDEN} " \
+           "Use notifications_mark_read, notifications.mark_unread, or notifications.archive to change it. " \
            "#{api::NOTIFICATION_SHAPE}"
 
     assert_equal inbox, api::INBOX
     assert_equal show, api::SHOW
     assert_equal format(
       api::SHOW_FORMAT,
-      inbox: "notifications.inbox",
-      read: "notifications.mark_read",
+      inbox: "notifications_inbox",
+      read: "notifications_mark_read",
       unread: "notifications.mark_unread",
       archive: "notifications.archive"
     ), api::SHOW
@@ -82,7 +82,7 @@ class ApiToolDescriptionsTest < Minitest::Test
       end
     end
 
-    inbox = endpoint("notifications.inbox")
+    inbox = endpoint("notifications_inbox")
     page = field_text(inbox, :page)
     per_page = field_text(inbox, :per_page)
 
@@ -92,8 +92,8 @@ class ApiToolDescriptionsTest < Minitest::Test
     assert_equal page, openapi_parameter_text(inbox, "page")
     assert_equal per_page, openapi_parameter_text(inbox, "per_page")
 
-    (NOTIFICATION_TOOLS + ["notifications.show"]).uniq.each do |name|
-      assert_match(/\bnotifications\.inbox\b/, field_text(endpoint(name), :id), name)
+    (NOTIFICATION_TOOLS + ["notifications_show"]).uniq.each do |name|
+      assert_match(/\bnotifications_inbox\b/, field_text(endpoint(name), :id), name)
     end
   end
 
@@ -119,13 +119,13 @@ class ApiToolDescriptionsTest < Minitest::Test
 
   def test_documented_return_fields_match_the_serializers
     notification_keys.each do |key|
-      (["notifications.inbox"] + NOTIFICATION_TOOLS).each do |name|
+      (["notifications_inbox"] + NOTIFICATION_TOOLS).each do |name|
         assert_includes_field endpoint(name).fetch(:openapi).fetch(:description), key, name
       end
     end
 
     %w[page per_page total_count total_pages records].each do |key|
-      assert_includes_field endpoint("notifications.inbox").fetch(:openapi).fetch(:description), key, "inbox meta"
+      assert_includes_field endpoint("notifications_inbox").fetch(:openapi).fetch(:description), key, "inbox meta"
     end
 
     preference_keys.each do |key|

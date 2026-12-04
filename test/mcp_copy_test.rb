@@ -14,9 +14,9 @@ class McpCopyTest < Minitest::Test
   ].freeze
 
   EXPECTED_TOOLS = {
-    "list_notifications" => :"notifications.inbox",
-    "show_notification" => :"notifications.show",
-    "mark_notification_read" => :"notifications.mark_read",
+    "list_notifications" => :notifications_inbox,
+    "show_notification" => :notifications_show,
+    "mark_notification_read" => :notifications_mark_read,
     "mark_notification_unread" => :"notifications.mark_unread",
     "archive_notification" => :"notifications.archive",
     "unarchive_notification" => :"notifications.unarchive",

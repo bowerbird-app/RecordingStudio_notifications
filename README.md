@@ -650,9 +650,9 @@ When Recording Studio API is loaded, this engine registers public endpoints with
 
 | Name | Title | Verb | Path |
 | --- | --- | --- | --- |
-| `notifications.inbox` | Show inbox | GET | `notifications` |
-| `notifications.show` | Show notification | GET | `notifications/:id` |
-| `notifications.mark_read` | Mark notification read | POST | `notifications/:id/mark_read` |
+| `notifications_inbox` | Show inbox | GET | `notifications` |
+| `notifications_show` | Show notification | GET | `notifications/:id` |
+| `notifications_mark_read` | Mark notification read | POST | `notifications/:id/mark_read` |
 | `notifications.mark_unread` | Mark notification unread | POST | `notifications/:id/mark_unread` |
 | `notifications.archive` | Archive notification | POST | `notifications/:id/archive` |
 | `notifications.unarchive` | Unarchive notification | POST | `notifications/:id/unarchive` |
@@ -663,16 +663,16 @@ When Recording Studio MCP defines `register_tool`, `McpCopy.register!` registers
 
 | Tool | Endpoint | Type |
 | --- | --- | --- |
-| `list_notifications` | `notifications.inbox` | `Notification` |
-| `show_notification` | `notifications.show` | `Notification` |
-| `mark_notification_read` | `notifications.mark_read` | `Notification` |
+| `list_notifications` | `notifications_inbox` | `Notification` |
+| `show_notification` | `notifications_show` | `Notification` |
+| `mark_notification_read` | `notifications_mark_read` | `Notification` |
 | `mark_notification_unread` | `notifications.mark_unread` | `Notification` |
 | `archive_notification` | `notifications.archive` | `Notification` |
 | `unarchive_notification` | `notifications.unarchive` | `Notification` |
 | `list_notification_preferences` | `notifications.preferences` | `NotificationPreference` |
 | `update_notification_preferences` | `notifications.update_preferences` | `NotificationPreference` |
 
-This gem does not depend on `recording_studio_mcp`. Older MCP gems skip `register_tool`. The HTTP Title column is unchanged. MCP copy lives in `mcp_copy/descriptions.rb`.
+This gem does not depend on `recording_studio_mcp`. Older MCP gems skip `register_tool`. The HTTP Title column is unchanged. MCP copy lives in `mcp_copy/descriptions.rb`. Recording Studio MCP advertises `endpoint.name` on tools/list for an endpoint-backed tool.
 
 Inbox lists the signed-in person's notifications for this workspace, plus notifications with no workspace, newest first. Archived rows are left out. A row with the inbox turned off is left out. A notice still waiting on a grouped in-app delivery is left out. `page` starts at 1. `per_page` defaults to 25 and is capped at 25. The response has `records` and `meta` (`page`, `per_page`, `total_count`, `total_pages`).
 
