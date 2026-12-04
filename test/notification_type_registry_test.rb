@@ -133,5 +133,76 @@ class NotificationTypeRegistryTest < Minitest::Test
     assert_equal false, registered.inbox
     assert_equal({}, registered.channel_options)
     assert registered.visible_to?(:person)
+    assert_nil registered.title_key
+    assert_nil registered.body_key
+    assert_nil registered.trigger_key
+    assert_equal({}, registered.sample_params)
+  end
+
+  def test_catalog_options_are_stored_and_sample_params_are_a_frozen_copy
+    source = { "name" => "Ada", page: { "title" => "Roadmap" } }
+
+    registered = @registry.register(
+      :page_comment,
+      label_key: "recording_studio.notifications.types.generic.label",
+      title_key: " dummy.notifications.types.page_comment.title ",
+      body_key: "dummy.notifications.types.page_comment.body",
+      trigger_key: "dummy.notifications.types.page_comment.trigger",
+      sample_params: source
+    )
+
+    assert_equal "dummy.notifications.types.page_comment.title", registered.title_key
+    assert_equal "dummy.notifications.types.page_comment.body", registered.body_key
+    assert_equal "dummy.notifications.types.page_comment.trigger", registered.trigger_key
+    assert_equal({ name: "Ada", page: { title: "Roadmap" } }, registered.sample_params)
+    assert registered.sample_params.frozen?
+    assert registered.sample_params.fetch(:page).frozen?
+    assert_raises(FrozenError) { registered.sample_params[:name] = "Grace" }
+
+    source["name"] = "Grace"
+    source[:page]["title"] = "Changed"
+    source[:extra] = "nope"
+    assert_equal({ name: "Ada", page: { title: "Roadmap" } }, registered.sample_params)
+    assert_same registered, @registry.fetch(:page_comment)
+  end
+
+  def test_omitted_or_blank_catalog_options_are_nil_and_sample_params_empty
+    omitted = @registry.register(:plain, label_key: "recording_studio.notifications.types.generic.label")
+    blank = @registry.register(
+      :blank,
+      label_key: "recording_studio.notifications.types.generic.label",
+      title_key: " ",
+      body_key: "",
+      trigger_key: nil,
+      sample_params: nil
+    )
+
+    [omitted, blank].each do |registered|
+      assert_nil registered.title_key
+      assert_nil registered.body_key
+      assert_nil registered.trigger_key
+      assert_equal({}, registered.sample_params)
+      assert registered.sample_params.frozen?
+    end
+  end
+
+  def test_catalog_keys_must_be_full_i18n_keys
+    %i[title_key body_key trigger_key].each do |option|
+      error = assert_raises(ArgumentError) do
+        @registry.register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", option => "Someone commented")
+      end
+
+      assert_equal "#{option} must be a full I18n key", error.message
+      refute @registry.registered?(:page_comment)
+    end
+  end
+
+  def test_sample_params_must_be_a_hash
+    error = assert_raises(ArgumentError) do
+      @registry.register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", sample_params: %w[name Ada])
+    end
+
+    assert_equal "sample_params must be a Hash", error.message
+    refute @registry.registered?(:page_comment)
   end
 end
