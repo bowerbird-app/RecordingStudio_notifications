@@ -22,10 +22,16 @@ RecordingStudioNotifications.configure do |config|
 
   # Register notification types used by your app.
   # Icons come from Heroicons v2 names. Omit icon: to default to :bell.
+  # title_key, body_key, trigger_key, and sample_params are optional. Admin's
+  # Notification catalog uses them to preview each type.
   config.notification_types.register(
     :generic,
     label_key: "recording_studio.notifications.types.generic.label",
     description_key: "recording_studio.notifications.types.generic.description",
+    title_key: "recording_studio.notifications.types.generic.title",
+    body_key: "recording_studio.notifications.types.generic.body",
+    trigger_key: "recording_studio.notifications.types.generic.trigger",
+    sample_params: { name: "Ada" },
     icon: :bell,
     default_channels: [:in_app],
     available_channels: [:in_app],

@@ -21,6 +21,10 @@ module RecordingStudioNotifications
     :visible_to,
     :inbox,
     :channel_options,
+    :title_key,
+    :body_key,
+    :trigger_key,
+    :sample_params,
     keyword_init: true
   ) do
     def optional_channels
@@ -101,7 +105,11 @@ module RecordingStudioNotifications
         required_cadence: options.delete(:required_cadence),
         visible_to: options.delete(:visible_to),
         inbox: options.delete(:inbox) { true },
-        channel_options: options.delete(:channel_options)
+        channel_options: options.delete(:channel_options),
+        title_key: options.delete(:title_key),
+        body_key: options.delete(:body_key),
+        trigger_key: options.delete(:trigger_key),
+        sample_params: options.delete(:sample_params)
       }
       raise ArgumentError, "unknown register option: #{options.keys.join(', ')}" if options.any?
 
@@ -145,8 +153,25 @@ module RecordingStudioNotifications
         creation_action: parsed[:creation_action]&.to_sym,
         visible_to: normalize_visible_to!(parsed[:visible_to]),
         inbox: inbox,
-        channel_options: channel_options
+        channel_options: channel_options,
+        **catalog_fields(parsed)
       ).freeze
+    end
+
+    def catalog_fields(parsed)
+      {
+        title_key: normalize_translation_key!(parsed[:title_key], name: "title_key", required: false),
+        body_key: normalize_translation_key!(parsed[:body_key], name: "body_key", required: false),
+        trigger_key: normalize_translation_key!(parsed[:trigger_key], name: "trigger_key", required: false),
+        sample_params: normalize_sample_params!(parsed[:sample_params])
+      }
+    end
+
+    def normalize_sample_params!(sample_params)
+      return {}.freeze if sample_params.nil?
+      raise ArgumentError, "sample_params must be a Hash" unless sample_params.is_a?(Hash)
+
+      frozen_copy(sample_params)
     end
 
     def validate_channel_options!(channel_options, available_channels)
@@ -167,18 +192,18 @@ module RecordingStudioNotifications
         raise ArgumentError, "channel_options channel is required" if name.empty?
         raise ArgumentError, "channel_options for #{name} must be a Hash" unless options_for_channel.is_a?(Hash)
 
-        normalized[name.to_sym] = freeze_channel_options(options_for_channel)
+        normalized[name.to_sym] = frozen_copy(options_for_channel)
       end.freeze
     end
 
-    def freeze_channel_options(value)
+    def frozen_copy(value)
       case value
       when Hash
         value.each_with_object({}) do |(key, nested), copy|
-          copy[key.to_s.to_sym] = freeze_channel_options(nested)
+          copy[key.to_s.to_sym] = frozen_copy(nested)
         end.freeze
       when Array
-        value.map { |nested| freeze_channel_options(nested) }.freeze
+        value.map { |nested| frozen_copy(nested) }.freeze
       else
         value
       end

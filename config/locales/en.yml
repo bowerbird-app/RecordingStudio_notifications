@@ -83,6 +83,9 @@ en:
         generic:
           label: Generic notification
           description: Default notification type for host applications.
+          title: "Hi %{name}, you have a new notification"
+          body: "%{name}, there's something new for you."
+          trigger: Sent when the app needs to reach someone and no specific type fits.
       missing:
         text: Notification
       formats:
@@ -179,3 +182,20 @@ en:
             last_sent: Last sent
           rate: "%{rate}%"
           empty_rate: "-"
+        notification_catalog:
+          title: Notification catalog
+          subtitle: What each notification says, and when it goes out
+          table: Types
+          filters:
+            locale: Language
+          columns:
+            type: Type
+            trigger: When it's sent
+            title: Title
+            body: Body
+            channels: Channels
+            cadence: Cadence
+          no_trigger: No trigger described
+          no_example: No example yet
+          channels_value: "Default: %{default_channels}. Required: %{required_channels}."
+          cadence_value: "Default: %{default_cadence}. Allowed: %{allowed_cadences}."

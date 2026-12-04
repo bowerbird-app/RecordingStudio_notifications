@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-04
+
+### Added
+- `register` accepts optional `title_key`, `body_key`, `trigger_key`, and `sample_params`. The keys are full I18n keys, checked the same way as `label_key`. `sample_params` is a frozen hash used to fill placeholders in a preview. Omit any of them and existing registrations stay valid. `notify` is unchanged.
+- When Recording Studio Admin is loaded, All notifications links to Notification catalog. The table lists every registered type, the trigger, a title and body preview in the selected language, channels, and cadence. A type with no title or body key uses the newest saved notification of that type. With none, the cell says "No example yet". A type with no trigger says "No trigger described".
+
+### Upgrade notes
+- Bump to `0.24.0`. No migration.
+- Existing `register` calls keep working. Set the new keys when you want the catalog to show a prepared preview. Until then, the catalog uses a saved notification of that type, or "No example yet".
+- Hosts do not need a code change. The screen appears only when Recording Studio Admin is installed.
+
 ## [0.23.1] - 2026-12-04
 
 ### Fixed

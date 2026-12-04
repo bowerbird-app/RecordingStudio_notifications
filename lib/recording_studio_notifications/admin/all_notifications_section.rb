@@ -30,6 +30,11 @@ module RecordingStudioNotifications
            url: ->(context) { context.admin_screen_path(Analytics::TYPES_SCREEN_KEY) },
            style: :secondary
 
+      link :notification_catalog,
+           text: ->(_context) { Copy.t("admin.notification_catalog.title", default: "Notification catalog") },
+           url: ->(context) { context.admin_screen_path(NotificationCatalogScreen.key) },
+           style: :secondary
+
       widget Analytics::READ_RATE_WIDGET_KEY, view_variant: :compact
       widget FailedDeliveriesChart::WIDGET_KEY, view_variant: :compact
       widget Analytics::OVER_TIME_WIDGET_KEY

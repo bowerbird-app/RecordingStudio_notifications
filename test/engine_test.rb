@@ -47,6 +47,7 @@ class EngineTest < Minitest::Test
     assert_includes engine, "RecordingStudioNotifications::Admin::NotificationsOverTimeWidget"
     assert_includes engine, "RecordingStudioNotifications::Admin::NotificationActivityScreen"
     assert_includes engine, "RecordingStudioNotifications::Admin::NotificationTypesScreen"
+    assert_includes engine, "RecordingStudioAdmin.register_screen(RecordingStudioNotifications::Admin::NotificationCatalogScreen)"
     refute_includes engine, "RecordingStudioMetrics::Api.register!"
   end
 

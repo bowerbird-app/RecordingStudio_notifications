@@ -46,6 +46,7 @@ if defined?(RecordingStudioAdmin)
   require "recording_studio_notifications/admin/deliveries_by_channel_widget"
   require "recording_studio_notifications/admin/notification_activity_screen"
   require "recording_studio_notifications/admin/notification_types_screen"
+  require "recording_studio_notifications/admin/notification_catalog_screen"
   require "recording_studio_notifications/admin/all_notifications_screen"
   require "recording_studio_notifications/admin/all_notifications_section"
 end
