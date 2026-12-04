@@ -8,6 +8,12 @@ class InboundReplyTest < ActiveSupport::TestCase
     @other = create_user("reply-other")
     RecordingStudioNotifications.notification_types.register(
       :inbound_reply_notice,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.inbound_reply_notice.label",
       scope: :global,
       default_channels: [:in_app],
@@ -37,7 +43,6 @@ class InboundReplyTest < ActiveSupport::TestCase
   test "fan out stores thread_key" do
     RecordingStudioNotifications.register_recipient_scope(:inbound_reply_users) { User.where(id: @recipient.id) }
     job = RecordingStudioNotifications.notify_fan_out(
-      title_key: "dummy.notifications.literal.title",
       params: { text: "Fan out reply" },
       recipient_scope: :inbound_reply_users,
       notification_type: :inbound_reply_notice,
@@ -83,6 +88,11 @@ class InboundReplyTest < ActiveSupport::TestCase
     end
     RecordingStudioNotifications.register_notification_type(
       :inbound_reply_notice,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
       label_key: "dummy.notifications.types.inbound_reply_notice.label",
       scope: :global,
       default_channels: [:in_app],
@@ -172,13 +182,18 @@ class InboundReplyTest < ActiveSupport::TestCase
     bootstrap_owner!(root, owner)
     RecordingStudioNotifications.notification_types.register(
       :inbound_reply_rooted,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.inbound_reply_rooted.label",
       scope: :root,
       default_channels: [:in_app],
       available_channels: [:in_app]
     )
     notification = RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
       params: { text: "Rooted reply" },
       notification_type: :inbound_reply_rooted,
       recipient: @recipient,
@@ -380,7 +395,6 @@ class InboundReplyTest < ActiveSupport::TestCase
 
   def notify(thread_key: nil, idempotency_key: "reply-#{SecureRandom.hex(4)}")
     RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
       params: { text: "Reply please" },
       notification_type: :inbound_reply_notice,
       recipient: @recipient,
@@ -454,13 +468,18 @@ class InboundReplyTest < ActiveSupport::TestCase
   def rooted_notification(root:, actor:, recording: nil)
     RecordingStudioNotifications.notification_types.register(
       :inbound_reply_rooted,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.inbound_reply_rooted.label",
       scope: :root,
       default_channels: [:in_app],
       available_channels: [:in_app]
     )
     RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
       params: { text: "Rooted reply" },
       notification_type: :inbound_reply_rooted,
       recipient: @recipient,

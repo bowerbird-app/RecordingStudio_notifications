@@ -3,6 +3,7 @@
 require_relative "fan_out_batch"
 require_relative "fan_out_payload"
 require_relative "notification_authorization"
+require_relative "../registered_copy"
 
 module RecordingStudioNotifications
   module Services
@@ -20,7 +21,12 @@ module RecordingStudioNotifications
       end
 
       def self.enqueue(recipient_scope:, idempotency_key:, **attributes)
-        FanOutJob.perform_later(FanOutPayload.build(recipient_scope:, idempotency_key:, **attributes))
+        RegisteredCopy.reject_caller_keys!(attributes)
+        resolved = RegisteredCopy.resolve!(
+          notification_type: attributes[:notification_type],
+          params: attributes[:params]
+        )
+        FanOutJob.perform_later(FanOutPayload.build(recipient_scope:, idempotency_key:, **attributes, **resolved))
       end
 
       def self.perform(attributes)
@@ -56,7 +62,7 @@ module RecordingStudioNotifications
       def check!
         raise ArgumentError, "idempotency_key is required" if @idempotency_key.blank?
 
-        @params = Translation.prepare!(title_key: @title_key, body_key: @body_key, params: @params)
+        apply_registered_copy!
         raise ArgumentError, "notification_type is not registered" unless type_definition
         raise ArgumentError, "root_recording is required" if type_definition.scope == :root && resolved_root.blank?
         raise ArgumentError, "root_recording does not match recording or notifiable" unless consistent_root?
@@ -66,6 +72,13 @@ module RecordingStudioNotifications
         validate_channels!
         UrlSafety.sanitize!(@url)
         authorize!
+      end
+
+      def apply_registered_copy!
+        resolved = RegisteredCopy.resolve!(notification_type: @notification_type, params: @params)
+        @title_key = resolved.fetch(:title_key)
+        @body_key = resolved.fetch(:body_key)
+        @params = resolved.fetch(:params)
       end
 
       def validate_channels!

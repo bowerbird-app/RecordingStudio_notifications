@@ -323,9 +323,7 @@
     language: :ruby,
     code: <<~'CODE'
       RecordingStudioNotifications.notify(
-        title_key: "dummy.notifications.literal.title",
-        body_key: "dummy.notifications.literal.body",
-        params: { text: "New comment on #{page.title}", body: comment.body.to_s.truncate(200) },
+        params: { name: current_user.name, page: page.title, comment: comment.body.to_s.truncate(200) },
         notification_type: :page_comment,   # Registered type key
         recipient: viewer,                   # The user who receives this notification
         actor: current_user,                 # Who performed the action (optional; falls back to config.actor_resolver)
@@ -363,19 +361,9 @@
           <td class="py-2">The user/actor who receives the notification.</td>
         </tr>
         <tr class="border-b border-slate-100">
-          <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">title_key:</code></td>
-          <td class="py-2 pr-4">Yes</td>
-          <td class="py-2">Full I18n key for the title. The inbox translates it in the viewer's language.</td>
-        </tr>
-        <tr class="border-b border-slate-100">
-          <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">body_key:</code></td>
-          <td class="py-2 pr-4">No</td>
-          <td class="py-2">Optional full I18n key for the body.</td>
-        </tr>
-        <tr class="border-b border-slate-100">
           <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">params:</code></td>
-          <td class="py-2 pr-4">No</td>
-          <td class="py-2">Hash of interpolation values stored as JSON. Do not pass HTML.</td>
+          <td class="py-2 pr-4">Yes</td>
+          <td class="py-2">Interpolation values declared on the type. Keys are stored as JSON. Do not pass HTML. Title and body keys live on the registration, not on this call.</td>
         </tr>
         <tr class="border-b border-slate-100">
           <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">url:</code></td>
@@ -436,9 +424,7 @@
     code: <<~'CODE'
       # Notify multiple recipients with the same notification content
       RecordingStudioNotifications.notify_each(
-        title_key: "dummy.notifications.literal.title",
-        body_key: "dummy.notifications.literal.body",
-        params: { text: "Workspace settings updated", body: "The workspace name has been changed to #{workspace.name}." },
+        params: { name: current_user.name, workspace: workspace.name },
         recipients: workspace_members,
         notification_type: :workspace_change,
         url: workspace_path(workspace),
@@ -563,9 +549,7 @@
 
         viewers.each do |viewer|
           RecordingStudioNotifications.notify(
-            title_key: "dummy.notifications.literal.title",
-            body_key: "dummy.notifications.literal.body",
-            params: { text: "New comment on #{page.title}", body: comment.body.to_s.truncate(200) },
+            params: { name: comment.author.name, page: page.title, comment: comment.body.to_s.truncate(200) },
             notification_type: :page_comment,
             recipient: viewer,
             actor: comment.author,
@@ -620,6 +604,11 @@
           :task_assigned,
           label_key: "my_app.notifications.task_assigned.label",
           description_key: "my_app.notifications.task_assigned.description",
+          title_key: "my_app.notifications.task_assigned.title",
+          body_key: "my_app.notifications.task_assigned.body",
+          trigger_key: "my_app.notifications.task_assigned.trigger",
+          params: %i[name page],
+          sample_params: { name: "Ada", page: "Roadmap" },
           icon: :check_circle,
           default_channels: [:in_app],
           available_channels: [:in_app],
@@ -634,9 +623,7 @@
     language: :ruby,
     code: <<~'CODE'
       RecordingStudioNotifications.notify(
-        title_key: "dummy.notifications.literal.title",
-        body_key: "dummy.notifications.literal.body",
-        params: { text: "Task assigned: #{task.title}", body: "#{current_user.name} assigned you a task" },
+        params: { name: current_user.name, page: task.title },
         notification_type: :task_assigned,
         recipient: task.assignee,
         actor: current_user,

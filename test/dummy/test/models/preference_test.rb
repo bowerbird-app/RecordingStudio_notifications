@@ -11,6 +11,12 @@ class RecordingStudioNotificationsPreferenceTest < ActiveSupport::TestCase
     )
     RecordingStudioNotifications.notification_types.register(
       :cadence_preference_test,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.cadence_preference_test.label",
       default_channels: [:in_app],
       available_channels: [:in_app],
@@ -91,6 +97,12 @@ class RecordingStudioNotificationsPreferenceTest < ActiveSupport::TestCase
   test "required cadence takes precedence over a saved override" do
     RecordingStudioNotifications.notification_types.register(
       :required_cadence_preference_test,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.required_cadence_preference_test.label",
       default_channels: [:in_app],
       available_channels: [:in_app],

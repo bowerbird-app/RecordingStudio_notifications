@@ -19,6 +19,12 @@ class NotificationSettingsAudienceTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :staff_terms_settings_test,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.staff_terms_settings_test.label",
       category: :system,
       description_key: "recording_studio.notifications.types.generic.description",

@@ -13,6 +13,12 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
     end
     RecordingStudioNotifications.notification_types.register(
       :settings_cadence_test,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.settings_cadence_test.label",
       scope: :global,
       default_channels: [:in_app],
@@ -22,6 +28,12 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :required_settings_cadence_test,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.required_settings_cadence_test.label",
       scope: :global,
       default_channels: [:in_app],
@@ -74,8 +86,8 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
     assert_required_channel_chip required_section, "required_settings_cadence_test"
     assert_includes required_section, 'disabled="disabled" data-action="flat-pack--select#toggle"'
 
-    system_section = response.body[/System announcement.*?<\/section>/m, 0]
-    assert system_section
+    system_section = settings_section("system_announcement")
+    assert system_section, "expected a settings section for system_announcement"
     assert_required_channel_chip system_section, "system_announcement"
     assert_includes system_section, 'role="option"'
     assert_includes system_section, 'data-value="email"'
@@ -99,7 +111,6 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
 
     assert_no_difference -> { RecordingStudioNotifications::Notification.where(recipient: @user).count } do
       result = RecordingStudioNotifications.notify(
-        title_key: "dummy.notifications.literal.title",
         params: { text: "None selected" },
         notification_type: :settings_cadence_test,
         recipient: @user,
@@ -154,6 +165,13 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def settings_section(type_key)
+    document = Nokogiri::HTML(response.body)
+    document.css("section").find do |section|
+      section.at_css("[name='preferences[#{type_key}]'], [name='cadences[#{type_key}]']")
+    end&.to_html
+  end
 
   def assert_required_channel_chip(section, type_key)
     document = Nokogiri::HTML.fragment(section)

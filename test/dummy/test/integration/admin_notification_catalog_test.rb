@@ -22,6 +22,7 @@ class AdminNotificationCatalogTest < ActionDispatch::IntegrationTest
   end
 
   test "the catalog renders its chrome, language filter, and columns without sending anything" do
+    table = nil
     assert_no_difference -> { RecordingStudioNotifications::Delivery.count } do
       get CATALOG_PATH
 
@@ -30,27 +31,49 @@ class AdminNotificationCatalogTest < ActionDispatch::IntegrationTest
       assert_includes response.body, "What each notification says, and when it goes out"
       assert_includes response.body, "Language"
 
-      get CATALOG_PATH, headers: { "Turbo-Frame" => "screen-table" }
+      table = catalog_pages
     end
 
-    assert_response :success
     ["Type", "When it&#39;s sent", "Title", "Body", "Channels", "Cadence"].each do |header|
-      assert_includes response.body, ">#{header}<"
+      assert_includes table, ">#{header}<"
     end
-    assert_includes response.body, "Generic notification"
-    assert_includes response.body, "Workspace change"
-    assert_includes response.body, "Ada commented on Getting Started"
-    assert_includes response.body, "Sent when someone comments on a page you can see."
-    refute_includes response.body, "translation missing"
+    assert_includes table, "Generic notification"
+    assert_includes table, "Workspace change"
+    assert_includes table, "Ada commented on Getting Started"
+    assert_includes table, "Sent when someone comments on a page you can see."
+    refute_includes table, "translation missing"
   end
 
   test "the language filter switches the preview to French" do
-    get CATALOG_PATH, params: { locale: "fr" }, headers: { "Turbo-Frame" => "screen-table" }
+    table = catalog_pages(locale: "fr")
 
-    assert_response :success
-    assert_includes response.body, "Ada a commenté Getting Started"
-    assert_includes response.body, "Ada a écrit : Can we add a screenshot here?"
-    assert_includes response.body, "Envoyée quand quelqu’un commente une page que vous pouvez voir."
-    refute_includes response.body, "Ada commented on Getting Started"
+    assert_includes table, "Ada a commenté Getting Started"
+    assert_includes table, "Ada a écrit : Can we add a screenshot here?"
+    assert_includes table, "Envoyée quand quelqu’un commente une page que vous pouvez voir."
+    refute_includes table, "Ada commented on Getting Started"
+  end
+
+  private
+
+  # The catalog pages 50 types at a time, in key order. Other tests register
+  # types into the same process, so a product type can fall off the first page.
+  def catalog_pages(locale: nil)
+    params = {}
+    params[:locale] = locale if locale
+    path = CATALOG_PATH
+    pages = []
+
+    20.times do
+      get path, params: params, headers: { "Turbo-Frame" => "screen-table" }
+      assert_response :success
+      pages << response.body
+      next_url = response.body[/data-flat-pack--pagination-infinite-url-value="([^"]+)"/, 1]
+      break if next_url.blank?
+
+      path = CGI.unescapeHTML(next_url)
+      params = {}
+    end
+
+    pages.join("\n")
   end
 end

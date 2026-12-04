@@ -15,8 +15,7 @@
     language: :ruby,
     code: <<~'CODE'
       RecordingStudioNotifications.notify(
-        title_key: "dummy.notifications.literal.title",
-        params: { text: "New comment" },
+        params: { name: "Ada", page: "Getting Started", comment: "New comment" },
         notification_type: :page_comment,
         recipient: user,
         url: "/pages/42",
@@ -31,7 +30,7 @@
   ) %>
   <%= render FlatPack::CodeBlock::Component.new(
     language: :ruby,
-    code: "RecordingStudioNotifications.notify_each(recipients: workspace_members, notification_type: :workspace_change, title_key: \"my_app.notifications.workspace_change.title\")"
+    code: "RecordingStudioNotifications.notify_each(recipients: workspace_members, notification_type: :workspace_change, params: { name: \"Ada\", workspace: \"Studio\" })"
   ) %>
 
   <%= render FlatPack::SectionTitle::Component.new(
@@ -41,7 +40,15 @@
   <%= render FlatPack::CodeBlock::Component.new(
     language: :ruby,
     code: <<~'CODE'
-      RecordingStudioNotifications.register_notification_type(:task_assigned, label: "Task assigned")
+      RecordingStudioNotifications.register_notification_type(
+        :task_assigned,
+        label_key: "my_app.notifications.task_assigned.label",
+        title_key: "my_app.notifications.task_assigned.title",
+        body_key: "my_app.notifications.task_assigned.body",
+        trigger_key: "my_app.notifications.task_assigned.trigger",
+        params: %i[name],
+        sample_params: { name: "Ada" }
+      )
       RecordingStudioNotifications.register_channel(:email, NotificationChannels::EmailAdapter.new)
     CODE
   ) %>

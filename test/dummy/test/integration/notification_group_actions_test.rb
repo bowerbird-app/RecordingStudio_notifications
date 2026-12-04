@@ -13,6 +13,12 @@ class NotificationGroupActionsTest < ActionDispatch::IntegrationTest
     end
     RecordingStudioNotifications.notification_types.register(
       :group_action_test,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.group_action_test.label",
       scope: :global,
       default_channels: [:in_app],
@@ -26,6 +32,12 @@ class NotificationGroupActionsTest < ActionDispatch::IntegrationTest
   test "unread titles are semibold and read titles are regular weight" do
     RecordingStudioNotifications.notification_types.register(
       :read_group_weight,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.read_group_weight.label",
       scope: :global,
       default_channels: [:in_app],

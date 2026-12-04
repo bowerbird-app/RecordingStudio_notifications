@@ -35,11 +35,9 @@ class SystemNotificationsController < ApplicationController
       notification_type: :system_announcement,
       actor: current_user,
       notifiable: system_notification,
-      title_key: "dummy.notifications.literal.title",
-      body_key: "dummy.notifications.literal.body",
       params: {
-        text: system_notification.title,
-        body: system_notification.body.to_s.truncate(200)
+        name: current_user.display_name,
+        time: system_notification.title
       },
       url: system_notification_path(system_notification),
       idempotency_key: "system-notification-#{system_notification.id}"

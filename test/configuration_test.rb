@@ -25,6 +25,8 @@ class ConfigurationTest < Minitest::Test
     assert_equal "recording_studio.notifications.types.generic.body", generic_type.body_key
     assert_equal "recording_studio.notifications.types.generic.trigger", generic_type.trigger_key
     assert_equal({ name: "Ada" }, generic_type.sample_params)
+    assert_equal [:name], generic_type.params
+    refute @configuration.to_h.key?(:strict_registration)
     assert_equal "Hi Ada, you have a new notification",
                  RecordingStudioNotifications::Translation.display(generic_type.title_key, generic_type.sample_params)
     assert_equal "Ada, there's something new for you.",
@@ -50,12 +52,19 @@ class ConfigurationTest < Minitest::Test
     assert_equal ["example.com"], @configuration.allowed_url_hosts
     assert_equal :notifications, @configuration.queue_name
     assert_equal 30, @configuration.polling_interval_seconds
+    refute_respond_to @configuration, :strict_registration
     refute_respond_to @configuration, :unknown
   end
 
   def test_inbox_defaults_true_and_rejects_a_required_in_app_channel
     hidden = @configuration.notification_types.register(
       :inbox_hidden,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "recording_studio.notifications.types.generic.label",
       inbox: false,
       default_channels: [:in_app],
@@ -66,6 +75,12 @@ class ConfigurationTest < Minitest::Test
     error = assert_raises(ArgumentError) do
       @configuration.notification_types.register(
         :inbox_required,
+        title_key: "dummy.notifications.literal.title",
+        body_key: "dummy.notifications.literal.sentence",
+        trigger_key: "recording_studio.notifications.types.generic.trigger",
+        params: %i[text],
+        sample_params: { text: "Sample" },
+
         label_key: "recording_studio.notifications.types.generic.label",
         inbox: false,
         required_channels: [:in_app],

@@ -33,10 +33,10 @@ RecordingStudio.configuration.hooks.after_service(priority: 10) do |service_clas
   next unless root_recording
 
   url = Rails.application.routes.url_helpers.page_path(page_recordable)
+  author = comment.respond_to?(:author) ? comment.author : nil
+  author_name = author.respond_to?(:display_name) ? author.display_name : "Someone"
   RecordingStudioNotifications.notify_fan_out(
-    title_key: "dummy.notifications.literal.title",
-    body_key: "dummy.notifications.literal.body",
-    params: { text: "New comment on #{page_recordable.title}", body: comment.body.to_s },
+    params: { name: author_name, page: page_recordable.title, comment: comment.body.to_s },
     recipient_scope: :page_comment_viewers,
     notification_type: :page_comment,
     actor: comment.author,

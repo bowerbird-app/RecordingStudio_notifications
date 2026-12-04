@@ -97,6 +97,25 @@ begin
   page_url = "/pages/#{page.id}"
 
   seed_keys = []
+  seed_params = lambda do |type, title|
+    case type.to_sym
+    when :workspace_change
+      { name: "Jo", workspace: title }
+    when :page_comment
+      { name: "Jo", page: "Getting Started", comment: title }
+    when :page_created
+      { name: "Ada", page: title.to_s.sub(/\ANew page: /, ""), workspace: "Product Docs" }
+    when :approval_requested
+      { name: "Jo", page: title }
+    when :mention
+      { name: title.to_s.split.first.presence || "Riley", page: "Getting Started" }
+    when :system_announcement
+      { name: "Sam", time: title }
+    else
+      {}
+    end
+  end
+
   seed_notification = lambda do |attrs|
     key = attrs.fetch(:key)
     seed_keys << key
@@ -107,9 +126,7 @@ begin
       root_recording: attrs[:root_recording],
       recording: attrs[:recording],
       notifiable: attrs[:notifiable],
-      title_key: attrs.fetch(:title_key, "dummy.notifications.literal.title"),
-      body_key: attrs[:body].present? ? attrs.fetch(:body_key, "dummy.notifications.literal.body") : attrs[:body_key],
-      params: attrs.fetch(:params, { text: attrs[:title].to_s, body: attrs[:body].to_s }),
+      params: attrs[:params] || seed_params.call(attrs.fetch(:type), attrs[:title].to_s),
       url: attrs[:url],
       idempotency_key: key
     )
@@ -324,24 +341,6 @@ begin
   ].each do |attrs|
     seed_notification.call(attrs.merge(recipient: user))
   end
-
-  seed_notification.call(
-    type: :system_announcement,
-    recipient: user,
-    title_key: "dummy.notifications.demo.title",
-    body_key: "dummy.notifications.demo.body",
-    params: { name: "Ada" },
-    read: false,
-    key: "seed-locale-demo"
-  )
-  seed_notification.call(
-    type: :system_announcement,
-    recipient: user,
-    title_key: "dummy.notifications.missing.demo",
-    params: {},
-    read: false,
-    key: "seed-unknown-translation"
-  )
 
   [
     "Riley wrote a very long note about the launch checklist, the pricing FAQ, and who owns the next draft",

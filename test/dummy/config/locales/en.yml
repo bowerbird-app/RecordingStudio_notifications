@@ -27,6 +27,7 @@ en:
       literal:
         title: "%{text}"
         body: "%{body}"
+        sentence: "%{text}"
       demo:
         title: Your page is ready
         body: "Hello %{name}"

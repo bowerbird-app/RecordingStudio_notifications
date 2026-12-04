@@ -2,6 +2,7 @@
 
 require "active_model"
 require_relative "translation"
+require_relative "registered_copy"
 
 module RecordingStudioNotifications
   NotificationType = Struct.new(
@@ -25,6 +26,7 @@ module RecordingStudioNotifications
     :body_key,
     :trigger_key,
     :sample_params,
+    :params,
     keyword_init: true
   ) do
     def optional_channels
@@ -45,6 +47,15 @@ module RecordingStudioNotifications
       return if description_key.nil? || description_key.empty?
 
       Translation.display(description_key, {}, locale: locale)
+    end
+
+    def missing_translation_keys(locale)
+      [title_key, body_key, trigger_key].filter_map do |key|
+        next if key.nil? || key.empty?
+        next if RegisteredCopy.key_in_locale?(key, locale)
+
+        key
+      end
     end
   end
 
@@ -109,7 +120,9 @@ module RecordingStudioNotifications
         title_key: options.delete(:title_key),
         body_key: options.delete(:body_key),
         trigger_key: options.delete(:trigger_key),
-        sample_params: options.delete(:sample_params)
+        sample_params: options.delete(:sample_params),
+        params_given: options.key?(:params),
+        params: options.delete(:params)
       }
       raise ArgumentError, "unknown register option: #{options.keys.join(', ')}" if options.any?
 
@@ -159,12 +172,44 @@ module RecordingStudioNotifications
     end
 
     def catalog_fields(parsed)
+      keys = translation_keys(parsed)
+      names = normalize_params!(parsed[:params], given: parsed[:params_given])
+      sample_params = normalize_sample_params!(parsed[:sample_params])
+      ensure_sample_covers!(names, sample_params)
+      keys.merge(sample_params: sample_params, params: names)
+    end
+
+    def translation_keys(parsed)
       {
-        title_key: normalize_translation_key!(parsed[:title_key], name: "title_key", required: false),
-        body_key: normalize_translation_key!(parsed[:body_key], name: "body_key", required: false),
-        trigger_key: normalize_translation_key!(parsed[:trigger_key], name: "trigger_key", required: false),
-        sample_params: normalize_sample_params!(parsed[:sample_params])
+        title_key: normalize_translation_key!(parsed[:title_key], name: "title_key"),
+        body_key: normalize_translation_key!(parsed[:body_key], name: "body_key"),
+        trigger_key: normalize_translation_key!(parsed[:trigger_key], name: "trigger_key")
       }
+    end
+
+    def normalize_params!(params, given:)
+      raise ArgumentError, "params is required" unless given && !params.nil?
+      raise ArgumentError, "params must be an Array" unless params.is_a?(Array)
+
+      names = params.map { |name| normalize_param_name!(name) }
+      raise ArgumentError, "params has duplicates" if names.uniq.size != names.size
+
+      names.freeze
+    end
+
+    def normalize_param_name!(name)
+      text = name.to_s.strip
+      raise ArgumentError, "param name is required" if text.empty?
+      raise ArgumentError, "param name #{text.inspect} is invalid" unless text.match?(/\A[A-Za-z_][A-Za-z0-9_]*\z/)
+
+      text.to_sym
+    end
+
+    def ensure_sample_covers!(names, sample_params)
+      missing = names.reject { |name| sample_params.key?(name) }
+      return if missing.empty?
+
+      raise ArgumentError, "sample_params is missing #{missing.join(', ')}"
     end
 
     def normalize_sample_params!(sample_params)

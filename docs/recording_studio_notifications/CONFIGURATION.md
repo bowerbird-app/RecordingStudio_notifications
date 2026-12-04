@@ -117,6 +117,11 @@ RecordingStudioNotifications.configure do |config|
     label_key: "my_app.notifications.page_comment.label",
     category: :page,
     description_key: "my_app.notifications.page_comment.description",
+    title_key: "my_app.notifications.page_comment.title",
+    body_key: "my_app.notifications.page_comment.body",
+    trigger_key: "my_app.notifications.page_comment.trigger",
+    params: %i[name page comment],
+    sample_params: { name: "Ada", page: "Getting Started", comment: "Hi" },
     icon: :chat_bubble_left_ellipsis,
     default_channels: [:in_app],
     available_channels: [:in_app],
@@ -137,6 +142,11 @@ end
 config.notification_types.register(
   :page_comment,
   label_key: "my_app.notifications.page_comment.label",
+  title_key: "my_app.notifications.page_comment.title",
+  body_key: "my_app.notifications.page_comment.body",
+  trigger_key: "my_app.notifications.page_comment.trigger",
+  params: %i[name page comment],
+  sample_params: { name: "Ada", page: "Getting Started", comment: "Hi" },
   channel_options: {
     email: {
       individual_mailer: "PageCommentMailer",
@@ -148,16 +158,17 @@ config.notification_types.register(
 
 ### Catalog preview
 
-`title_key`, `body_key`, `trigger_key`, and `sample_params` are optional. `notify` still takes the title and body keys at send time. These register options are what Notification catalog shows before a notification exists.
+`title_key`, `body_key`, `trigger_key`, and `params` are required. `params` may be `[]`. `sample_params` must name every declared param. The registry freezes that hash. A key that is not a full I18n key raises `ArgumentError`. Registration does not check that the locale files exist yet. Hosts often add I18n load paths after boot, and development loads translations lazily.
 
-| Option | Stored as | Used for |
+| Option | Required | Used for |
 | --- | --- | --- |
-| `title_key` | Full I18n key, or nil | Preview of the title |
-| `body_key` | Full I18n key, or nil | Preview of the body |
-| `trigger_key` | Full I18n key, or nil | Sentence for when the type is sent |
-| `sample_params` | Frozen hash, default `{}` | Placeholder values in the preview |
+| `title_key` | Yes | Title copied onto each row, and the catalog preview |
+| `body_key` | Yes | Body copied onto each row, and the catalog preview |
+| `trigger_key` | Yes | Sentence for when the type is sent |
+| `params` | Yes, may be empty | Names `notify` must pass |
+| `sample_params` | Must cover `params` | Placeholder values in the catalog |
 
-A blank key is stored as nil. A key that is not a full I18n key raises `ArgumentError`. `sample_params` must be a Hash. The registry freezes a copy, so later changes to the hash you passed in do not change the type.
+`notify`, `notify_each`, and `notify_fan_out` do not take `title_key` or `body_key`. Passing either raises `ArgumentError`. The call's `params` must include every declared name and no others. The row stores the registered keys and those params, so later edits to the type do not rewrite history.
 
 ```ruby
 config.notification_types.register(
@@ -166,13 +177,34 @@ config.notification_types.register(
   title_key: "my_app.notifications.page_comment.title",
   body_key: "my_app.notifications.page_comment.body",
   trigger_key: "my_app.notifications.page_comment.trigger",
+  params: %i[name page],
   sample_params: { name: "Ada", page: "Getting Started" }
+)
+
+RecordingStudioNotifications.notify(
+  notification_type: :page_comment,
+  recipient: user,
+  params: { name: user.name, page: page.title }
 )
 ```
 
-When Recording Studio Admin is loaded, the All notifications section links to Notification catalog (`recording_studio_notifications_notification_catalog`). The table has one row per registered type. Columns are the type label, the trigger, title, body, channels (default and required), and cadence (default and allowed). A language filter lists `I18n.available_locales`. Title and body use `Translation.display` with `sample_params` in that locale.
+When Recording Studio Admin is loaded, the All notifications section links to Notification catalog (`recording_studio_notifications_notification_catalog`). The table has one row per registered type. Columns are the type label, the trigger, title, body, channels (default and required), cadence (default and allowed), and translation. A language filter lists `I18n.available_locales`. Title, body, and the trigger use `Translation.display` with `sample_params` in that locale. A title, body, or trigger key missing in the selected locale shows "Missing translation". The screen does not read a saved notification and does not send anything. It is not loaded when Recording Studio Admin is absent.
 
-If a type has no `title_key` or `body_key`, that cell uses the newest saved notification of the type and renders its stored key and params. If there is no saved notification, the cell says "No example yet". A missing `trigger_key` says "No trigger described". The screen does not send anything and has no row actions. It is not loaded when Recording Studio Admin is absent. Hosts can leave the new keys unset.
+Gems and hosts can check the contract in Minitest:
+
+```ruby
+require "recording_studio_notifications/test_helpers"
+
+class NotificationContractTest < ActiveSupport::TestCase
+  include RecordingStudioNotifications::TestHelpers
+
+  test "registered types resolve in every locale" do
+    assert_notification_types_valid
+  end
+end
+```
+
+`assert_notification_types_valid` checks each registered title, body, and trigger in the given locales (default `I18n.available_locales`) with fallback off, checks that `sample_params` covers `params`, and checks that the rendered title and body contain no `%{...}`. A missing trigger warns and does not fail. `assert_notified(type, recipient: nil, params: {})` returns the latest matching row. `recipient: nil` does not filter. `params` is a subset. `{}` does not constrain params.
 
 ### Notification Cadence Rules
 
@@ -387,6 +419,23 @@ and read `notification.title` inside the block. `recipient.locale` is used when
 it is one of `I18n.available_locales`. Otherwise the locale is
 `I18n.default_locale`. `delivery_payload_for` already wraps the fallback title
 and body in that locale.
+
+---
+
+## Migration from 0.24 to 0.25
+
+0.25.0 is a breaking release. There is no compatibility path and no data migration. Rows already store `title_key` and `body_key`. New sends copy those keys from the registered type.
+
+Gem authors and hosts:
+
+1. On every `register`, pass `title_key:`, `body_key:`, `trigger_key:`, and `params:` (an empty array is allowed). Pass `sample_params:` that includes every declared param.
+2. Delete `title_key:` and `body_key:` from `notify`, `notify_each`, and `notify_fan_out`. Passing either raises `ArgumentError`.
+3. Pass only the declared params. A missing name raises. An unknown name raises.
+4. Delete `config.strict_registration` if you set it. The setting is gone.
+5. Add `assert_notification_types_valid` to the test suite. The gem ships English only, so a gem suite passes `locales: [:en]`. A host passes `I18n.available_locales`.
+6. Drain in-flight fan-out jobs before upgrading, or accept that they send the newly registered copy. A queued `NotifyJob` that still carries `title_key` raises.
+
+The channel adapter contract, rollup API, and preference contract are unchanged. Notification catalog no longer fills a preview from a saved notification.
 
 ## File Reference
 

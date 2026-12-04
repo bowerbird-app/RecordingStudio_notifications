@@ -14,6 +14,12 @@ class NotificationInboxTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :inbox_skip_notice,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.inbox_skip_notice.label",
       scope: :global,
       inbox: false,
@@ -24,6 +30,12 @@ class NotificationInboxTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :inbox_visible_notice,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.inbox_visible_notice.label",
       scope: :global,
       default_channels: %i[in_app email],
@@ -33,6 +45,12 @@ class NotificationInboxTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :inbox_required_in_app,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.inbox_required_in_app.label",
       scope: :global,
       default_channels: [:in_app],
@@ -168,7 +186,6 @@ class NotificationInboxTest < ActionDispatch::IntegrationTest
     attributes = {
       notification_type: type,
       recipient: @user,
-      title_key: "dummy.notifications.literal.title",
       params: { text: title },
       channels: channels,
       deliver_later: true,

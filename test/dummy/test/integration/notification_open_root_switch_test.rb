@@ -28,6 +28,12 @@ class NotificationOpenRootSwitchTest < ActionDispatch::IntegrationTest
     grant!(@root_b, @viewer, :view)
     RecordingStudioNotifications.notification_types.register(
       :open_root_switch_test,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.open_root_switch_test.label",
       scope: :root,
       default_channels: [:in_app],
@@ -35,6 +41,12 @@ class NotificationOpenRootSwitchTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :open_root_switch_global,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.open_root_switch_global.label",
       scope: :global,
       default_channels: [:in_app],
@@ -110,7 +122,6 @@ class NotificationOpenRootSwitchTest < ActionDispatch::IntegrationTest
 
   test "opening a rootless notification does not switch" do
     notification = RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
       params: { text: "No workspace" },
       notification_type: :open_root_switch_global,
       recipient: @viewer,
@@ -132,7 +143,6 @@ class NotificationOpenRootSwitchTest < ActionDispatch::IntegrationTest
 
   def notify_on(root, title:, url:)
     RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
       params: { text: title },
       notification_type: :open_root_switch_test,
       recipient: @viewer,

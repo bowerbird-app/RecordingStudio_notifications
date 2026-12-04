@@ -55,7 +55,6 @@ class NotifyDeliveryCadenceTest < ActiveSupport::TestCase
 
   test "individual cadence delivers each external source notification immediately" do
     notification = RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
       params: { text: "Immediate delivery" },
       notification_type: :immediate_delivery_test,
       recipient: @recipient,
@@ -72,7 +71,6 @@ class NotifyDeliveryCadenceTest < ActiveSupport::TestCase
   test "grouped external cadence creates a pending rollup delivery without dispatching it" do
     travel_to Time.utc(2026, 7, 8, 12) do
       notification = RecordingStudioNotifications.notify(
-        title_key: "dummy.notifications.literal.title",
         params: { text: "Weekly delivery" },
         notification_type: :grouped_delivery_test,
         recipient: @recipient,
@@ -94,7 +92,6 @@ class NotifyDeliveryCadenceTest < ActiveSupport::TestCase
   test "grouped in-app delivery is deferred until the cadence period closes" do
     travel_to Time.utc(2026, 7, 8, 12) do
       notification = RecordingStudioNotifications.notify(
-        title_key: "dummy.notifications.literal.title",
         params: { text: "Daily inbox notification" },
         notification_type: :grouped_in_app_delivery_test,
         recipient: @recipient,
@@ -198,7 +195,6 @@ class NotifyDeliveryCadenceTest < ActiveSupport::TestCase
     RecordingStudioNotifications.configuration.rollup_delivery_enabled = false
 
     notification = RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
       params: { text: "Immediate while rollups are disabled" },
       notification_type: :grouped_delivery_test,
       recipient: @recipient,
@@ -225,7 +221,6 @@ class NotifyDeliveryCadenceTest < ActiveSupport::TestCase
     assert_no_difference -> { RecordingStudioNotifications::Notification.count } do
       error = assert_raises(ArgumentError) do
         RecordingStudioNotifications.notify(
-          title_key: "dummy.notifications.literal.title",
           params: { text: "Unsupported grouped delivery" },
           notification_type: :unsupported_rollup_delivery_test,
           recipient: @recipient,
@@ -242,6 +237,11 @@ class NotifyDeliveryCadenceTest < ActiveSupport::TestCase
   def register_type(key, allowed_cadences:, default_cadence:, channels: [:rollup_test])
     RecordingStudioNotifications.notification_types.register(
       key,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
       label_key: "recording_studio.notifications.types.generic.label",
       scope: :global,
       default_channels: channels,
@@ -253,7 +253,6 @@ class NotifyDeliveryCadenceTest < ActiveSupport::TestCase
 
   def notify_grouped(title)
     RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
       params: { text: title },
       notification_type: :grouped_delivery_test,
       recipient: @recipient,

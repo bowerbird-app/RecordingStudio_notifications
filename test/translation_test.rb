@@ -74,6 +74,12 @@ class TranslationTest < Minitest::Test
     registry = RecordingStudioNotifications::NotificationTypeRegistry.new
     registered = registry.register(
       :weekly_digest,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "sample.type.label",
       description_key: "sample.type.description"
     )
@@ -117,7 +123,16 @@ class TranslationTest < Minitest::Test
 
   def test_rollup_label_and_menu_json_use_the_same_resolver
     registry = RecordingStudioNotifications::NotificationTypeRegistry.new
-    registry.register(:sample_digest, label_key: "sample.type.label", scope: :global)
+    registry.register(
+      :sample_digest,
+      label_key: "sample.type.label",
+      title_key: "recording_studio.notifications.types.generic.title",
+      body_key: "recording_studio.notifications.types.generic.body",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[name],
+      sample_params: { name: "Ada" },
+      scope: :global
+    )
     group = RecordingStudioNotifications::Services::InboxGrouping::Group.new(
       notification_type: :sample_digest,
       cadence: :daily,
