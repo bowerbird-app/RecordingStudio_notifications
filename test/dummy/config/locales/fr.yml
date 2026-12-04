@@ -267,28 +267,33 @@ fr:
         body: "FR bonjour %{name}"
       types:
         workspace_change:
-          label: FR changement d'espace
-          description: FR mise à jour racine
+          label: Changement d'espace
+          description: Mise à jour d'un espace
           title: "%{name} a modifié %{workspace}"
           body: "%{name} a changé le nom ou les réglages de %{workspace}."
           trigger: Envoyée quand quelqu’un change le nom ou les réglages d’un espace.
         system_announcement:
+          label: Annonce générale
           title: "Attention : maintenance à %{time}"
           body: "%{name}, du support, annonce une coupure d’une heure à partir de %{time}."
           trigger: Envoyée à tout le monde quand l’équipe publie une annonce générale.
         page_comment:
+          label: Commentaire
           title: "%{name} a commenté %{page}"
           body: "%{name} a écrit : %{comment}"
           trigger: Envoyée quand quelqu’un commente une page que vous pouvez voir.
         page_created:
+          label: Nouvelle page
           title: "%{name} a créé %{page}"
           body: "%{page} est prête à lire dans %{workspace}."
           trigger: Envoyée quand quelqu’un ajoute une page à un espace dont vous faites partie.
         mention:
+          label: Mention
           title: "%{name} vous a mentionné"
           body: "%{name} vous a mentionné sur %{page}."
           trigger: Envoyée quand quelqu’un vous mentionne sur une page.
         approval_requested:
+          label: Approbation demandée
           title: "%{name} vous demande d’approuver %{page}"
           body: "%{page} attend votre approbation."
           trigger: Envoyée quand quelqu’un vous demande d’approuver une page.
