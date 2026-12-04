@@ -41,9 +41,9 @@ class ApiTest < Minitest::Test
     assert_includes api, "RecordingStudioApi.configuration.each_api"
     refute_includes api, "already_registered?"
     assert_includes api, "return unless defined?(::RecordingStudioApi)"
-    assert_includes api, "notifications.inbox"
-    assert_includes api, "notifications.show"
-    assert_includes api, "notifications.mark_read"
+    assert_includes api, "notifications_inbox"
+    assert_includes api, "notifications_show"
+    assert_includes api, "notifications_mark_read"
     assert_includes api, "notifications.mark_unread"
     assert_includes api, "notifications.archive"
     assert_includes api, "notifications.unarchive"
@@ -126,14 +126,14 @@ class ApiTest < Minitest::Test
     assert_equal expected, names
 
     member_names = %w[
-      notifications.show
-      notifications.mark_read
+      notifications_show
+      notifications_mark_read
       notifications.mark_unread
       notifications.archive
       notifications.unarchive
     ]
     view_role_names = %w[
-      notifications.mark_read
+      notifications_mark_read
       notifications.mark_unread
       notifications.archive
       notifications.unarchive
@@ -179,9 +179,9 @@ class ApiTest < Minitest::Test
 
   def test_notification_tool_titles_are_action_first
     expected = {
-      "notifications.inbox" => "Show inbox",
-      "notifications.show" => "Show notification",
-      "notifications.mark_read" => "Mark notification read",
+      "notifications_inbox" => "Show inbox",
+      "notifications_show" => "Show notification",
+      "notifications_mark_read" => "Mark notification read",
       "notifications.mark_unread" => "Mark notification unread",
       "notifications.archive" => "Archive notification",
       "notifications.unarchive" => "Unarchive notification",

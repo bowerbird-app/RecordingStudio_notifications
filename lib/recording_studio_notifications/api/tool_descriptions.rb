@@ -12,8 +12,8 @@ module RecordingStudioNotifications
         "grouped in-app delivery is left out. Another person's notifications are left out. " +
         format(
           INBOX_TAIL_FORMAT,
-          show: "notifications.show",
-          read: "notifications.mark_read",
+          show: "notifications_show",
+          read: "notifications_mark_read",
           unread: "notifications.mark_unread",
           archive: "notifications.archive"
         )
@@ -21,31 +21,31 @@ module RecordingStudioNotifications
 
       SHOW = format(
         SHOW_FORMAT,
-        inbox: "notifications.inbox",
-        read: "notifications.mark_read",
+        inbox: "notifications_inbox",
+        read: "notifications_mark_read",
         unread: "notifications.mark_unread",
         archive: "notifications.archive"
       ).freeze
 
       MARK_READ = format(
         MARK_READ_FORMAT,
-        inbox: "notifications.inbox",
-        show: "notifications.show",
+        inbox: "notifications_inbox",
+        show: "notifications_show",
         unread: "notifications.mark_unread"
       ).freeze
-      MARK_UNREAD = format(MARK_UNREAD_FORMAT, read: "notifications.mark_read").freeze
+      MARK_UNREAD = format(MARK_UNREAD_FORMAT, read: "notifications_mark_read").freeze
       ARCHIVE = format(
         ARCHIVE_FORMAT,
-        inbox: "notifications.inbox",
-        show: "notifications.show",
-        read: "notifications.mark_read",
+        inbox: "notifications_inbox",
+        show: "notifications_show",
+        read: "notifications_mark_read",
         unread: "notifications.mark_unread",
         unarchive: "notifications.unarchive"
       ).freeze
       UNARCHIVE = format(
         UNARCHIVE_FORMAT,
         archive: "notifications.archive",
-        inbox: "notifications.inbox"
+        inbox: "notifications_inbox"
       ).freeze
 
       PREFERENCES = "List the notification preferences saved for the signed-in person. You need access to " \
@@ -61,7 +61,7 @@ module RecordingStudioNotifications
       PER_PAGE = "How many notifications to return on the page. Leave it out for #{PAGE_SIZE}. " \
                  "A value of 0 or less also uses #{PAGE_SIZE}. A value above #{PAGE_SIZE} is cut down " \
                  "to #{PAGE_SIZE}.".freeze
-      ID = format(ID_FORMAT, inbox: "notifications.inbox", unarchive: "notifications.unarchive")
+      ID = format(ID_FORMAT, inbox: "notifications_inbox", unarchive: "notifications.unarchive")
       NOTIFICATION_TYPE = format(NOTIFICATION_TYPE_FORMAT, preferences: "notifications.preferences")
       CHANNEL = "Optional channel to turn on or off. Send it with enabled. The bundled value is in_app. " \
                 "Any other value must be a channel the app has registered and an optional channel for this " \

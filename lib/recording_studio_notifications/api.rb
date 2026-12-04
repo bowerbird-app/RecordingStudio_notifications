@@ -12,9 +12,9 @@ require_relative "api/preferences"
 module RecordingStudioNotifications
   # Registers public inbox, member, and preference endpoints when Recording Studio API is loaded.
   module Api
-    INDEX_NAME = "notifications.inbox"
-    SHOW_NAME = "notifications.show"
-    MARK_READ_NAME = "notifications.mark_read"
+    INDEX_NAME = "notifications_inbox"
+    SHOW_NAME = "notifications_show"
+    MARK_READ_NAME = "notifications_mark_read"
     MARK_UNREAD_NAME = "notifications.mark_unread"
     ARCHIVE_NAME = "notifications.archive"
     UNARCHIVE_NAME = "notifications.unarchive"

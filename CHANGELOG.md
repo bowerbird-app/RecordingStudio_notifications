@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.7] - 2026-12-04
+
+### BREAKING
+- The advertised MCP names for three notification endpoints are now underscores: `notifications_inbox`, `notifications_show`, and `notifications_mark_read`. Recording Studio MCP advertises `endpoint.name` on tools/list. HTTP paths stay `notifications`, `notifications/:id`, and `notifications/:id/mark_read`. Named-tool registration keys stay `list_notifications`, `show_notification`, and `mark_notification_read`. The other five endpoint names (`notifications.mark_unread`, `notifications.archive`, `notifications.unarchive`, `notifications.preferences`, `notifications.update_preferences`) are unchanged.
+
+### Upgrade notes
+- Bump to `0.22.7`. No migration.
+- MCP clients that called `notifications.inbox`, `notifications.show`, or `notifications.mark_read` should call `notifications_inbox`, `notifications_show`, and `notifications_mark_read`.
+- Hosts that include `list_notifications`, `show_notification`, and `mark_notification_read` do not change `include_tools`. Point those named tools at the new endpoint names if a host copies the mapping by hand.
+
 ## [0.22.6] - 2026-12-03
 
 ### Added
@@ -802,7 +812,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.6...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.7...HEAD
+[0.22.7]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.6...v0.22.7
 [0.22.6]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.1...v0.22.6
 [0.22.1]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.0...v0.22.1
 [0.22.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.21.2...v0.22.0
