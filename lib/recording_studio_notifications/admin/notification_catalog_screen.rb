@@ -5,7 +5,7 @@ return unless defined?(RecordingStudioAdmin)
 module RecordingStudioNotifications
   module Admin
     class NotificationCatalogScreen < RecordingStudioAdmin::Screen
-      Row = Data.define(:type, :example)
+      Row = Data.define(:type)
 
       # Admin reads a select default with to_s on each request. The host's
       # default locale is not set yet when this file loads.
@@ -42,11 +42,11 @@ module RecordingStudioNotifications
         column :title,
                title: Copy.t("admin.notification_catalog.columns.title", default: "Title"),
                sortable: false,
-               value: ->(row, context) { NotificationCatalogScreen.example_text(row, :title_key, context) }
+               value: ->(row, context) { NotificationCatalogScreen.example_text(row.type, :title_key, context) }
         column :body,
                title: Copy.t("admin.notification_catalog.columns.body", default: "Body"),
                sortable: false,
-               value: ->(row, context) { NotificationCatalogScreen.example_text(row, :body_key, context) }
+               value: ->(row, context) { NotificationCatalogScreen.example_text(row.type, :body_key, context) }
         column :channels,
                title: Copy.t("admin.notification_catalog.columns.channels", default: "Channels"),
                sortable: false,
@@ -55,13 +55,15 @@ module RecordingStudioNotifications
                title: Copy.t("admin.notification_catalog.columns.cadence", default: "Cadence"),
                sortable: false,
                value: ->(row, context) { NotificationCatalogScreen.cadence_text(row.type, context) }
+        column :translation,
+               title: Copy.t("admin.notification_catalog.columns.translation", default: "Translation"),
+               sortable: false,
+               value: ->(row, context) { NotificationCatalogScreen.translation_marker(row.type, context) }
       end
 
       class << self
         def rows
-          types = RecordingStudioNotifications.notification_types.values
-          examples = newest_examples(types.reject { |type| type.title_key && type.body_key })
-          types.map { |type| Row.new(type: type, example: examples[type.key.to_s]) }
+          RecordingStudioNotifications.notification_types.values.map { |type| Row.new(type: type) }
         end
 
         def locale(context)
@@ -70,21 +72,11 @@ module RecordingStudioNotifications
         end
 
         def trigger_text(type, context)
-          locale = locale(context)
-          return Translation.display(type.trigger_key, {}, locale: locale) if type.trigger_key
-
-          Copy.t("admin.notification_catalog.no_trigger", locale: locale, default: "No trigger described")
+          Translation.display(type.trigger_key, {}, locale: locale(context))
         end
 
-        def example_text(row, key_name, context)
-          locale = locale(context)
-          declared = row.type.public_send(key_name)
-          return Translation.display(declared, row.type.sample_params, locale: locale) if declared
-
-          stored = row.example&.public_send(key_name)
-          return Translation.display(stored, row.example.translation_params, locale: locale) if stored.present?
-
-          Copy.t("admin.notification_catalog.no_example", locale: locale, default: "No example yet")
+        def example_text(type, key_name, context)
+          Translation.display(type.public_send(key_name), type.sample_params, locale: locale(context))
         end
 
         def channels_text(type, context)
@@ -98,6 +90,13 @@ module RecordingStudioNotifications
             required_channels: required_channels,
             default: "Default: #{default_channels}. Required: #{required_channels}."
           )
+        end
+
+        def translation_marker(type, context)
+          locale = locale(context)
+          return "" if type.missing_translation_keys(locale).empty?
+
+          Copy.t("admin.notification_catalog.missing_translation", locale: locale, default: "Missing translation")
         end
 
         def cadence_text(type, context)
@@ -114,17 +113,6 @@ module RecordingStudioNotifications
         end
 
         private
-
-        def newest_examples(types)
-          return {} if types.empty?
-
-          RecordingStudioNotifications::Notification
-            .where(notification_type: types.map { |type| type.key.to_s })
-            .select("DISTINCT ON (notification_type) #{RecordingStudioNotifications::Notification.quoted_table_name}.*")
-            .order(:notification_type)
-            .newest_first
-            .index_by(&:notification_type)
-        end
 
         def label_list(group, names, locale)
           return Copy.t("channels.none", locale: locale, default: "None") if Array(names).empty?

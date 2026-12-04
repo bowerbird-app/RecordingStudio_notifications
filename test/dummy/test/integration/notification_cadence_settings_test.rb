@@ -13,6 +13,12 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
     end
     RecordingStudioNotifications.notification_types.register(
       :settings_cadence_test,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.settings_cadence_test.label",
       scope: :global,
       default_channels: [:in_app],
@@ -22,6 +28,12 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
     )
     RecordingStudioNotifications.notification_types.register(
       :required_settings_cadence_test,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.required_settings_cadence_test.label",
       scope: :global,
       default_channels: [:in_app],
@@ -99,7 +111,6 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
 
     assert_no_difference -> { RecordingStudioNotifications::Notification.where(recipient: @user).count } do
       result = RecordingStudioNotifications.notify(
-        title_key: "dummy.notifications.literal.title",
         params: { text: "None selected" },
         notification_type: :settings_cadence_test,
         recipient: @user,

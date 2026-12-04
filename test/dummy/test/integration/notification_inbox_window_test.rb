@@ -93,6 +93,12 @@ class NotificationInboxWindowTest < ActionDispatch::IntegrationTest
   test "a shown rollup keeps every notice in the group and the group page stays capped" do
     RecordingStudioNotifications.notification_types.register(
       :window_daily,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.window_daily.label",
       scope: :global,
       default_channels: [ :in_app ],
@@ -130,6 +136,12 @@ class NotificationInboxWindowTest < ActionDispatch::IntegrationTest
   test "a long rollup group page does not instantiate the whole group" do
     RecordingStudioNotifications.notification_types.register(
       :window_daily_page,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.window_daily_page.label",
       scope: :global,
       default_channels: [ :in_app ],

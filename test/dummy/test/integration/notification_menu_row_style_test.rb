@@ -32,6 +32,12 @@ class NotificationMenuRowStyleTest < ActionDispatch::IntegrationTest
 
     RecordingStudioNotifications.notification_types.register(
       :menu_row_hidden,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.menu_row_hidden.label",
       scope: :global,
       inbox: false,
@@ -39,6 +45,32 @@ class NotificationMenuRowStyleTest < ActionDispatch::IntegrationTest
       available_channels: %i[in_app email],
       allowed_cadences: [ :individual ],
       default_cadence: :individual
+    )
+    RecordingStudioNotifications.notification_types.register(
+      :menu_row_item,
+      label_key: "dummy.notifications.types.mention.label",
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+      scope: :optional_root,
+      default_channels: %i[in_app email],
+      available_channels: %i[in_app email]
+    )
+    RecordingStudioNotifications.notification_types.register(
+      :menu_row_comment,
+      label_key: "dummy.notifications.types.page_comment.label",
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+      scope: :optional_root,
+      default_channels: [:in_app],
+      available_channels: %i[in_app email],
+      allowed_cadences: %i[individual daily],
+      default_cadence: :daily
     )
 
     @unread_title = "Unread mention #{SecureRandom.hex(4)}"
@@ -225,10 +257,8 @@ class NotificationMenuRowStyleTest < ActionDispatch::IntegrationTest
 
   def notify_mention(root, title, read:)
     notification = RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
-      body_key: "dummy.notifications.literal.body",
-      params: { text: title, body: "Someone said your name." },
-      notification_type: :mention,
+      params: { text: title },
+      notification_type: :menu_row_item,
       recipient: @viewer,
       actor: @owner,
       root_recording: root,
@@ -240,10 +270,8 @@ class NotificationMenuRowStyleTest < ActionDispatch::IntegrationTest
 
   def notify_approval
     notification = RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
-      body_key: "dummy.notifications.literal.body",
-      params: { text: @read_title, body: "A page is waiting for a yes." },
-      notification_type: :approval_requested,
+      params: { text: @read_title },
+      notification_type: :menu_row_item,
       recipient: @viewer,
       actor: @owner,
       root_recording: @root,
@@ -254,10 +282,8 @@ class NotificationMenuRowStyleTest < ActionDispatch::IntegrationTest
 
   def notify_comment(title, read:)
     notification = RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
-      body_key: "dummy.notifications.literal.body",
-      params: { text: title, body: "A comment landed on the page." },
-      notification_type: :page_comment,
+      params: { text: title },
+      notification_type: :menu_row_comment,
       recipient: @viewer,
       actor: @owner,
       root_recording: @root,
@@ -269,9 +295,7 @@ class NotificationMenuRowStyleTest < ActionDispatch::IntegrationTest
 
   def notify_hidden
     RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
-      body_key: "dummy.notifications.literal.body",
-      params: { text: @hidden_title, body: "This stays out of the menu." },
+      params: { text: @hidden_title },
       notification_type: :menu_row_hidden,
       recipient: @viewer,
       inbox: false,

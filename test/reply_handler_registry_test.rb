@@ -19,8 +19,16 @@ class ReplyHandlerRegistryTest < Minitest::Test
     handler = RecordingStudioNotifications.register_reply_handler(:message_received) do |notification:, recipient:, body:, attachments:|
       [notification, recipient, body, attachments]
     end
-    RecordingStudioNotifications.register_notification_type(:message_received, label_key: "recording_studio.notifications.types.generic.label")
-    RecordingStudioNotifications.register_notification_type(:message_received, label_key: "recording_studio.notifications.types.generic.label")
+    copy = {
+      label_key: "recording_studio.notifications.types.generic.label",
+      title_key: "recording_studio.notifications.types.generic.title",
+      body_key: "recording_studio.notifications.types.generic.body",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[name],
+      sample_params: { name: "Ada" }
+    }
+    RecordingStudioNotifications.register_notification_type(:message_received, **copy)
+    RecordingStudioNotifications.register_notification_type(:message_received, **copy)
 
     assert RecordingStudioNotifications.replyable?(:message_received)
     assert_equal handler, RecordingStudioNotifications.reply_handlers.fetch(:message_received)

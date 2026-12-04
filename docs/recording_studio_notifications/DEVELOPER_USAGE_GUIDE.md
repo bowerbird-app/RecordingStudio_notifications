@@ -193,8 +193,6 @@ RecordingStudioNotifications.notify(
   notifiable: page,
   recording: page_recording,
   root_recording: workspace_root,
-  title_key: "my_app.notifications.page_comment.title",
-  body_key: "my_app.notifications.page_comment.body",
   params: { page_title: page.title },
   url: "/pages/#{page.id}",
   idempotency_key: "comment-#{comment.id}-user-#{user.id}"
@@ -211,8 +209,7 @@ If your app does not use root scoping for a given type, prefer `scope: :global` 
 RecordingStudioNotifications.notify(
   notification_type: :generic,
   recipient: user,
-  title_key: "my_app.notifications.welcome.title",
-  body_key: "my_app.notifications.welcome.body"
+  params: { name: user.name }
 )
 ```
 
@@ -226,8 +223,6 @@ notification = RecordingStudioNotifications.notify(
   notifiable: page,
   recording: page_recording,
   root_recording: page_recording.root_recording,
-  title_key: "my_app.notifications.page_comment.title",
-  body_key: "my_app.notifications.page_comment.body",
   params: { page_title: page.title, comment_body: comment.body.to_s },
   url: Rails.application.routes.url_helpers.page_path(page),
   metadata: {
@@ -245,9 +240,8 @@ notification = RecordingStudioNotifications.notify(
 
 - `notification_type:` required, must be registered
 - `recipient:` required
-- `title_key:` required, a full I18n key
-- `body_key:` optional full I18n key
-- `params:` optional hash of interpolation values. Keys are stored as strings. Do not pass HTML.
+- `title_key:` and `body_key:` are not accepted. They live on `register`. Passing either raises `ArgumentError`.
+- `params:` required to match the names declared on the type. Keys are stored as strings. Do not pass HTML. An empty declared list means an empty hash.
 - `url:` optional, sanitized for safety
 - `metadata:` optional hash. After save, keys are strings. Read `notification.metadata["comment_id"]`, not a symbol key.
 - `actor:` optional, falls back to configured resolver
@@ -271,8 +265,6 @@ notifications = RecordingStudioNotifications.notify_each(
   notifiable: page,
   recording: page_recording,
   root_recording: page_recording.root_recording,
-  title_key: "my_app.notifications.page_comment.title",
-  body_key: "my_app.notifications.page_comment.body",
   params: { page_title: page.title, comment_body: comment.body.to_s },
   url: Rails.application.routes.url_helpers.page_path(page)
 )
@@ -292,8 +284,6 @@ RecordingStudioNotifications.notify_fan_out(
   notifiable: page,
   recording: page_recording,
   root_recording: page_recording.root_recording,
-  title_key: "my_app.notifications.page_comment.title",
-  body_key: "my_app.notifications.page_comment.body",
   params: { page_title: page.title, comment_body: comment.body.to_s },
   url: Rails.application.routes.url_helpers.page_path(page),
   idempotency_key: "comment-#{comment.id}"
@@ -316,8 +306,6 @@ RecordingStudioNotifications.notify_fan_out(
   actor: comment.author,
   recording: comment_recording,
   root_recording: comment_recording.root_recording,
-  title_key: "my_app.notifications.page_comment.title",
-  body_key: "my_app.notifications.page_comment.body",
   params: { page_title: page.title, comment_body: comment.body.to_s },
   url: Rails.application.routes.url_helpers.page_path(page),
   idempotency_key: "comment-#{comment.id}"
@@ -627,6 +615,11 @@ RecordingStudioNotifications.configure do |config|
     description_key: "my_app.notifications.page_comment.description",
     default_channels: [:in_app],
     available_channels: [:in_app],
+    title_key: "my_app.notifications.page_comment.title",
+    body_key: "my_app.notifications.page_comment.body",
+    trigger_key: "my_app.notifications.page_comment.trigger",
+    params: %i[page_title comment_body],
+    sample_params: { page_title: "Getting Started", comment_body: "Hi" },
     scope: :root
   )
 end
@@ -648,8 +641,6 @@ class Comments::CreateAndNotify
       notifiable: page,
       recording: page_recording,
       root_recording: root,
-      title_key: "my_app.notifications.page_comment.title",
-      body_key: "my_app.notifications.page_comment.body",
       params: { page_title: page.title, comment_body: body.to_s },
       url: Rails.application.routes.url_helpers.page_path(page),
       idempotency_key: "comment-#{comment.id}"

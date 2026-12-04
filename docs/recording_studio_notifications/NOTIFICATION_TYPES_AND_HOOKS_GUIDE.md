@@ -92,9 +92,7 @@ RecordingStudio.configuration.hooks.after_service(priority: 10) do |service_clas
     notifiable: comment,
     recording: comment_recording,
     root_recording: root_recording,
-    title_key: "my_app.notifications.page_comment.title",
-    body_key: "my_app.notifications.page_comment.body",
-    params: { page_title: page_recordable.title, comment_body: comment.body.to_s },
+    params: { name: comment.author.display_name, page: page_recordable.title, comment: comment.body.to_s },
     url: url,
     idempotency_key: "comment-#{comment.id}"
   )
@@ -274,6 +272,11 @@ RecordingStudioNotifications.configure do |config|
     description_key: "my_app.notifications.task_assigned.description",
     default_channels: [:in_app],
     available_channels: [:in_app],
+    title_key: "my_app.notifications.task_assigned.title",
+    body_key: "my_app.notifications.task_assigned.body",
+    trigger_key: "my_app.notifications.task_assigned.trigger",
+    params: %i[task_title actor_email],
+    sample_params: { task_title: "Ship the notes", actor_email: "ada@example.test" },
     scope: :root
   )
 end
@@ -293,8 +296,6 @@ RecordingStudioNotifications.notify(
   actor: current_user,
   recording: task_recording,
   root_recording: task_recording.root_recording,
-  title_key: "my_app.notifications.task_assigned.title",
-  body_key: "my_app.notifications.task_assigned.body",
   params: { task_title: task.title, actor_email: current_user.email },
   url: Rails.application.routes.url_helpers.task_path(task),
   idempotency_key: "task-assigned-#{task.id}-#{assignee.id}"

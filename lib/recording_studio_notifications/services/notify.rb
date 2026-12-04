@@ -3,6 +3,7 @@
 require_relative "cadence_period"
 require_relative "channel_applicability"
 require_relative "inbox_flag"
+require_relative "../registered_copy"
 
 module RecordingStudioNotifications
   module Services
@@ -14,13 +15,16 @@ module RecordingStudioNotifications
         new(...).call
       end
 
-      def initialize(notification_type:, recipient:, title_key:, body_key: nil, params: {}, url: nil, metadata: {}, # rubocop:disable Metrics/ParameterLists
+      def initialize(notification_type:, recipient:, params: {}, url: nil, metadata: {}, # rubocop:disable Metrics/ParameterLists
+                     title_key: RegisteredCopy::OMITTED, body_key: RegisteredCopy::OMITTED,
                      actor: nil, notifiable: nil, recording: nil, root_recording: nil, channels: nil,
                      idempotency_key: nil, deliver_later: nil, inbox: nil, thread_key: nil)
+        RegisteredCopy.reject_caller_key!(:title_key, title_key)
+        RegisteredCopy.reject_caller_key!(:body_key, body_key)
         @notification_type = notification_type.to_s
         @recipient = recipient
-        @title_key = title_key
-        @body_key = body_key
+        @title_key = nil
+        @body_key = nil
         @params = params || {}
         @url = url
         @metadata = metadata.presence || {}
@@ -80,7 +84,7 @@ module RecordingStudioNotifications
       def validate_inputs!
         raise ArgumentError, "recipient is required" unless @recipient
 
-        @params = Translation.prepare!(title_key: @title_key, body_key: @body_key, params: @params)
+        apply_registered_copy!
         raise ArgumentError, "notification_type is not registered" unless type_definition
         raise ArgumentError, "root_recording is required" if type_definition.scope == :root && resolved_root_recording.blank?
         raise ArgumentError, "root_recording does not match recording or notifiable" unless consistent_root_scope?
@@ -106,6 +110,13 @@ module RecordingStudioNotifications
         raise ArgumentError, "channel does not support grouped delivery: #{unsupported_rollup_channel}" if unsupported_rollup_channel
 
         UrlSafety.sanitize!(@url)
+      end
+
+      def apply_registered_copy!
+        resolved = RegisteredCopy.resolve!(notification_type: @notification_type, params: @params)
+        @title_key = resolved.fetch(:title_key)
+        @body_key = resolved.fetch(:body_key)
+        @params = resolved.fetch(:params)
       end
 
       def authorize_creation!

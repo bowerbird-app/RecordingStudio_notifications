@@ -73,11 +73,21 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
   end
 
   test "menu payload translates the notice in the viewer locale" do
-    RecordingStudioNotifications.notify(
+    RecordingStudioNotifications.notification_types.register(
+      :locale_menu,
+      label_key: "dummy.notifications.types.system_announcement.label",
       title_key: "dummy.notifications.demo.title",
       body_key: "dummy.notifications.demo.body",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[name],
+      sample_params: { name: "Ada" },
+      scope: :global,
+      default_channels: [:in_app],
+      available_channels: [:in_app]
+    )
+    RecordingStudioNotifications.notify(
       params: { name: "Ada" },
-      notification_type: :system_announcement,
+      notification_type: :locale_menu,
       recipient: @user,
       url: "/",
       idempotency_key: "i18n-menu-#{SecureRandom.uuid}"
@@ -106,6 +116,12 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     I18n.backend.store_translations(:en, dummy: { notifications: { types: { show_subtitle_kind: { label: "Quiet ping" } } } })
     RecordingStudioNotifications.notification_types.register(
       :show_subtitle_kind,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: label_key,
       scope: :global,
       default_channels: [:in_app],
@@ -114,7 +130,6 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
       default_cadence: :individual
     )
     notification = RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
       params: { text: "A quiet ping" },
       notification_type: :show_subtitle_kind,
       recipient: @user,

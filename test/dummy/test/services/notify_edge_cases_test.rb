@@ -17,6 +17,12 @@ class NotifyEdgeCasesTest < ActiveSupport::TestCase
     define_access_actions
     RecordingStudioNotifications.notification_types.register(
       :notify_edge_plain,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.notify_edge_plain.label",
       scope: :global,
       default_channels: [:in_app],
@@ -26,7 +32,6 @@ class NotifyEdgeCasesTest < ActiveSupport::TestCase
 
   test "notify_each delivers to each recipient" do
     results = RecordingStudioNotifications.notify_each(
-      title_key: "dummy.notifications.literal.title",
       params: { text: "Each recipient" },
       recipients: [@recipient, @other],
       notification_type: :notify_edge_plain,
@@ -44,6 +49,12 @@ class NotifyEdgeCasesTest < ActiveSupport::TestCase
     RecordingStudioNotifications.channels.register(:notify_edge_closed, adapter)
     RecordingStudioNotifications.notification_types.register(
       :notify_edge_closed,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.notify_edge_closed.label",
       scope: :global,
       default_channels: [],
@@ -53,7 +64,6 @@ class NotifyEdgeCasesTest < ActiveSupport::TestCase
 
     error = assert_raises(ArgumentError) do
       RecordingStudioNotifications.notify(
-        title_key: "dummy.notifications.literal.title",
         params: { text: "Closed channel" },
         notification_type: :notify_edge_closed,
         recipient: @recipient,
@@ -70,6 +80,12 @@ class NotifyEdgeCasesTest < ActiveSupport::TestCase
     RecordingStudioNotifications.channels.register(:notify_edge_ghost, adapter)
     type = RecordingStudioNotifications.notification_types.register(
       :notify_edge_unavailable,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "recording_studio.notifications.types.generic.label",
       scope: :global,
       default_channels: [:in_app],
@@ -80,7 +96,6 @@ class NotifyEdgeCasesTest < ActiveSupport::TestCase
 
     error = assert_raises(ArgumentError) do
       RecordingStudioNotifications.notify(
-        title_key: "dummy.notifications.literal.title",
         params: { text: "Unavailable channel" },
         notification_type: :notify_edge_unavailable,
         recipient: @recipient,
@@ -94,6 +109,12 @@ class NotifyEdgeCasesTest < ActiveSupport::TestCase
   test "creation_action denies and allows through Accessible" do
     RecordingStudioNotifications.notification_types.register(
       :notify_edge_denied,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.notify_edge_denied.label",
       scope: :global,
       default_channels: [:in_app],
@@ -102,6 +123,12 @@ class NotifyEdgeCasesTest < ActiveSupport::TestCase
     )
     RecordingStudioNotifications.notification_types.register(
       :notify_edge_allowed,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.notify_edge_allowed.label",
       scope: :global,
       default_channels: [:in_app],
@@ -112,7 +139,6 @@ class NotifyEdgeCasesTest < ActiveSupport::TestCase
 
     error = assert_raises(RecordingStudioNotifications::Services::NotificationAuthorization::NotAuthorized) do
       RecordingStudioNotifications.notify(
-        title_key: "dummy.notifications.literal.title",
         params: { text: "Denied create" },
         notification_type: :notify_edge_denied,
         recipient: @recipient,
@@ -122,7 +148,6 @@ class NotifyEdgeCasesTest < ActiveSupport::TestCase
     assert_includes error.message, "not authorized to create notify_edge_denied"
 
     notification = RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
       params: { text: "Allowed create" },
       notification_type: :notify_edge_allowed,
       recipient: @recipient,
@@ -136,7 +161,6 @@ class NotifyEdgeCasesTest < ActiveSupport::TestCase
 
   test "a unique constraint replay returns the notification created first" do
     existing = RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
       params: { text: "Already stored" },
       notification_type: :notify_edge_plain,
       recipient: @recipient,
@@ -153,7 +177,6 @@ class NotifyEdgeCasesTest < ActiveSupport::TestCase
         raise ActiveRecord::RecordNotUnique, "duplicate key"
       }) do
         replay = RecordingStudioNotifications.notify(
-          title_key: "dummy.notifications.literal.title",
           params: { text: "Replay" },
           notification_type: :notify_edge_plain,
           recipient: @recipient,

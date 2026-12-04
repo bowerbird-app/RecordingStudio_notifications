@@ -195,7 +195,9 @@ en:
             body: Body
             channels: Channels
             cadence: Cadence
+            translation: Translation
           no_trigger: No trigger described
+          missing_translation: Missing translation
           no_example: No example yet
           channels_value: "Default: %{default_channels}. Required: %{required_channels}."
           cadence_value: "Default: %{default_cadence}. Allowed: %{allowed_cadences}."

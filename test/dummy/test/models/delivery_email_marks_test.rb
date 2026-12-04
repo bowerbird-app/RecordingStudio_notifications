@@ -11,6 +11,12 @@ class DeliveryEmailMarksTest < ActiveSupport::TestCase
     )
     RecordingStudioNotifications.notification_types.register(
       :email_mark_optional,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.email_mark_optional.label",
       scope: :global,
       default_channels: [:email],
@@ -18,6 +24,12 @@ class DeliveryEmailMarksTest < ActiveSupport::TestCase
     )
     RecordingStudioNotifications.notification_types.register(
       :email_mark_required,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.email_mark_required.label",
       scope: :global,
       default_channels: [:email],

@@ -89,7 +89,7 @@ class AdminNotificationAnalyticsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "down tonight"
-    refute_includes response.body, "Riley mentioned you just now"
+    refute_includes response.body, "Riley mentioned you"
   end
 
   private

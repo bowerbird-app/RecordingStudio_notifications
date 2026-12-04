@@ -8,6 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-04
+
+### BREAKING
+- Registration is the only definition of a notification's copy, params, and trigger. `register` requires `title_key:`, `body_key:`, `trigger_key:`, and `params:` (`params` may be an empty array). `sample_params:` must cover every declared param.
+- `notify`, `notify_each`, and `notify_fan_out` no longer accept `title_key:` or `body_key:`. Passing either raises `ArgumentError`. The row still stores those keys, copied from the type at send time.
+- Param checks are always on. A missing declared param raises. An unknown param raises.
+- `config.strict_registration` is removed. There is no warning path.
+- Notification catalog renders every row from the registration and `sample_params`. It no longer reads a saved notification. A title, body, or trigger missing in the selected locale shows "Missing translation".
+- `require "recording_studio_notifications/test_helpers"` adds `assert_notification_types_valid` and `assert_notified`.
+
+### Upgrade notes
+- Bump to `0.25.0`. No migration. Saved rows keep their keys.
+- Move `title_key`, `body_key`, and `trigger_key` onto `register`. Declare `params` and a covering `sample_params`.
+- Delete `title_key:` and `body_key:` from every `notify`, `notify_each`, and `notify_fan_out` call. Pass only the declared params.
+- Delete `config.strict_registration`.
+- Add `assert_notification_types_valid` to the suite. Gem suites pass `locales: [:en]`.
+- Drain in-flight fan-out jobs before upgrading, or they send the newly registered copy. A queued `NotifyJob` that still includes `title_key` raises.
+- The channel adapter contract, rollup API, and preference contract are unchanged.
+
 ## [0.24.0] - 2026-12-04
 
 ### Added

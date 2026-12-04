@@ -8,7 +8,7 @@ class NotificationTypeRegistryTest < Minitest::Test
   end
 
   def test_omitted_channel_options_are_an_empty_frozen_hash
-    registered = @registry.register(:plain, label_key: "recording_studio.notifications.types.generic.label")
+    registered = register(:plain, label_key: "recording_studio.notifications.types.generic.label")
 
     assert_equal({}, registered.channel_options)
     assert registered.channel_options.frozen?
@@ -24,7 +24,7 @@ class NotificationTypeRegistryTest < Minitest::Test
       }
     }
 
-    registered = @registry.register(
+    registered = register(
       :page_comment,
       label_key: "recording_studio.notifications.types.generic.label",
       default_channels: [:in_app],
@@ -44,7 +44,7 @@ class NotificationTypeRegistryTest < Minitest::Test
 
   def test_unknown_top_level_register_options_still_raise
     error = assert_raises(ArgumentError) do
-      @registry.register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", individual_mailer: "PageCommentMailer")
+      register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", individual_mailer: "PageCommentMailer")
     end
 
     assert_equal "unknown register option: individual_mailer", error.message
@@ -53,7 +53,7 @@ class NotificationTypeRegistryTest < Minitest::Test
 
   def test_channel_options_channel_must_be_available
     error = assert_raises(ArgumentError) do
-      @registry.register(
+      register(
         :page_comment,
         label_key: "recording_studio.notifications.types.generic.label",
         available_channels: [:in_app],
@@ -64,7 +64,7 @@ class NotificationTypeRegistryTest < Minitest::Test
     assert_equal "channel_options channel :emial must be available", error.message
     refute @registry.registered?(:page_comment)
 
-    registered = @registry.register(
+    registered = register(
       :page_comment,
       label_key: "recording_studio.notifications.types.generic.label",
       available_channels: [:email],
@@ -75,12 +75,12 @@ class NotificationTypeRegistryTest < Minitest::Test
 
   def test_channel_options_must_be_hashes
     error = assert_raises(ArgumentError) do
-      @registry.register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", channel_options: "email")
+      register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", channel_options: "email")
     end
     assert_equal "channel_options must be a Hash", error.message
 
     nested = assert_raises(ArgumentError) do
-      @registry.register(
+      register(
         :page_comment,
         label_key: "recording_studio.notifications.types.generic.label",
         channel_options: { email: "PageCommentMailer" }
@@ -89,13 +89,13 @@ class NotificationTypeRegistryTest < Minitest::Test
     assert_equal "channel_options for email must be a Hash", nested.message
 
     blank = assert_raises(ArgumentError) do
-      @registry.register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", channel_options: { "" => {} })
+      register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", channel_options: { "" => {} })
     end
     assert_equal "channel_options channel is required", blank.message
   end
 
   def test_existing_register_options_are_unchanged
-    registered = @registry.register(
+    registered = register(
       :weekly_digest,
       label_key: "recording_studio.notifications.types.generic.label",
       description_key: "recording_studio.notifications.types.generic.description",
@@ -133,16 +133,18 @@ class NotificationTypeRegistryTest < Minitest::Test
     assert_equal false, registered.inbox
     assert_equal({}, registered.channel_options)
     assert registered.visible_to?(:person)
-    assert_nil registered.title_key
-    assert_nil registered.body_key
-    assert_nil registered.trigger_key
-    assert_equal({}, registered.sample_params)
+    assert_equal "recording_studio.notifications.types.generic.title", registered.title_key
+    assert_equal "recording_studio.notifications.types.generic.body", registered.body_key
+    assert_equal "recording_studio.notifications.types.generic.trigger", registered.trigger_key
+    assert_equal({ name: "Ada" }, registered.sample_params)
+    assert_equal [:name], registered.params
+    assert registered.params.frozen?
   end
 
   def test_catalog_options_are_stored_and_sample_params_are_a_frozen_copy
     source = { "name" => "Ada", page: { "title" => "Roadmap" } }
 
-    registered = @registry.register(
+    registered = register(
       :page_comment,
       label_key: "recording_studio.notifications.types.generic.label",
       title_key: " dummy.notifications.types.page_comment.title ",
@@ -166,30 +168,43 @@ class NotificationTypeRegistryTest < Minitest::Test
     assert_same registered, @registry.fetch(:page_comment)
   end
 
-  def test_omitted_or_blank_catalog_options_are_nil_and_sample_params_empty
-    omitted = @registry.register(:plain, label_key: "recording_studio.notifications.types.generic.label")
-    blank = @registry.register(
-      :blank,
-      label_key: "recording_studio.notifications.types.generic.label",
-      title_key: " ",
-      body_key: "",
-      trigger_key: nil,
-      sample_params: nil
-    )
-
-    [omitted, blank].each do |registered|
-      assert_nil registered.title_key
-      assert_nil registered.body_key
-      assert_nil registered.trigger_key
-      assert_equal({}, registered.sample_params)
-      assert registered.sample_params.frozen?
+  def test_copy_keys_and_params_are_required
+    error = assert_raises(ArgumentError) do
+      @registry.register(:plain, label_key: "recording_studio.notifications.types.generic.label")
     end
+    assert_equal "title_key is required", error.message
+
+    error = assert_raises(ArgumentError) do
+      @registry.register(
+        :blank,
+        label_key: "recording_studio.notifications.types.generic.label",
+        title_key: " ",
+        body_key: "recording_studio.notifications.types.generic.body",
+        trigger_key: "recording_studio.notifications.types.generic.trigger",
+        params: []
+      )
+    end
+    assert_equal "title_key is required", error.message
+
+    error = assert_raises(ArgumentError) do
+      @registry.register(
+        :no_params,
+        label_key: "recording_studio.notifications.types.generic.label",
+        title_key: "recording_studio.notifications.types.generic.title",
+        body_key: "recording_studio.notifications.types.generic.body",
+        trigger_key: "recording_studio.notifications.types.generic.trigger"
+      )
+    end
+    assert_equal "params is required", error.message
+    refute @registry.registered?(:plain)
+    refute @registry.registered?(:blank)
+    refute @registry.registered?(:no_params)
   end
 
   def test_catalog_keys_must_be_full_i18n_keys
     %i[title_key body_key trigger_key].each do |option|
       error = assert_raises(ArgumentError) do
-        @registry.register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", option => "Someone commented")
+        register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", option => "Someone commented")
       end
 
       assert_equal "#{option} must be a full I18n key", error.message
@@ -199,10 +214,87 @@ class NotificationTypeRegistryTest < Minitest::Test
 
   def test_sample_params_must_be_a_hash
     error = assert_raises(ArgumentError) do
-      @registry.register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", sample_params: %w[name Ada])
+      register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", sample_params: %w[name Ada])
     end
 
     assert_equal "sample_params must be a Hash", error.message
     refute @registry.registered?(:page_comment)
+  end
+
+  def test_params_are_a_frozen_list_of_names
+    registered = register(
+      :page_comment,
+      label_key: "recording_studio.notifications.types.generic.label",
+      params: [" actor_name ", :kit_name],
+      sample_params: { actor_name: "Ada", kit_name: "Kit" }
+    )
+
+    assert_equal %i[actor_name kit_name], registered.params
+    assert registered.params.frozen?
+    assert_raises(FrozenError) { registered.params << :extra }
+  end
+
+  def test_params_must_be_an_array_of_identifiers
+    error = assert_raises(ArgumentError) do
+      register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", params: "actor_name")
+    end
+    assert_equal "params must be an Array", error.message
+
+    error = assert_raises(ArgumentError) do
+      register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", params: ["has space"])
+    end
+    assert_equal "param name \"has space\" is invalid", error.message
+
+    error = assert_raises(ArgumentError) do
+      register(:page_comment, label_key: "recording_studio.notifications.types.generic.label", params: [:name, "name"])
+    end
+    assert_equal "params has duplicates", error.message
+    refute @registry.registered?(:page_comment)
+  end
+
+  def test_sample_params_must_cover_every_declared_param
+    error = assert_raises(ArgumentError) do
+      register(
+        :page_comment,
+        label_key: "recording_studio.notifications.types.generic.label",
+        params: %i[actor_name kit_name],
+        sample_params: { actor_name: "Ada" }
+      )
+    end
+    assert_equal "sample_params is missing kit_name", error.message
+
+    error = assert_raises(ArgumentError) do
+      register(
+        :page_comment,
+        label_key: "recording_studio.notifications.types.generic.label",
+        params: %i[actor_name]
+      )
+    end
+    assert_equal "sample_params is missing actor_name", error.message
+
+    registered = register(
+      :page_comment,
+      label_key: "recording_studio.notifications.types.generic.label",
+      params: [],
+      sample_params: { extra: "ok" }
+    )
+    assert_equal [], registered.params
+    assert_equal({ extra: "ok" }, registered.sample_params)
+  end
+
+  private
+
+  def register(key, **)
+    @registry.register(key, **copy_defaults, **)
+  end
+
+  def copy_defaults
+    {
+      title_key: "recording_studio.notifications.types.generic.title",
+      body_key: "recording_studio.notifications.types.generic.body",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: [:name],
+      sample_params: { name: "Ada" }
+    }
   end
 end

@@ -233,7 +233,9 @@ fr:
             body: Texte
             channels: Canaux
             cadence: Fréquence
+            translation: Traduction
           no_trigger: Aucun déclencheur décrit
+          missing_translation: Traduction manquante
           no_example: Pas encore d’exemple
           channels_value: "Par défaut : %{default_channels}. Obligatoires : %{required_channels}."
           cadence_value: "Par défaut : %{default_cadence}. Permises : %{allowed_cadences}."
@@ -262,6 +264,10 @@ fr:
       title: Démo notifications
       subtitle: Cette app dummy est la démo navigateur des notifications Recording Studio.
     notifications:
+      literal:
+        title: "%{text}"
+        body: "%{body}"
+        sentence: "%{text}"
       demo:
         title: FR votre page est prête
         body: "FR bonjour %{name}"

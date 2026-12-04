@@ -1,13 +1,23 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "recording_studio_notifications/test_helpers"
 
 class NotificationCatalogScreenTest < ActiveSupport::TestCase
+  include RecordingStudioNotifications::TestHelpers
+
   Screen = RecordingStudioNotifications::Admin::NotificationCatalogScreen
+  PRODUCT_TYPES = %i[generic workspace_change system_announcement page_comment page_created mention approval_requested].freeze
 
   setup do
     RecordingStudioNotifications.notification_types.register(
       :catalog_fallback,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.catalog_fallback.label",
       scope: :global,
       default_channels: [:in_app],
@@ -24,7 +34,7 @@ class NotificationCatalogScreenTest < ActiveSupport::TestCase
     keys = Screen.rows.map { |row| row.type.key }
 
     assert_equal RecordingStudioNotifications.notification_types.keys, keys
-    %i[generic workspace_change system_announcement page_comment page_created mention approval_requested].each do |key|
+    PRODUCT_TYPES.each do |key|
       assert_includes keys, key
     end
     assert_empty Screen.table.actions
@@ -72,44 +82,32 @@ class NotificationCatalogScreenTest < ActiveSupport::TestCase
     assert_equal "Ada wrote: Can we add a screenshot here?", comment.fetch(:body)
   end
 
-  test "a type with no keys and no notification falls back to placeholder text" do
-    cells = render_without_sending(:catalog_fallback, context)
-
-    assert_equal "Catalog fallback", cells.fetch(:type)
-    assert_equal "No trigger described", cells.fetch(:trigger)
-    assert_equal "No example yet", cells.fetch(:title)
-    assert_equal "No example yet", cells.fetch(:body)
-    assert_equal "Default: In app. Required: None.", cells.fetch(:channels)
-    assert_equal "Default: Instant. Allowed: Instant.", cells.fetch(:cadence)
-  end
-
-  test "a type with no keys shows the newest stored notification's text" do
-    store_notification(text: "Newer title", body: nil, created_at: 1.hour.ago)
-    store_notification(text: "Older title", body: "Older body", created_at: 2.days.ago)
-
-    cells = render_without_sending(:catalog_fallback, context)
-
-    assert_equal "Newer title", cells.fetch(:title)
-    assert_equal "No example yet", cells.fetch(:body)
-
+  test "a stored notification does not change the catalog preview" do
     store_notification(text: "Newest title", body: "Newest body", created_at: 1.minute.ago)
+
     cells = render_without_sending(:catalog_fallback, context)
 
-    assert_equal "Newest title", cells.fetch(:title)
-    assert_equal "Newest body", cells.fetch(:body)
+    assert_equal "Sample", cells.fetch(:title)
+    assert_equal "Sample", cells.fetch(:body)
+    assert_equal I18n.t("recording_studio.notifications.types.generic.trigger", locale: :en), cells.fetch(:trigger)
   end
 
   test "the locale filter picks the language and falls back to the default for blank or unknown values" do
     french = render_without_sending(:catalog_fallback, context(locale: "fr"))
 
-    assert_equal "Aucun déclencheur décrit", french.fetch(:trigger)
-    assert_equal "Pas encore d’exemple", french.fetch(:title)
+    assert_equal I18n.t("recording_studio.notifications.types.generic.trigger", locale: :fr), french.fetch(:trigger)
+    assert_equal "Sample", french.fetch(:title)
     assert_equal "Par défaut : Dans l’app. Obligatoires : Aucun.", french.fetch(:channels)
     assert_equal "Par défaut : Instantané. Permises : Instantané.", french.fetch(:cadence)
 
     [nil, "", "de"].each do |locale|
-      assert_equal "No trigger described", render_without_sending(:catalog_fallback, context(locale: locale)).fetch(:trigger)
+      rendered = render_without_sending(:catalog_fallback, context(locale: locale))
+      assert_equal I18n.t("recording_studio.notifications.types.generic.trigger", locale: :en), rendered.fetch(:trigger)
     end
+  end
+
+  test "the shipped helper accepts every product type in English and French" do
+    assert_notification_types_valid(types: PRODUCT_TYPES, locales: %i[en fr])
   end
 
   test "the locale filter defaults to the app's current default locale" do
@@ -124,6 +122,29 @@ class NotificationCatalogScreenTest < ActiveSupport::TestCase
     assert_equal "fr", filter.normalize({})
   ensure
     I18n.default_locale = previous
+  end
+
+  test "every dummy type renders in the default locale without a fallback" do
+    PRODUCT_TYPES.each do |key|
+      cells = render_without_sending(key, context)
+      type = RecordingStudioNotifications.notification_types.fetch(key)
+      locale = I18n.default_locale
+
+      assert_equal rendered_copy(type.title_key, type, locale), cells.fetch(:title), key
+      assert_equal rendered_copy(type.body_key, type, locale), cells.fetch(:body), key
+      refute_includes cells.fetch(:title), "%{", key.to_s
+      refute_includes cells.fetch(:body), "%{", key.to_s
+      refute_equal RecordingStudioNotifications::Translation.fallback_text, cells.fetch(:title)
+      assert_equal "", cells.fetch(:translation), key
+    end
+  end
+
+  test "a missing translation is marked for the selected locale" do
+    missing = render_without_sending(:page_comment, context(locale: "xx"))
+    french = render_without_sending(:page_comment, context(locale: "fr"))
+
+    assert_equal "Missing translation", missing.fetch(:translation)
+    assert_equal "", french.fetch(:translation)
   end
 
   test "channel and cadence columns list default, required, and allowed values" do
@@ -148,6 +169,10 @@ class NotificationCatalogScreenTest < ActiveSupport::TestCase
       end
     end
     cells
+  end
+
+  def rendered_copy(key, type, locale)
+    I18n.t(key, **type.sample_params, locale: locale, fallback: false)
   end
 
   def store_notification(text:, body:, created_at:)

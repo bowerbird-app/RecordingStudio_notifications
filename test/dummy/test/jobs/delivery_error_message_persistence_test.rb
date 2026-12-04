@@ -46,6 +46,12 @@ class DeliveryErrorMessagePersistenceTest < ActiveSupport::TestCase
     RecordingStudioNotifications.channels.register(:error_message_persistence_test, @adapter)
     RecordingStudioNotifications.notification_types.register(
       :error_message_persistence_immediate,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "recording_studio.notifications.types.generic.label",
       scope: :global,
       default_channels: [:error_message_persistence_test],
@@ -55,6 +61,12 @@ class DeliveryErrorMessagePersistenceTest < ActiveSupport::TestCase
     )
     RecordingStudioNotifications.notification_types.register(
       :error_message_persistence_grouped,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.error_message_persistence_grouped.label",
       scope: :global,
       default_channels: [:error_message_persistence_test],
@@ -169,7 +181,6 @@ class DeliveryErrorMessagePersistenceTest < ActiveSupport::TestCase
     travel_to Time.utc(2026, 7, 8, 12) do
       I18n.with_locale(:fr) do
         notification = RecordingStudioNotifications.notify(
-          title_key: "dummy.notifications.literal.title",
           params: { text: "Grouped failure" },
           notification_type: :error_message_persistence_grouped,
           recipient: @recipient,
@@ -210,7 +221,6 @@ class DeliveryErrorMessagePersistenceTest < ActiveSupport::TestCase
     delivery = nil
     travel_to Time.utc(2026, 7, 8, 12) do
       notification = RecordingStudioNotifications.notify(
-        title_key: "dummy.notifications.literal.title",
         params: { text: "Grouped host override failure" },
         notification_type: :error_message_persistence_grouped,
         recipient: @recipient,

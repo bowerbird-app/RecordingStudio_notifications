@@ -19,6 +19,12 @@ class NotificationAcceptanceTest < Minitest::Test
   def test_notification_types_support_channels_scope_and_creation_action
     type = RecordingStudioNotifications.notification_types.register(
       :comment,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "recording_studio.notifications.types.generic.label",
       category: :page,
       icon: :chat_bubble_left_ellipsis,
@@ -51,6 +57,12 @@ class NotificationAcceptanceTest < Minitest::Test
     staff_only = ->(recipient) { recipient.id == "staff" }
     type = RecordingStudioNotifications.notification_types.register(
       :staff_terms,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "recording_studio.notifications.types.generic.label",
       visible_to: staff_only
     )
@@ -64,6 +76,12 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_raises(ArgumentError) do
       RecordingStudioNotifications.notification_types.register(
         :unknown_option,
+        title_key: "dummy.notifications.literal.title",
+        body_key: "dummy.notifications.literal.sentence",
+        trigger_key: "recording_studio.notifications.types.generic.trigger",
+        params: %i[text],
+        sample_params: { text: "Sample" },
+
         label_key: "recording_studio.notifications.types.generic.label",
         audience: :staff
       )
@@ -74,6 +92,12 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_raises(ArgumentError) do
       RecordingStudioNotifications.notification_types.register(
         :bad_visible_to,
+        title_key: "dummy.notifications.literal.title",
+        body_key: "dummy.notifications.literal.sentence",
+        trigger_key: "recording_studio.notifications.types.generic.trigger",
+        params: %i[text],
+        sample_params: { text: "Sample" },
+
         label_key: "recording_studio.notifications.types.generic.label",
         visible_to: :staff
       )
@@ -89,6 +113,12 @@ class NotificationAcceptanceTest < Minitest::Test
   def test_explicit_empty_default_channels_are_preserved
     type = RecordingStudioNotifications.notification_types.register(
       :audit_only,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "recording_studio.notifications.types.generic.label",
       default_channels: [],
       required_channels: [:audit],
@@ -101,14 +131,30 @@ class NotificationAcceptanceTest < Minitest::Test
   end
 
   def test_omitted_available_channels_allow_global_default_fallback
-    type = RecordingStudioNotifications.notification_types.register(:fallback, label_key: "recording_studio.notifications.types.generic.label")
+    type = RecordingStudioNotifications.notification_types.register(
+      :fallback,
+      label_key: "recording_studio.notifications.types.generic.label",
+      title_key: "recording_studio.notifications.types.generic.title",
+      body_key: "recording_studio.notifications.types.generic.body",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[name],
+      sample_params: { name: "Ada" }
+    )
 
     assert_nil type.default_channels
     assert_nil type.available_channels
   end
 
   def test_omitted_icon_defaults_to_bell
-    type = RecordingStudioNotifications.notification_types.register(:fallback_icon, label_key: "recording_studio.notifications.types.generic.label")
+    type = RecordingStudioNotifications.notification_types.register(
+      :fallback_icon,
+      label_key: "recording_studio.notifications.types.generic.label",
+      title_key: "recording_studio.notifications.types.generic.title",
+      body_key: "recording_studio.notifications.types.generic.body",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[name],
+      sample_params: { name: "Ada" }
+    )
 
     assert_equal :bell, type.icon
   end
@@ -123,6 +169,12 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_raises(ArgumentError) do
       registry.register(
         :invalid_default,
+        title_key: "dummy.notifications.literal.title",
+        body_key: "dummy.notifications.literal.sentence",
+        trigger_key: "recording_studio.notifications.types.generic.trigger",
+        params: %i[text],
+        sample_params: { text: "Sample" },
+
         label_key: "recording_studio.notifications.types.generic.label",
         allowed_cadences: [:daily],
         default_cadence: :weekly
@@ -132,6 +184,12 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_raises(ArgumentError) do
       registry.register(
         :invalid_required,
+        title_key: "dummy.notifications.literal.title",
+        body_key: "dummy.notifications.literal.sentence",
+        trigger_key: "recording_studio.notifications.types.generic.trigger",
+        params: %i[text],
+        sample_params: { text: "Sample" },
+
         label_key: "recording_studio.notifications.types.generic.label",
         allowed_cadences: [:daily],
         default_cadence: :daily,

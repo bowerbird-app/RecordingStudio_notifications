@@ -78,9 +78,14 @@ RecordingStudioNotifications.configure do |config|
 
   config.notification_types.register(
     :page_comment,
-    label: "Page comment",
+    label_key: "my_app.notifications.page_comment.label",
     category: :collaboration,
-    description: "A collaborator commented on a page.",
+    description_key: "my_app.notifications.page_comment.description",
+    title_key: "my_app.notifications.page_comment.title",
+    body_key: "my_app.notifications.page_comment.body",
+    trigger_key: "my_app.notifications.page_comment.trigger",
+    params: %i[name page comment],
+    sample_params: { name: "Ada", page: "Getting Started", comment: "Can we add a screenshot?" },
     icon: :chat_bubble_left_ellipsis,
     default_channels: [:in_app],
     required_channels: [],
@@ -125,7 +130,11 @@ Types can also offer delivery cadences. Valid values are `:individual`, `:daily`
 ```ruby
 config.notification_types.register(
   :weekly_digest,
-  label: "Weekly digest",
+  label_key: "my_app.notifications.weekly_digest.label",
+  title_key: "my_app.notifications.weekly_digest.title",
+  body_key: "my_app.notifications.weekly_digest.body",
+  trigger_key: "my_app.notifications.weekly_digest.trigger",
+  params: [],
   default_channels: [:in_app, :email],
   available_channels: [:in_app, :email],
   allowed_cadences: [:individual, :daily, :weekly],
@@ -139,7 +148,11 @@ config.notification_types.register(
 ```ruby
 config.notification_types.register(
   :app_error,
-  label: "App error",
+  label_key: "my_app.notifications.app_error.label",
+  title_key: "my_app.notifications.app_error.title",
+  body_key: "my_app.notifications.app_error.body",
+  trigger_key: "my_app.notifications.app_error.trigger",
+  params: [],
   default_channels: [:email],
   available_channels: [:email],
   required_channels: [],
@@ -154,7 +167,12 @@ config.notification_types.register(
 ```ruby
 config.notification_types.register(
   :page_comment,
-  label: "Page comment",
+  label_key: "my_app.notifications.page_comment.label",
+  title_key: "my_app.notifications.page_comment.title",
+  body_key: "my_app.notifications.page_comment.body",
+  trigger_key: "my_app.notifications.page_comment.trigger",
+  params: %i[name page comment],
+  sample_params: { name: "Ada", page: "Getting Started", comment: "Hi" },
   default_channels: [:in_app, :email],
   available_channels: [:in_app, :email],
   channel_options: {
@@ -167,7 +185,7 @@ config.notification_types.register(
 # type.channel_options.dig(:email, :individual_mailer)
 ```
 
-`title_key`, `body_key`, `trigger_key`, and `sample_params` are optional. They do not change `notify`. `title_key` and `body_key` are the translation keys for the title and body. `trigger_key` is a sentence such as "Sent when someone comments on a page you can see." `sample_params` fills placeholders in that preview. It defaults to `{}` and is frozen. A blank key is stored as nil. A key that is not a full I18n key raises `ArgumentError`.
+`title_key`, `body_key`, `trigger_key`, and `params` are required. `params` may be an empty array. `sample_params` must include every declared param, and the registry freezes a copy. A key that is not a full I18n key raises `ArgumentError`. `notify` does not take `title_key` or `body_key`. It copies those keys from the type and checks the call's `params` against the declared list. A missing or unknown param raises `ArgumentError`.
 
 ```ruby
 config.notification_types.register(
@@ -176,11 +194,12 @@ config.notification_types.register(
   title_key: "my_app.notifications.page_comment.title",
   body_key: "my_app.notifications.page_comment.body",
   trigger_key: "my_app.notifications.page_comment.trigger",
+  params: %i[name page],
   sample_params: { name: "Ada", page: "Getting Started" }
 )
 ```
 
-When Recording Studio Admin is loaded, All notifications links to Notification catalog. The table lists every registered type. Title and body render with `sample_params` in the language selected on the screen. A type with no title or body key uses the newest saved notification of that type. If there is none, the cell says "No example yet". A type with no trigger says "No trigger described". The screen is read-only. Hosts do not have to set the new keys.
+When Recording Studio Admin is loaded, All notifications links to Notification catalog. The table lists every registered type. Title, body, and the trigger render from the registration and `sample_params` in the language selected on the screen. A key missing in that language shows "Missing translation" on the row. The screen is read-only. See [Migration from 0.24 to 0.25](docs/recording_studio_notifications/CONFIGURATION.md#migration-from-024-to-025).
 
 A type with `required_channels: []` can be saved with no channel. Settings shows a None option. `notify` then creates nothing and raises nothing. Recipients who pick channels still get those deliveries.
 
@@ -200,8 +219,7 @@ notification = RecordingStudioNotifications.notify(
   actor: Current.actor,
   notifiable: page,
   root_recording: current_root_recording,
-  title: "New comment",
-  body: "A collaborator commented on your page.",
+  params: { name: "Ada", page: page.title, comment: comment.body },
   url: "/pages/#{page.id}",
   metadata: { comment_id: comment.id },
   idempotency_key: "comments/#{comment.id}/recipient/#{user.id}",
@@ -209,7 +227,7 @@ notification = RecordingStudioNotifications.notify(
 )
 ```
 
-`recipient`, `notification_type`, and `title` are required. The notification type determines whether a root recording is required. `actor` defaults to `config.actor_resolver`; a root can also be derived from `recording:` or `notifiable:` when they belong to a Recording Studio root.
+`recipient` and `notification_type` are required. `params` must match the names declared on the type. The notification type determines whether a root recording is required. `actor` defaults to `config.actor_resolver`; a root can also be derived from `recording:` or `notifiable:` when they belong to a Recording Studio root.
 
 Send the same payload to several recipients with `notify_each`:
 
@@ -217,7 +235,7 @@ Send the same payload to several recipients with `notify_each`:
 RecordingStudioNotifications.notify_each(
   recipients: users,
   notification_type: :page_comment,
-  title: "New page comment",
+  params: { name: "Ada", page: "Notes", comment: "Hi" },
   url: "/"
 )
 ```
@@ -231,7 +249,7 @@ RecordingStudioNotifications.notify_fan_out(
   recipient_scope: :all_users,
   notification_type: :system_announcement,
   actor: Current.actor,
-  title: "Maintenance tonight",
+  params: { name: "Ada", time: "22:00" },
   idempotency_key: "maintenance-2026-11-14"
 )
 ```
@@ -535,8 +553,13 @@ RecordingStudioNotifications.configure do |config|
 
   config.notification_types.register(
     :page_comment,
-    label: "Page comment",
-    description: "A collaborator commented on a page.",
+    label_key: "my_app.notifications.page_comment.label",
+    description_key: "my_app.notifications.page_comment.description",
+    title_key: "my_app.notifications.page_comment.title",
+    body_key: "my_app.notifications.page_comment.body",
+    trigger_key: "my_app.notifications.page_comment.trigger",
+    params: %i[name page comment],
+    sample_params: { name: "Ada", page: "Getting Started", comment: "Hi" },
     default_channels: [:in_app],
     required_channels: [],
     available_channels: [:in_app, :email],
@@ -579,8 +602,7 @@ notification = RecordingStudioNotifications.notify(
   recipient: user,
   actor: Current.actor,
   notifiable: page,
-  title: "New comment",
-  body: "A collaborator commented on your page.",
+  params: { name: "Ada", page: page.title, comment: comment.body },
   url: "/pages/#{page.id}",
   idempotency_key: "comments/#{comment.id}/recipient/#{user.id}",
   deliver_later: true
@@ -593,7 +615,7 @@ Send the same notification to many recipients:
 RecordingStudioNotifications.notify_each(
   recipients: users,
   notification_type: :page_comment,
-  title: "New page comment",
+  params: { name: "Ada", page: "Notes", comment: "Hi" },
   url: "/"
 )
 ```
@@ -660,9 +682,22 @@ Preferences lists the channel and cadence rows saved for that person. The rows c
 
 `notify` and `notify_each` stay host emit. HTML clear-all is not an API endpoint.
 
+## Migration from 0.24 to 0.25
+
+0.25.0 is breaking. There is no compatibility path and no data migration. The full notes are in [CONFIGURATION](docs/recording_studio_notifications/CONFIGURATION.md#migration-from-024-to-025).
+
+Gem authors and hosts:
+
+1. Put `title_key:`, `body_key:`, `trigger_key:`, and `params:` on every `register`. `params` may be `[]`. `sample_params` must cover every declared param.
+2. Remove `title_key:` and `body_key:` from `notify`, `notify_each`, and `notify_fan_out`.
+3. Pass only declared params. A missing or unknown param raises.
+4. Delete `config.strict_registration`.
+5. Call `assert_notification_types_valid` from `recording_studio_notifications/test_helpers`.
+6. Drain in-flight fan-out jobs, or they send the newly registered copy.
+
 ## Operations metrics
 
-The engine registers site-wide notification metrics with Recording Studio Metrics (`notifications.sent_over_time`, `notifications.by_type`, `notifications.read_vs_unread`, `notification_deliveries.by_status`, `notification_deliveries.by_channel`). Staff with AdminRoot `:view` can read them via `Api::Access.can_view?`. `read_vs_unread` uses `Notification.read` / `Notification.unread`. `notification_deliveries.failed_by_channel_over_time` (Metrics `>= 0.7.2`, unit `count`) counts deliveries in the `failed` state bucketed by `updated_at` (set by `mark_failed!`; there is no separate failed_at column), with `from` / `to` / `interval` and `group_by=channel` (groups under `min_group_size` 5 fold into `other`). A delivery retried successfully since then is no longer counted. When Recording Studio Admin is present, All notifications shows a compact chart of that metric. Chart series use `{ x:, y: }` hashes (numeric `y`) so the Flatpack line chart can draw. The linked `recording_studio_notifications_failed_deliveries` screen lists those stored failed delivery rows with inline date, group-by, channel, and kind filters. The screen chart buckets the same filtered rows. Recipient shows email when the recipient record responds to `email`. The same section also shows notifications created per day from `notifications.sent_over_time` (Admin widget range, default `last_30_days`, or `last_7_days` / `last_90_days` when that preset is set), the five busiest types in the range, the read rate next to the previous stretch of the same length, and delivered versus failed deliveries per channel. Those three are aggregates on the notification and delivery tables. Notification activity repeats the daily chart with type, channel, and global versus root filters, and a daily table. Notification types lists every type with total, unread, read rate, failure rate, and last sent. Each row opens All notifications filtered by `notification_type`. Notification catalog lists every registered type with its trigger, a title and body preview, channels, and cadence. The preview reads optional `title_key`, `body_key`, `trigger_key`, and `sample_params` from `register`. Counts include root-scoped and global rows, the same site-wide list the other admin screens use. This gem does not call `RecordingStudioMetrics::Api.register!`. Admin is optional and is not a gemspec dependency.
+The engine registers site-wide notification metrics with Recording Studio Metrics (`notifications.sent_over_time`, `notifications.by_type`, `notifications.read_vs_unread`, `notification_deliveries.by_status`, `notification_deliveries.by_channel`). Staff with AdminRoot `:view` can read them via `Api::Access.can_view?`. `read_vs_unread` uses `Notification.read` / `Notification.unread`. `notification_deliveries.failed_by_channel_over_time` (Metrics `>= 0.7.2`, unit `count`) counts deliveries in the `failed` state bucketed by `updated_at` (set by `mark_failed!`; there is no separate failed_at column), with `from` / `to` / `interval` and `group_by=channel` (groups under `min_group_size` 5 fold into `other`). A delivery retried successfully since then is no longer counted. When Recording Studio Admin is present, All notifications shows a compact chart of that metric. Chart series use `{ x:, y: }` hashes (numeric `y`) so the Flatpack line chart can draw. The linked `recording_studio_notifications_failed_deliveries` screen lists those stored failed delivery rows with inline date, group-by, channel, and kind filters. The screen chart buckets the same filtered rows. Recipient shows email when the recipient record responds to `email`. The same section also shows notifications created per day from `notifications.sent_over_time` (Admin widget range, default `last_30_days`, or `last_7_days` / `last_90_days` when that preset is set), the five busiest types in the range, the read rate next to the previous stretch of the same length, and delivered versus failed deliveries per channel. Those three are aggregates on the notification and delivery tables. Notification activity repeats the daily chart with type, channel, and global versus root filters, and a daily table. Notification types lists every type with total, unread, read rate, failure rate, and last sent. Each row opens All notifications filtered by `notification_type`. Notification catalog lists every registered type with its trigger, a title and body preview, channels, cadence, and a missing-translation marker. The preview reads `title_key`, `body_key`, `trigger_key`, `params`, and `sample_params` from `register`. Counts include root-scoped and global rows, the same site-wide list the other admin screens use. This gem does not call `RecordingStudioMetrics::Api.register!`. Admin is optional and is not a gemspec dependency.
 
 ## UI
 

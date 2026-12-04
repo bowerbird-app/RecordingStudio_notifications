@@ -24,6 +24,12 @@ class NotificationRootViewInboxTest < ActionDispatch::IntegrationTest
     grant!(@root, @viewer, :view)
     RecordingStudioNotifications.notification_types.register(
       :root_view_inbox_test,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.root_view_inbox_test.label",
       scope: :root,
       default_channels: [:in_app],
@@ -31,7 +37,6 @@ class NotificationRootViewInboxTest < ActionDispatch::IntegrationTest
     )
     @title = "Message received #{SecureRandom.hex(4)}"
     @notification = RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
       params: { text: @title },
       notification_type: :root_view_inbox_test,
       recipient: @viewer,

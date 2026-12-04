@@ -3,6 +3,7 @@
 require "recording_studio_notifications/version"
 require "recording_studio_notifications/translation"
 require "recording_studio_notifications/translation_params"
+require "recording_studio_notifications/registered_copy"
 require "recording_studio_notifications/notification_url"
 require "recording_studio_notifications/copy"
 require "recording_studio_notifications/engine"

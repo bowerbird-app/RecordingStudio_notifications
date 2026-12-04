@@ -11,6 +11,12 @@ class NotificationStateTest < ActiveSupport::TestCase
     )
     RecordingStudioNotifications.notification_types.register(
       :notification_state_global,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.notification_state_global.label",
       scope: :global,
       default_channels: [:in_app],
@@ -18,6 +24,12 @@ class NotificationStateTest < ActiveSupport::TestCase
     )
     RecordingStudioNotifications.notification_types.register(
       :notification_state_root,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.notification_state_root.label",
       scope: :root,
       default_channels: [:in_app],
@@ -25,6 +37,12 @@ class NotificationStateTest < ActiveSupport::TestCase
     )
     RecordingStudioNotifications.notification_types.register(
       :notification_state_optional,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.notification_state_optional.label",
       scope: :optional_root,
       default_channels: [:in_app],
@@ -34,7 +52,6 @@ class NotificationStateTest < ActiveSupport::TestCase
 
   test "read archive and scope helpers keep the first timestamp" do
     notification = RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
       params: { text: "State helpers" },
       notification_type: :notification_state_global,
       recipient: @recipient,

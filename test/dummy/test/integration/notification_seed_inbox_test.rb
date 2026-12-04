@@ -16,14 +16,14 @@ class NotificationSeedInboxTest < ActionDispatch::IntegrationTest
     get "/notifications"
 
     assert_response :success
-    assert_includes response.body, "Riley mentioned you just now"
-    assert_includes response.body, "Getting Started needs a yes"
-    assert_includes response.body, "Jo left a fresh note"
-    assert_includes response.body, "New page: Getting Started"
+    assert_includes response.body, "Riley mentioned you"
+    assert_includes response.body, "Jo asked you to approve Getting Started needs a yes"
+    assert_includes response.body, "Jo commented on Getting Started"
+    assert_includes response.body, "Ada created Getting Started"
     assert_includes response.body, "Workspace change"
     assert_includes response.body, "Page comment"
     assert_includes response.body, "Page created"
-    assert_includes response.body, "System maintenance"
+    assert_includes response.body, "Heads up: maintenance at System maintenance"
     refute_includes response.body, "System announcement 50"
 
     %w[at-symbol check-circle chat-bubble-left-ellipsis document-text bell exclamation-triangle].each do |icon|

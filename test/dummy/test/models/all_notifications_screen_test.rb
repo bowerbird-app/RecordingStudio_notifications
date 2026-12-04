@@ -16,6 +16,12 @@ class AllNotificationsScreenTest < ActiveSupport::TestCase
     )
     RecordingStudioNotifications.notification_types.register(
       :admin_screen_global,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.admin_screen_global.label",
       scope: :global,
       default_channels: [:in_app],
@@ -23,6 +29,12 @@ class AllNotificationsScreenTest < ActiveSupport::TestCase
     )
     RecordingStudioNotifications.notification_types.register(
       :admin_screen_root,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.admin_screen_root.label",
       scope: :root,
       default_channels: [:in_app],
@@ -30,7 +42,6 @@ class AllNotificationsScreenTest < ActiveSupport::TestCase
     )
     @title = "Admin screen #{SecureRandom.hex(4)}"
     @global = RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
       params: { text: @title },
       notification_type: :admin_screen_global,
       recipient: @recipient,
@@ -43,7 +54,6 @@ class AllNotificationsScreenTest < ActiveSupport::TestCase
       actor: @actor
     )
     @rooted = RecordingStudioNotifications.notify(
-      title_key: "dummy.notifications.literal.title",
       params: { text: "Rooted #{SecureRandom.hex(4)}" },
       notification_type: :admin_screen_root,
       recipient: @recipient,

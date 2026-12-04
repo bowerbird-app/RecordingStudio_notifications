@@ -36,7 +36,6 @@ class NotifyFanOutTest < ActiveSupport::TestCase
 
     assert_no_difference -> { RecordingStudioNotifications::Notification.count } do
       @job = RecordingStudioNotifications.notify_fan_out(
-        title_key: "dummy.notifications.literal.title",
         params: { text: "Board copy" },
         recipient_scope: :fan_out_test_users,
         notification_type: :fan_out_notice,
@@ -223,6 +222,12 @@ class NotifyFanOutTest < ActiveSupport::TestCase
     register_mail_adapter
     RecordingStudioNotifications.notification_types.register(
       :fan_out_optional_mail,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
       label_key: "dummy.notifications.types.fan_out_optional_mail.label",
       scope: :global,
       default_channels: [],
@@ -316,19 +321,21 @@ class NotifyFanOutTest < ActiveSupport::TestCase
   test "enqueue rejects a missing key, an unknown scope, and unknown options" do
     assert_raises(ArgumentError) do
       RecordingStudioNotifications.notify_fan_out(
-        recipient_scope: :fan_out_test_users, notification_type: :fan_out_notice, title_key: "dummy.notifications.literal.title", idempotency_key: " "
+        recipient_scope: :fan_out_test_users, notification_type: :fan_out_notice,
+        params: { text: "Fan out" }, idempotency_key: " "
       )
     end
     error = assert_raises(ArgumentError) do
       RecordingStudioNotifications.notify_fan_out(
-        recipient_scope: :missing_people, notification_type: :fan_out_notice, title_key: "dummy.notifications.literal.title", idempotency_key: "fan-missing"
+        recipient_scope: :missing_people, notification_type: :fan_out_notice,
+        params: { text: "Fan out" }, idempotency_key: "fan-missing"
       )
     end
     assert_includes error.message, "recipient scope is not registered"
     assert_raises(ArgumentError) do
       RecordingStudioNotifications.notify_fan_out(
-        recipient_scope: :fan_out_test_users, notification_type: :fan_out_notice, title_key: "dummy.notifications.literal.title",
-        idempotency_key: "fan-unknown", recipient: @actor
+        recipient_scope: :fan_out_test_users, notification_type: :fan_out_notice,
+        params: { text: "Fan out" }, idempotency_key: "fan-unknown", recipient: @actor
       )
     end
     assert_no_enqueued_jobs
@@ -336,9 +343,16 @@ class NotifyFanOutTest < ActiveSupport::TestCase
 
   test "shared checks run once and write nothing when they fail" do
     create_users("fan-checks", 2)
-    assert_raises(ArgumentError) do
-      run_fan_out(prefix: "fan-checks", idempotency_key: "fan-blank", title_key: " ")
+    error = assert_raises(ArgumentError) do
+      RecordingStudioNotifications.notify_fan_out(
+        recipient_scope: :fan_out_test_users,
+        notification_type: :fan_out_notice,
+        title_key: "dummy.notifications.literal.title",
+        params: { text: "Fan out" },
+        idempotency_key: "fan-blank"
+      )
     end
+    assert_includes error.message, "title_key: is registered on the notification type"
     assert_raises(ArgumentError) do
       run_fan_out(prefix: "fan-checks", idempotency_key: "fan-type", notification_type: :not_registered)
     end
@@ -364,18 +378,18 @@ class NotifyFanOutTest < ActiveSupport::TestCase
   test "bad arguments and a required channel the adapter refuses are rejected" do
     assert_raises(ArgumentError) do
       RecordingStudioNotifications.notify_fan_out(
-        recipient_scope: " ", notification_type: :fan_out_notice, title_key: "dummy.notifications.literal.title", idempotency_key: "fan-blank-scope"
+        recipient_scope: " ", notification_type: :fan_out_notice, idempotency_key: "fan-blank-scope"
       )
     end
     assert_raises(ArgumentError) do
       RecordingStudioNotifications.notify_fan_out(
-        recipient_scope: :fan_out_test_users, notification_type: :fan_out_notice, title_key: "dummy.notifications.literal.title",
+        recipient_scope: :fan_out_test_users, notification_type: :fan_out_notice,
         idempotency_key: "fan-metadata", metadata: "nope"
       )
     end
     assert_raises(ArgumentError) do
       RecordingStudioNotifications.notify_fan_out(
-        recipient_scope: :fan_out_test_users, notification_type: :fan_out_notice, title_key: "dummy.notifications.literal.title",
+        recipient_scope: :fan_out_test_users, notification_type: :fan_out_notice,
         idempotency_key: "fan-gid", actor: "not-a-record"
       )
     end
@@ -469,6 +483,11 @@ class NotifyFanOutTest < ActiveSupport::TestCase
   def register_type(key, channels: [:in_app], cadence: :individual, cadences: [cadence], scope: :global, required: [], creation_action: nil)
     RecordingStudioNotifications.notification_types.register(
       key,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
       label_key: "recording_studio.notifications.types.generic.label",
       scope: scope,
       default_channels: channels,
@@ -499,13 +518,10 @@ class NotifyFanOutTest < ActiveSupport::TestCase
   def fan_out_payload(prefix: nil, scope: :fan_out_test_users, idempotency_key: "fan-out", notification_type: :fan_out_notice, **attributes)
     self.class.email_prefix = prefix if prefix
     text = attributes.delete(:title) || "Fan out"
-    body = attributes.delete(:body)
-    title_key = attributes.delete(:title_key) || "dummy.notifications.literal.title"
+    attributes.delete(:body)
+    attributes.delete(:title_key)
     params = { text: text }
-    params[:body] = body if body
     job = RecordingStudioNotifications.notify_fan_out(
-      title_key: title_key,
-      body_key: ("dummy.notifications.literal.body" if body),
       params: params,
       recipient_scope: scope,
       notification_type: notification_type,

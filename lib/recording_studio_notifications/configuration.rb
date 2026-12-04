@@ -39,6 +39,7 @@ module RecordingStudioNotifications
         body_key: "recording_studio.notifications.types.generic.body",
         trigger_key: "recording_studio.notifications.types.generic.trigger",
         sample_params: { name: "Ada" },
+        params: [:name],
         category: :system,
         default_channels: default_channels,
         available_channels: default_channels,
