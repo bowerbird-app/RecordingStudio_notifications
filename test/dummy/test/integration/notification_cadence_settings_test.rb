@@ -86,8 +86,8 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
     assert_required_channel_chip required_section, "required_settings_cadence_test"
     assert_includes required_section, 'disabled="disabled" data-action="flat-pack--select#toggle"'
 
-    system_section = response.body[/System announcement.*?<\/section>/m, 0]
-    assert system_section
+    system_section = settings_section("system_announcement")
+    assert system_section, "expected a settings section for system_announcement"
     assert_required_channel_chip system_section, "system_announcement"
     assert_includes system_section, 'role="option"'
     assert_includes system_section, 'data-value="email"'
@@ -165,6 +165,13 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def settings_section(type_key)
+    document = Nokogiri::HTML(response.body)
+    document.css("section").find do |section|
+      section.at_css("[name='preferences[#{type_key}]'], [name='cadences[#{type_key}]']")
+    end&.to_html
+  end
 
   def assert_required_channel_chip(section, type_key)
     document = Nokogiri::HTML.fragment(section)
