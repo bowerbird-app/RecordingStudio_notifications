@@ -361,6 +361,38 @@ test("closing the bell does not request the menu", async () => {
   assert.deepEqual(calls, [])
 })
 
+test("the poll sends the page root and revalidates with the previous etag", async () => {
+  const calls = []
+  const timers = installBrowser(async (url, options) => {
+    calls.push({ url: String(url), headers: options?.headers || {} })
+    if (options?.headers?.["If-None-Match"]) return { ok: false, status: 304, headers: { get() { return null } } }
+
+    return {
+      ok: true,
+      status: 200,
+      headers: { get(name) { return name === "ETag" ? "W/\"count-1\"" : null } },
+      json: async () => ({ unread_count: 2 })
+    }
+  })
+  const { controller, button } = controllerFor({ countKnown: false, count: 0 })
+  controller.hasRootIdValue = true
+  controller.rootIdValue = "11111111-1111-1111-1111-111111111111"
+
+  controller.connect()
+  await flush()
+
+  assert.match(calls[0].url, /count_only=1/)
+  assert.match(calls[0].url, /root_recording_id=11111111-1111-1111-1111-111111111111/)
+  assert.equal(button.getAttribute("aria-label"), "Notifications, 2 unread")
+
+  timers[0]()
+  await flush()
+
+  assert.equal(calls[1].headers["If-None-Match"], "W/\"count-1\"")
+  assert.equal(button.getAttribute("aria-label"), "Notifications, 2 unread")
+  assert.equal(button.querySelector(":scope > span[aria-hidden='true']").textContent, "2")
+})
+
 test("a failed menu request leaves the spinner and the next open tries again", async () => {
   const calls = []
   installBrowser(async (url) => {

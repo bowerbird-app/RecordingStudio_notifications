@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.3] - 2026-12-08
+
+### Changed
+- The unread poll (`GET /notifications/menu.json?count_only=1`) returns `{ "unread_count": N }` and does not render menu HTML. Opening the bell still requests the menu without `count_only` and receives the dropdown HTML.
+- The poll sends `ETag` and `Last-Modified` from the actor, the inbox scope, the root, the unread count, and the newest notification `updated_at` in that scope. A repeat request with `If-None-Match` returns `304` when that state is unchanged, and `200` when it changes. The bell stores the ETag and sends it on the next poll.
+- The bell sends `root_recording_id` on the poll when the page already has a root. The poll uses that root and does not run the root-switch before_action. A root the actor cannot view is ignored, and the poll resolves the current root inside the action.
+- Host page before_actions can be skipped on the poll with `config.menu_poll_skipped_before_actions`. Authentication and the actor callback still run.
+
+### Upgrade notes
+- Bump to `0.26.3`. No migration. The menu JSON shape is unchanged. `count_only=1` is still `{ "unread_count": N }`. The menu response is still `unread_count`, `notifications`, `polling_interval_seconds`, and `menu_html`. The public API response schemas from 0.26.2 are unchanged. The bell poll is not one of those eight endpoints.
+- Hosts do not have to change code. The poll still inherits `ApplicationController`, so sign-in and the actor callback keep running.
+- To skip page work on the poll, set `config.menu_poll_skipped_before_actions` to those callback names. An onboarding redirect is the usual one. Do not list `authenticate_user!`, `set_current_actor`, `set_recipient`, or `verify_authenticity_token`. Those names raise. An unknown name raises at boot.
+- The root-switch before_action is already skipped on the poll. Do not add it to the list. Without `root_recording_id`, the poll still resolves the current root after authentication, so the badge stays on the selected workspace.
+
 ## [0.26.2] - 2026-12-08
 
 ### Fixed
@@ -933,7 +947,9 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.3...HEAD
+[0.26.3]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.2...v0.26.3
+[0.26.2]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.1...v0.26.2
 [0.26.1]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.0...v0.26.1
 [0.22.4]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.3...v0.22.4
 [0.22.3]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.22.2...v0.22.3

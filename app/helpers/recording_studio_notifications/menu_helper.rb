@@ -16,7 +16,8 @@ module RecordingStudioNotifications
           interval_seconds: normalized_polling_interval,
           limit: limit,
           count_known: count_known,
-          unread_count: unread_count
+          unread_count: unread_count,
+          root_id: shell_root_recording&.id
         )
       ) do
         safe_join([

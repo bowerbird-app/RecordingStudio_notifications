@@ -16,6 +16,12 @@ RecordingStudioNotifications.configure do |config|
   # Default: 60 (1 minute)
   # config.polling_interval_seconds = 60
 
+  # Before-actions to skip on the unread poll (`menu.json?count_only=1`).
+  # Use this for page work such as an onboarding redirect. Leave authentication
+  # and the actor callback off the list. `authenticate_user!`, `set_current_actor`,
+  # `set_recipient`, and `verify_authenticity_token` raise if listed.
+  # config.menu_poll_skipped_before_actions = [:redirect_open_signup_onboarding]
+
   # Public unsubscribe links expire after this duration. Default: 1 year.
   # Mailers need default_url_options so unsubscribe_url is absolute.
   # config.unsubscribe_expires_in = 1.year

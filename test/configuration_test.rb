@@ -37,8 +37,18 @@ class ConfigurationTest < Minitest::Test
     assert_equal 1.year, @configuration.to_h.fetch(:unsubscribe_expires_in)
     assert_equal true, @configuration.deliver_later
     assert_equal 60, @configuration.polling_interval_seconds
+    assert_equal [], @configuration.menu_poll_skipped_before_actions
+    assert_equal [], @configuration.to_h.fetch(:menu_poll_skipped_before_actions)
     assert_equal 15.minutes, @configuration.rollup_reservation_timeout
     assert_equal false, @configuration.rollup_delivery_enabled
+  end
+
+  def test_menu_poll_skipped_before_actions_stores_unique_callback_names
+    @configuration.menu_poll_skipped_before_actions = ["prepare_signed_in_page", :prepare_signed_in_page]
+
+    assert_equal [:prepare_signed_in_page], @configuration.menu_poll_skipped_before_actions
+    assert_equal [:prepare_signed_in_page], @configuration.to_h.fetch(:menu_poll_skipped_before_actions)
+    assert @configuration.menu_poll_skipped_before_actions.frozen?
   end
 
   def test_merge_updates_known_attributes_and_ignores_unknown_keys

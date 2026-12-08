@@ -12,6 +12,7 @@ class ApplicationController < ActionController::Base
   before_action :authenticate_user!
   before_action :set_current_actor
   before_action :set_current_impersonator
+  before_action :prepare_signed_in_page
 
   private
 
@@ -27,5 +28,10 @@ class ApplicationController < ActionController::Base
     return unless session[:impersonator_user_id].present?
 
     Current.impersonator = User.find_by(id: session[:impersonator_user_id])
+  end
+
+  # Page chrome for signed-in screens. The unread poll skips this callback.
+  def prepare_signed_in_page
+    response.set_header("X-Recording-Studio-Page-Work", "1")
   end
 end

@@ -11,7 +11,7 @@ module RecordingStudioNotifications
     attr_accessor :actor_resolver, :current_root_resolver, :allowed_url_hosts, :default_channels,
                   :deliver_later, :queue_name, :raise_on_delivery_error, :polling_interval_seconds,
                   :rollup_reservation_timeout, :rollup_delivery_enabled, :unsubscribe_expires_in
-    attr_reader :notification_types, :channels, :layout, :default_inbox_scope, :recipient_scopes
+    attr_reader :menu_poll_skipped_before_actions, :notification_types, :channels, :layout, :default_inbox_scope, :recipient_scopes
 
     def initialize
       @actor_resolver = -> { Current.actor if defined?(Current) && Current.respond_to?(:actor) }
@@ -22,6 +22,7 @@ module RecordingStudioNotifications
       @queue_name = :default
       @raise_on_delivery_error = false
       @polling_interval_seconds = 60
+      @menu_poll_skipped_before_actions = [].freeze
       @rollup_reservation_timeout = 15.minutes
       @rollup_delivery_enabled = false
       @unsubscribe_expires_in = 1.year
@@ -58,6 +59,10 @@ module RecordingStudioNotifications
       @default_inbox_scope = normalized
     end
 
+    def menu_poll_skipped_before_actions=(names)
+      @menu_poll_skipped_before_actions = Array(names).map(&:to_sym).uniq.freeze
+    end
+
     def inbox_scope_for(requested)
       candidate = requested.to_s
       return candidate if INBOX_SCOPES.include?(candidate)
@@ -72,6 +77,7 @@ module RecordingStudioNotifications
         deliver_later: deliver_later,
         queue_name: queue_name,
         polling_interval_seconds: polling_interval_seconds,
+        menu_poll_skipped_before_actions: menu_poll_skipped_before_actions,
         rollup_reservation_timeout: rollup_reservation_timeout,
         rollup_delivery_enabled: rollup_delivery_enabled,
         unsubscribe_expires_in: unsubscribe_expires_in,

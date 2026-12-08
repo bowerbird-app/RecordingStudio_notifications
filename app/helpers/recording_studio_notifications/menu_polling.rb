@@ -4,7 +4,7 @@ module RecordingStudioNotifications
   module MenuPolling
     private
 
-    def polling_menu_data(interval_seconds:, limit:, count_known:, unread_count:)
+    def polling_menu_data(interval_seconds:, limit:, count_known:, unread_count:, root_id: nil)
       data = {
         controller: "recording-studio-notifications--notification-polling",
         "recording-studio-notifications--notification-polling-url-value":
@@ -15,6 +15,7 @@ module RecordingStudioNotifications
         "recording-studio-notifications--notification-polling-overflow-value": notification_badge_overflow
       }
       data["recording-studio-notifications--notification-polling-count-value"] = unread_count if count_known
+      data["recording-studio-notifications--notification-polling-root-id-value"] = root_id if root_id.present?
       data
     end
 

@@ -29,11 +29,8 @@ module RecordingStudioNotifications
       @inbox_scope = notifications_inbox_scope
       @current_root_recording = current_notifications_root_recording
 
+      # The unread poll is MenuPollsController. This action renders the dropdown.
       relation = scoped_notifications
-      if ActiveModel::Type::Boolean.new.cast(params[:count_only])
-        return render json: { unread_count: Services::InboxScope.visible_unread_count(relation) { visible_notification?(_1) } }
-      end
-
       window = inbox_window(relation, limit: (limit = normalized_menu_limit), offset: 0)
       ordered = grouped_notification_sections(window.rows).flat_map(&:groups).sort_by { |item| [item.latest_notification.created_at, item.id] }.reverse
       payload = ordered.first(limit).map { |group| menu_group_payload(group) }
