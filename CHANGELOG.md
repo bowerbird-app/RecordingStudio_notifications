@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The poll sends `ETag` and `Last-Modified` from the actor, the inbox scope, the root, the unread count, and the newest notification `updated_at` in that scope. A repeat request with `If-None-Match` returns `304` when that state is unchanged, and `200` when it changes. The bell stores the ETag and sends it on the next poll.
 - The bell sends `root_recording_id` on the poll when the page already has a root. The poll uses that root and does not run the root-switch before_action. A root the actor cannot view is ignored, and the poll resolves the current root inside the action.
 - Host page before_actions can be skipped on the poll with `config.menu_poll_skipped_before_actions`. Authentication and the actor callback still run.
+- The development and dummy lockfiles update `websocket-driver` to 0.9.2 (CVE-2026-144293 and CVE-2026-144294). The gemspec does not pin it.
 
 ### Upgrade notes
 - Bump to `0.26.2`. No migration. The menu JSON shape is unchanged. `count_only=1` is still `{ "unread_count": N }`. The menu response is still `unread_count`, `notifications`, `polling_interval_seconds`, and `menu_html`.
