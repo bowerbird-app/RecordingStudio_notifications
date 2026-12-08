@@ -73,7 +73,7 @@ class McpCopyTest < Minitest::Test
       assert_operator description.split.size, :>=, 40, name
       assert tool.fetch(:output).present?, name
       refute_banned(description, name)
-      refute_match(/\bnotifications\./, description, name)
+      refute_match(/\bnotifications\.[A-Za-z_]/, description, "#{name} uses a dotted endpoint name")
       assert_includes %w[Notification NotificationPreference], type
       next unless WRITE_TOOLS.include?(name)
 
@@ -133,6 +133,16 @@ class McpCopyTest < Minitest::Test
                  mcp::ID
     assert_equal format(api::NOTIFICATION_TYPE_FORMAT, preferences: "list_notification_preferences"),
                  mcp::NOTIFICATION_TYPE_FIELD
+  end
+
+  def test_list_notifications_description_includes_inbox_watch_copy
+    sentence = "The person can ask you to watch their notifications. To watch this account's inbox, " \
+               "subscribe to inbox:// or to inbox.changed with no recording id. You are told only that the " \
+               "inbox changed. Call list_notifications to read the new notices."
+    list = RecordingStudioNotifications::McpCopy::TOOLS.find { |tool| tool.fetch(:name) == "list_notifications" }
+
+    assert_includes list.fetch(:description), sentence
+    assert list.fetch(:description).end_with?(" #{sentence}")
   end
 
   def test_member_tools_use_the_notification_type

@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.4] - 2026-12-08
+
+### Changed
+- The `list_notifications` tool description tells the agent the person can ask them to watch notifications. To watch this account's inbox, subscribe to `inbox://` or to `inbox.changed` with no recording id. The agent is told only that the inbox changed, then calls `list_notifications` to read the new notices.
+
+### Upgrade notes
+- None required.
+
 ## [0.26.3] - 2026-12-08
 
 ### Changed
@@ -947,7 +955,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.3...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.4...HEAD
+[0.26.4]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.3...v0.26.4
 [0.26.3]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.2...v0.26.3
 [0.26.2]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.1...v0.26.2
 [0.26.1]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.0...v0.26.1
