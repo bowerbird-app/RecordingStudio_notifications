@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.2] - 2026-12-08
+
+### Fixed
+- The eight notification API endpoints document a 200 JSON body. `notifications_inbox` returns `records` and `meta` (`page`, `per_page`, `total_count`, `total_pages`). `notifications_show`, `notifications_mark_read`, `notifications.mark_unread`, `notifications.archive`, and `notifications.unarchive` return one notification. `notifications.preferences` and `notifications.update_preferences` return `records`. Preference `channel` lists registered channels. Preference `cadence` lists `individual`, `daily`, `every_other_day`, `weekly`, `biweekly`, and `monthly`. MCP and OpenAPI docs can show that output.
+- The development and dummy lockfiles update `websocket-driver` to 0.9.2 (`CVE-2026-144293`, `CVE-2026-144294`, `GHSA-q3c8-h5pg-2836`, `GHSA-xr87-hm5c-qpwp`). The gemspec does not depend on it. Rails pulls it in through Action Cable.
+
+### Upgrade notes
+- None required.
+
 ## [0.26.1] - 2026-12-04
 
 ### Added

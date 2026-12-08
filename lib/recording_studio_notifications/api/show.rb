@@ -4,12 +4,16 @@ module RecordingStudioNotifications
   module Api
     class Show
       TITLE = "Show notification"
-      OPENAPI = {
-        title: TITLE,
-        summary: TITLE,
-        description: ToolDescriptions::SHOW,
-        tags: ["Notifications"]
-      }.freeze
+      OPENAPI = ResponseSchemas.documented(
+        {
+          title: TITLE,
+          summary: TITLE,
+          description: ToolDescriptions::SHOW,
+          tags: ["Notifications"]
+        },
+        "One notification.",
+        ResponseSchemas::NOTIFICATION
+      ).freeze
       INPUT_CONTRACT = {
         reject_unknown: false,
         fields: {

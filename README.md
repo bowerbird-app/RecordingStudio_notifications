@@ -680,6 +680,8 @@ Show, mark read, mark unread, and archive return not found for a missing row, an
 
 Preferences lists the channel and cadence rows saved for that person. The rows cover every workspace. Update preferences changes one optional channel, one cadence, or both. Copy `notification_type` from a preferences record. The bundled channel is `in_app`. Leave `enabled` out and that channel row stays as it is. Cadence values are `individual`, `daily`, `every_other_day`, `weekly`, `biweekly`, and `monthly`. A type may reject some of those. A required channel is always delivered, and a preference cannot turn it off. On settings, a required channel is a locked chip inside the channel select, with no remove control, and the form still submits it.
 
+Each endpoint documents that JSON on OpenAPI `responses` `200`. Inbox `records` use the notification fields, and `meta.per_page` is at most 25. Show, mark read, mark unread, archive, and unarchive return one notification. Both preference endpoints return `records`. `channel` is a registered channel or null. `cadence` is one of those cadence values or null.
+
 `notify` and `notify_each` stay host emit. HTML clear-all is not an API endpoint.
 
 ## Migration from 0.24 to 0.25
