@@ -30,13 +30,17 @@ module RecordingStudioNotifications
         }
       end
 
-      def self.openapi(title, description)
-        {
-          title: title,
-          summary: title,
-          description: description,
-          tags: ["Notifications"]
-        }
+      def self.openapi(title, description, response_description)
+        ResponseSchemas.documented(
+          {
+            title: title,
+            summary: title,
+            description: description,
+            tags: ["Notifications"]
+          },
+          response_description,
+          ResponseSchemas::NOTIFICATION
+        )
       end
     end
 
@@ -44,7 +48,8 @@ module RecordingStudioNotifications
       TITLE = "Mark notification read"
       OPENAPI = openapi(
         TITLE,
-        ToolDescriptions::MARK_READ
+        ToolDescriptions::MARK_READ,
+        "The notification after it is marked read."
       ).freeze
       INPUT_CONTRACT = id_contract.freeze
 
@@ -57,7 +62,8 @@ module RecordingStudioNotifications
       TITLE = "Mark notification unread"
       OPENAPI = openapi(
         TITLE,
-        ToolDescriptions::MARK_UNREAD
+        ToolDescriptions::MARK_UNREAD,
+        "The notification after it is marked unread."
       ).freeze
       INPUT_CONTRACT = id_contract.freeze
 
@@ -70,7 +76,8 @@ module RecordingStudioNotifications
       TITLE = "Archive notification"
       OPENAPI = openapi(
         TITLE,
-        ToolDescriptions::ARCHIVE
+        ToolDescriptions::ARCHIVE,
+        "The notification after it is archived."
       ).freeze
       INPUT_CONTRACT = id_contract.freeze
 
@@ -83,7 +90,8 @@ module RecordingStudioNotifications
       TITLE = "Unarchive notification"
       OPENAPI = openapi(
         TITLE,
-        ToolDescriptions::UNARCHIVE
+        ToolDescriptions::UNARCHIVE,
+        "The notification after it is put back in the inbox."
       ).freeze
       INPUT_CONTRACT = id_contract.freeze
 

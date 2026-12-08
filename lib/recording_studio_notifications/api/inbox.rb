@@ -4,28 +4,32 @@ module RecordingStudioNotifications
   module Api
     class Inbox
       TITLE = "Show inbox"
-      OPENAPI = {
-        title: TITLE,
-        summary: TITLE,
-        description: ToolDescriptions::INBOX,
-        tags: ["Notifications"],
-        parameters: [
-          {
-            name: "page",
-            in: "query",
-            required: false,
-            description: ToolDescriptions::PAGE,
-            schema: { type: "integer" }
-          },
-          {
-            name: "per_page",
-            in: "query",
-            required: false,
-            description: ToolDescriptions::PER_PAGE,
-            schema: { type: "integer" }
-          }
-        ]
-      }.freeze
+      OPENAPI = ResponseSchemas.documented(
+        {
+          title: TITLE,
+          summary: TITLE,
+          description: ToolDescriptions::INBOX,
+          tags: ["Notifications"],
+          parameters: [
+            {
+              name: "page",
+              in: "query",
+              required: false,
+              description: ToolDescriptions::PAGE,
+              schema: { type: "integer" }
+            },
+            {
+              name: "per_page",
+              in: "query",
+              required: false,
+              description: ToolDescriptions::PER_PAGE,
+              schema: { type: "integer" }
+            }
+          ]
+        },
+        "The inbox page for this workspace.",
+        ResponseSchemas::INBOX
+      ).freeze
       INPUT_CONTRACT = {
         reject_unknown: false,
         fields: {
