@@ -8,6 +8,10 @@ RecordingStudioNotifications.configure do |config|
     controller.send(:current_root_recording) if controller.respond_to?(:current_root_recording, true)
   end
 
+  # Page work that the unread poll does not need. Authentication and
+  # set_current_actor stay on the poll.
+  config.menu_poll_skipped_before_actions = [:prepare_signed_in_page]
+
   # Enable grouped cadence behavior in the dummy app, including in-app digest grouping.
   config.rollup_delivery_enabled = true
 

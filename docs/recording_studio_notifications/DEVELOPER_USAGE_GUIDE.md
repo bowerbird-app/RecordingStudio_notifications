@@ -375,8 +375,8 @@ Inbox behavior:
 
 Menu behavior:
 
-- The menu list loads the first time the bell opens. Endpoint (under mount path): `GET /notifications/menu.json?limit=5`
-- Polling uses `GET /notifications/menu.json?count_only=1` and returns the unread count only.
+- The menu list loads the first time the bell opens. Endpoint (under mount path): `GET /notifications/menu.json?limit=5`. That response renders the dropdown HTML.
+- Polling uses `GET /notifications/menu.json?count_only=1` and returns the unread count only. It does not render the dropdown. The bell adds `root_recording_id` from the page. A repeat poll sends `If-None-Match` and receives `304` when the unread state is unchanged.
 - The menu response includes the unread count, recent items, and rendered menu HTML.
 - The count uses `InboxScope.unread_count` when viewable roots are available in SQL. Otherwise it is `InboxScope.unread_total` after the per-row visible check.
 - `limit` defaults to 5 and caps at 25. The unread count still covers notices that are not in that list.

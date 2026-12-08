@@ -10,11 +10,13 @@ export default class extends Controller {
     limit: Number,
     countKnown: Boolean,
     count: Number,
-    overflow: String
+    overflow: String,
+    rootId: String
   }
 
   connect() {
     this.menuCount = null
+    this.countEtag = null
     this.bindBell()
     if (!this.countKnownValue) this.refreshCount()
     this.startPolling()
@@ -116,9 +118,14 @@ export default class extends Controller {
     if (!this.urlValue || this.countRequest) return
 
     try {
-      this.countRequest = this.fetchJson(this.buildCountUrl())
+      const headers = {}
+      if (this.countEtag) headers["If-None-Match"] = this.countEtag
+      this.countRequest = this.fetchJson(this.buildCountUrl(), headers)
       const payload = await this.countRequest
-      const unreadCount = Number(payload?.unread_count)
+      if (!payload || payload.unchanged) return
+      if (payload.etag) this.countEtag = payload.etag
+
+      const unreadCount = Number(payload.unread_count)
       if (!Number.isFinite(unreadCount)) return
 
       this.countValue = unreadCount
@@ -189,18 +196,26 @@ export default class extends Controller {
   buildCountUrl() {
     const url = new URL(this.urlValue, window.location.origin)
     url.searchParams.set("count_only", "1")
+    if (this.hasRootIdValue && this.rootIdValue) {
+      url.searchParams.set("root_recording_id", this.rootIdValue)
+    }
     return url.toString()
   }
 
-  async fetchJson(url) {
+  async fetchJson(url, headers = {}) {
     const response = await fetch(url, {
-      headers: { Accept: "application/json" },
-      credentials: "same-origin"
+      headers: { Accept: "application/json", ...headers },
+      credentials: "same-origin",
+      cache: "no-store"
     })
 
+    if (response.status === 304) return { unchanged: true }
     if (!response.ok) return null
 
-    return response.json()
+    const payload = await response.json()
+    const etag = response.headers && typeof response.headers.get === "function" ? response.headers.get("ETag") : null
+    if (etag && payload && typeof payload === "object") payload.etag = etag
+    return payload
   }
 
   normalizedIntervalSeconds() {

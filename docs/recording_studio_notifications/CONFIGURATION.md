@@ -354,12 +354,23 @@ A scope with no block arguments is called with none. Any other scope receives on
 
 The top-nav bell shows the unread count in the page when Accessible can list viewable roots in SQL. The menu list loads the first time the bell opens. Polling fetches the unread count only.
 
-- Menu endpoint: `/notifications/menu.json` (under your mount path)
-- Count endpoint: the same URL with `count_only=1`
-- The menu payload includes the unread count, recent items, and rendered menu HTML.
-- The count payload is the unread count only. On the SQL path it is `InboxScope.unread_count`. Without SQL root ids it is `InboxScope.unread_total` after the per-row visible check.
+- Menu endpoint: `/notifications/menu.json` (under your mount path). Opening the bell requests this URL and the response includes the unread count, recent items, and rendered menu HTML.
+- Count endpoint: the same URL with `count_only=1`. The body is `{ "unread_count": N }`. It does not include menu HTML.
+- The bell sends `root_recording_id` on the count request when the page already resolved a root. The poll uses that root and does not run the root-switch before_action. A root the actor cannot view is ignored, and the poll resolves the current root inside the action instead.
+- The count response sends an `ETag` and `Last-Modified` from the actor, the inbox scope, the root, the unread count, and the newest `updated_at` in that scope. A repeat request with `If-None-Match` returns `304` when that state is unchanged, and `200` when it changes. The gem's Stimulus controller stores the ETag and sends it on the next poll.
+- On the SQL path the count is `InboxScope.unread_count`. Without SQL root ids it is the unread total after the per-row visible check.
 - Poll interval is controlled by `polling_interval_seconds`.
 - Non-positive values are normalized to `60` seconds.
+
+The poll ETag does not include the flash. A pending notice stays in the session for the next page. The bell keeps the root id from the page that rendered it until that page loads again.
+
+The poll controller inherits the host `ApplicationController`, so authentication and the actor callback still run. Page work on that controller does not. Set the callback names to skip:
+
+```ruby
+config.menu_poll_skipped_before_actions = [:redirect_open_signup_onboarding]
+```
+
+`authenticate_user!`, `set_current_actor`, `set_recipient`, and `verify_authenticity_token` raise if you list them. An unknown name raises when the app boots. The root-switch before_action is already skipped on the poll. Hosts do not add it here.
 
 ---
 

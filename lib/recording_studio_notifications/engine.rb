@@ -120,6 +120,10 @@ module RecordingStudioNotifications
       RecordingStudioNotifications::Engine.send(:record_accessible_actions)
     end
 
+    initializer "recording_studio_notifications.menu_poll" do
+      config.to_prepare { RecordingStudioNotifications::MenuPollsController.apply_skipped_before_actions! }
+    end
+
     initializer "recording_studio_notifications.metrics" do
       config.to_prepare { RecordingStudioNotifications::Metrics.register! }
     end

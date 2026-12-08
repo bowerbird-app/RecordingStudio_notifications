@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "recording_studio_notifications/menu_poll_constraint"
+
 RecordingStudioNotifications::Engine.routes.draw do
   resource :settings, only: %i[show update]
 
@@ -8,6 +10,7 @@ RecordingStudioNotifications::Engine.routes.draw do
 
   resources :notifications, only: %i[index show] do
     collection do
+      get :menu, to: "menu_polls#poll", constraints: RecordingStudioNotifications::MenuPollConstraint.new, as: :menu_poll
       get :menu
       get "groups/:group_id/page", action: :group_page, as: :group_page
       patch :clear_all

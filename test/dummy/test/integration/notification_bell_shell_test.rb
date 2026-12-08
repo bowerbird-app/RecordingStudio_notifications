@@ -146,6 +146,140 @@ class NotificationBellShellTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the poll is unchanged until a notification arrives and the menu renders on open" do
+    notice = session.dig("flash", "flashes", "notice").to_s
+    assert_includes notice, "now active"
+
+    partials = []
+    ActiveSupport::Notifications.subscribed(lambda { |*, payload|
+      partials << payload[:identifier].to_s
+    }, "render_partial.action_view") do
+      get "/notifications/notifications/menu.json", params: { count_only: 1 }
+    end
+
+    assert_response :success
+    etag = response.headers["ETag"]
+    assert etag.present?
+    assert_count_only(3)
+    assert partials.none? { |identifier| identifier.include?("menu") }
+    assert_nil page_work_header
+
+    get "/notifications/notifications/menu.json",
+        params: { count_only: 1 },
+        headers: { "If-None-Match" => etag }
+
+    assert_response :not_modified
+    assert_predicate response.body, :blank?
+    assert_includes session.dig("flash", "flashes", "notice").to_s, "now active"
+
+    title = "Fresh arrival #{SecureRandom.hex(4)}"
+    notify(@root, title)
+
+    opened = []
+    ActiveSupport::Notifications.subscribed(lambda { |*, payload|
+      opened << payload[:identifier].to_s
+    }, "render_partial.action_view") do
+      get "/notifications/notifications/menu.json", params: { limit: 5 }
+    end
+
+    assert_response :success
+    assert_equal "1", page_work_header
+    menu_html = JSON.parse(response.body).fetch("menu_html")
+    assert_includes menu_html, title
+    assert opened.any? { |identifier| identifier.include?("menu") }
+
+    get "/notifications/notifications/menu.json",
+        params: { count_only: 1 },
+        headers: { "If-None-Match" => etag }
+
+    assert_response :success
+    assert_count_only(4)
+    assert_nil page_work_header
+  end
+
+  test "an unauthenticated poll is rejected" do
+    sign_out @viewer
+
+    get "/notifications/notifications/menu.json", params: { count_only: 1 }
+
+    assert_response :unauthorized
+    refute_includes response.body, "menu_html"
+    refute_includes response.body, "unread_count"
+  end
+
+  test "the poll uses the page root and skips root-switch listing" do
+    get "/"
+
+    assert_response :success
+    root_id = css_select("[data-recording-studio-notifications--notification-polling-root-id-value]").first["data-recording-studio-notifications--notification-polling-root-id-value"]
+    assert_equal @root.id, root_id
+
+    listing = []
+    ActiveSupport::Notifications.subscribed(lambda { |*, payload|
+      listing << payload[:sql].to_s
+    }, "sql.active_record") do
+      get "/notifications/notifications/menu.json", params: { count_only: 1, root_recording_id: root_id }
+    end
+
+    assert_response :success
+    assert_count_only(3)
+    assert listing.none? { |sql| sql.include?("recording_studio_root_switchable_selections") }
+    assert listing.none? { |sql| sql.match?(/ORDER BY "workspaces"\."name"/) }
+
+    get "/notifications/notifications/menu.json", params: { count_only: 1 }
+
+    assert_response :success
+    assert_count_only(3)
+  end
+
+  test "the poll refuses to skip authentication" do
+    RecordingStudioNotifications::MenuPollsController.apply_skipped_before_actions!
+
+    original = RecordingStudioNotifications.configuration.menu_poll_skipped_before_actions
+    RecordingStudioNotifications.configuration.menu_poll_skipped_before_actions = [:authenticate_user!]
+
+    error = assert_raises(ArgumentError) do
+      RecordingStudioNotifications::MenuPollsController.apply_skipped_before_actions!
+    end
+    assert_includes error.message, "authenticate_user!"
+
+    RecordingStudioNotifications.configuration.menu_poll_skipped_before_actions = [:missing_page_work]
+    assert_raises(ArgumentError) do
+      RecordingStudioNotifications::MenuPollsController.apply_skipped_before_actions!
+    end
+  ensure
+    RecordingStudioNotifications.configuration.menu_poll_skipped_before_actions = original
+  end
+
+  test "the poll counts visible rows when sql root ids are unavailable" do
+    RecordingStudioNotifications.configuration.default_inbox_scope = "all"
+
+    without_sql_root_ids do
+      get "/notifications/notifications/menu.json", params: { count_only: 1, inbox_scope: "all" }
+
+      assert_response :success
+      assert_count_only(4)
+      refute_includes response.body, "menu_html"
+    end
+  end
+
+  test "a root the actor cannot view does not replace the resolved root" do
+    get "/notifications/notifications/menu.json", params: { count_only: 1, root_recording_id: @denied_root.id }
+
+    assert_response :success
+    assert_count_only(3)
+
+    get "/notifications/notifications/menu.json", params: { count_only: 1, root_recording_id: "not-a-root" }
+
+    assert_response :success
+    assert_count_only(3)
+
+    get "/notifications/notifications/menu.json", params: { count_only: 1, root_recording_id: SecureRandom.uuid }
+
+    assert_response :success
+    assert_count_only(3)
+  end
+
   test "the fallback shell does not use a plain unread count" do
     scope = RecordingStudioNotifications::Services::InboxScope
     RecordingStudioNotifications.configuration.default_inbox_scope = "all"
@@ -173,6 +307,10 @@ class NotificationBellShellTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def page_work_header
+    response.headers["X-Recording-Studio-Page-Work"]
+  end
 
   def assert_count_only(count)
     payload = JSON.parse(response.body)
