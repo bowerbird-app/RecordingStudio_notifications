@@ -34,7 +34,9 @@ module RecordingStudioNotifications
           read: "mark_notification_read",
           unread: "mark_notification_unread",
           archive: "archive_notification"
-        )
+        ) + " The person can ask you to watch their notifications. To watch this account's inbox, " \
+            "subscribe to inbox:// or to inbox.changed with no recording id. You are told only that the " \
+            "inbox changed. Call list_notifications to read the new notices."
       ).freeze
 
       SHOW = (
