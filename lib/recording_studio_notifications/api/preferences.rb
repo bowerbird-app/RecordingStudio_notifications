@@ -4,12 +4,16 @@ module RecordingStudioNotifications
   module Api
     class Preferences
       TITLE = "Show notification preferences"
-      OPENAPI = {
-        title: TITLE,
-        summary: TITLE,
-        description: ToolDescriptions::PREFERENCES,
-        tags: ["Notifications"]
-      }.freeze
+      OPENAPI = ResponseSchemas.documented(
+        {
+          title: TITLE,
+          summary: TITLE,
+          description: ToolDescriptions::PREFERENCES,
+          tags: ["Notifications"]
+        },
+        "The saved preference rows.",
+        ResponseSchemas::PREFERENCES
+      ).freeze
 
       def self.call(context)
         recipient = Gate.authorize_preferences!(context)
@@ -21,12 +25,16 @@ module RecordingStudioNotifications
 
     class UpdatePreferences
       TITLE = "Update notification preferences"
-      OPENAPI = {
-        title: TITLE,
-        summary: TITLE,
-        description: ToolDescriptions::UPDATE_PREFERENCES,
-        tags: ["Notifications"]
-      }.freeze
+      OPENAPI = ResponseSchemas.documented(
+        {
+          title: TITLE,
+          summary: TITLE,
+          description: ToolDescriptions::UPDATE_PREFERENCES,
+          tags: ["Notifications"]
+        },
+        "The preference rows after the change.",
+        ResponseSchemas::PREFERENCES
+      ).freeze
       INPUT_CONTRACT = {
         reject_unknown: true,
         fields: {

@@ -135,6 +135,38 @@ class ApiToolDescriptionsTest < Minitest::Test
     end
   end
 
+  def test_response_schemas_match_the_serializers
+    show = response_schema("notifications_show")
+    assert_equal notification_keys, property_names(show)
+    assert_equal notification_keys, show.fetch(:required)
+
+    NOTIFICATION_TOOLS.each do |name|
+      schema = response_schema(name)
+      assert_equal show.fetch(:properties), schema.fetch(:properties), name
+      assert_equal notification_keys, schema.fetch(:required), name
+    end
+
+    inbox = response_schema("notifications_inbox")
+    assert_equal %w[records meta], property_names(inbox)
+    assert_equal %w[records meta], inbox.fetch(:required)
+    assert_equal notification_keys, property_names(inbox.dig(:properties, :records, :items))
+    meta = inbox.dig(:properties, :meta)
+    assert_equal %w[page per_page total_count total_pages], property_names(meta)
+    assert_equal %w[page per_page total_count total_pages], meta.fetch(:required)
+    assert_equal inbox_page_size.to_i, meta.dig(:properties, :per_page, :maximum)
+    assert_equal RecordingStudioNotifications::Api::ToolDescriptions::PAGE_SIZE, meta.dig(:properties, :per_page, :maximum)
+
+    preferences = response_schema("notifications.preferences")
+    item = preferences.dig(:properties, :records, :items)
+    assert_equal preference_keys, property_names(item)
+    assert_equal preference_keys, item.fetch(:required)
+    assert_equal cadence_names, item.dig(:properties, :cadence, :enum).compact
+    assert_equal channel_names, item.dig(:properties, :channel, :enum).compact
+
+    update = response_schema("notifications.update_preferences")
+    assert_equal item.fetch(:properties), update.dig(:properties, :records, :items, :properties)
+  end
+
   private
 
   def inbox_page_size
@@ -180,6 +212,28 @@ class ApiToolDescriptionsTest < Minitest::Test
 
   def assert_includes_field(text, field, label)
     assert_match(/\b#{Regexp.escape(field)}\b/, text, "#{label} omits #{field}")
+  end
+
+  def response_schema(name)
+    response = endpoint(name).fetch(:openapi).fetch(:responses).fetch("200")
+    schema = response.dig(:content, "application/json", :schema)
+
+    assert_equal "object", schema[:type], name
+    refute schema.key?("$ref"), name
+    refute schema.key?(:$ref), name
+    schema
+  end
+
+  def property_names(schema)
+    schema.fetch(:properties).keys.map(&:to_s)
+  end
+
+  def cadence_names
+    RecordingStudioNotifications::NotificationTypeRegistry::CADENCES.map(&:to_s)
+  end
+
+  def channel_names
+    RecordingStudioNotifications::Configuration.new.channels.keys.map(&:to_s)
   end
 
   def notification_keys
