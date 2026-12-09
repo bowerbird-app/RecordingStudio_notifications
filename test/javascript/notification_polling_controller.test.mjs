@@ -149,7 +149,6 @@ function controllerFor({ countKnown = true, count = 3 } = {}) {
   controller.contentTarget = shell.content
   controller.loadingTarget = shell.loading
   controller.urlValue = MENU_URL
-  controller.intervalValue = 60
   controller.limitValue = 5
   controller.countKnownValue = countKnown
   controller.hasCountValue = countKnown
@@ -160,6 +159,7 @@ function controllerFor({ countKnown = true, count = 3 } = {}) {
 
 function installBrowser(fetch) {
   const timers = []
+  const listeners = new Map()
   globalThis.window = {
     location: { origin: "http://example.test" },
     setInterval(callback) {
@@ -173,9 +173,22 @@ function installBrowser(fetch) {
   }
   globalThis.fetch = fetch
   globalThis.document = {
+    visibilityState: "visible",
     body: element("body"),
     createElement(tag) {
       return element(tag)
+    },
+    addEventListener(type, handler) {
+      const list = listeners.get(type) || []
+      list.push(handler)
+      listeners.set(type, list)
+    },
+    removeEventListener(type, handler) {
+      listeners.set(type, (listeners.get(type) || []).filter((item) => item !== handler))
+    },
+    setVisibility(state) {
+      this.visibilityState = state
+      ;(listeners.get("visibilitychange") || []).forEach((handler) => handler())
     }
   }
   globalThis.DOMParser = class {
@@ -203,7 +216,7 @@ async function flush() {
 
 test("connect does not request the menu when the badge was server rendered", async () => {
   const calls = []
-  installBrowser(async (url) => {
+  const timers = installBrowser(async (url) => {
     calls.push(String(url))
     return jsonResponse({ unread_count: 3 })
   })
@@ -213,11 +226,12 @@ test("connect does not request the menu when the badge was server rendered", asy
   await flush()
 
   assert.deepEqual(calls, [])
+  assert.equal(timers.length, 0)
 })
 
 test("connect requests the count once when the badge was not server rendered", async () => {
   const calls = []
-  installBrowser(async (url) => {
+  const timers = installBrowser(async (url) => {
     calls.push(String(url))
     return jsonResponse({ unread_count: 4 })
   })
@@ -232,9 +246,27 @@ test("connect requests the count once when the badge was not server rendered", a
   assert.doesNotMatch(calls[0], /limit=/)
   assert.equal(button.getAttribute("aria-label"), "Notifications, 4 unread")
   assert.equal(button.querySelector(":scope > span[aria-hidden='true']").textContent, "4")
+  assert.equal(timers.length, 0)
 })
 
-test("the poll requests the count and not the menu", async () => {
+test("a hidden tab makes no count request", async () => {
+  const calls = []
+  const timers = installBrowser(async (url) => {
+    calls.push(String(url))
+    return jsonResponse({ unread_count: 4 })
+  })
+  document.visibilityState = "hidden"
+  const { controller } = controllerFor({ countKnown: false, count: 0 })
+
+  controller.connect()
+  document.setVisibility("hidden")
+  await flush()
+
+  assert.deepEqual(calls, [])
+  assert.equal(timers.length, 0)
+})
+
+test("becoming visible requests the count once and not the menu", async () => {
   const calls = []
   const timers = installBrowser(async (url) => {
     calls.push(String(url))
@@ -242,17 +274,19 @@ test("the poll requests the count and not the menu", async () => {
   })
   const { controller, panel } = controllerFor()
   panel.innerHTML = "already loaded"
+  document.visibilityState = "hidden"
 
   controller.connect()
   await flush()
   assert.deepEqual(calls, [])
 
-  timers[0]()
+  document.setVisibility("visible")
   await flush()
 
   assert.equal(calls.length, 1)
   assert.match(calls[0], /count_only=1/)
   assert.equal(panel.innerHTML, "already loaded")
+  assert.equal(timers.length, 0)
 })
 
 test("the first open loads the menu and a later open does not when the count is unchanged", async () => {
@@ -361,9 +395,9 @@ test("closing the bell does not request the menu", async () => {
   assert.deepEqual(calls, [])
 })
 
-test("the poll sends the page root and revalidates with the previous etag", async () => {
+test("becoming visible sends the page root and revalidates with the previous etag", async () => {
   const calls = []
-  const timers = installBrowser(async (url, options) => {
+  installBrowser(async (url, options) => {
     calls.push({ url: String(url), headers: options?.headers || {} })
     if (options?.headers?.["If-None-Match"]) return { ok: false, status: 304, headers: { get() { return null } } }
 
@@ -381,13 +415,19 @@ test("the poll sends the page root and revalidates with the previous etag", asyn
   controller.connect()
   await flush()
 
+  assert.equal(calls.length, 1)
   assert.match(calls[0].url, /count_only=1/)
   assert.match(calls[0].url, /root_recording_id=11111111-1111-1111-1111-111111111111/)
   assert.equal(button.getAttribute("aria-label"), "Notifications, 2 unread")
 
-  timers[0]()
+  document.setVisibility("hidden")
+  await flush()
+  assert.equal(calls.length, 1)
+
+  document.setVisibility("visible")
   await flush()
 
+  assert.equal(calls.length, 2)
   assert.equal(calls[1].headers["If-None-Match"], "W/\"count-1\"")
   assert.equal(button.getAttribute("aria-label"), "Notifications, 2 unread")
   assert.equal(button.querySelector(":scope > span[aria-hidden='true']").textContent, "2")

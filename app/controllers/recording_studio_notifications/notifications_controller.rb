@@ -38,7 +38,6 @@ module RecordingStudioNotifications
       render json: {
         unread_count: window.unread_count,
         notifications: payload,
-        polling_interval_seconds: RecordingStudioNotifications.configuration.polling_interval_seconds,
         menu_html: render_to_string(
           partial: "recording_studio_notifications/notifications/menu_component",
           formats: [:html],

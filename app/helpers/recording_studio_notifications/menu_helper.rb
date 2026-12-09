@@ -13,7 +13,6 @@ module RecordingStudioNotifications
       content_tag(
         :div,
         data: polling_menu_data(
-          interval_seconds: normalized_polling_interval,
           limit: limit,
           count_known: count_known,
           unread_count: unread_count,
@@ -76,13 +75,6 @@ module RecordingStudioNotifications
 
     def notification_menu_children(notification)
       Array(notification_menu_value(notification, :children)).select { |child| child.respond_to?(:[]) }
-    end
-
-    def normalized_polling_interval
-      interval = RecordingStudioNotifications.configuration.polling_interval_seconds.to_i
-      return 60 if interval <= 0
-
-      interval
     end
 
     def shell_unread_count(recipient)

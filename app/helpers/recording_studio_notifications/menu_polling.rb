@@ -4,12 +4,11 @@ module RecordingStudioNotifications
   module MenuPolling
     private
 
-    def polling_menu_data(interval_seconds:, limit:, count_known:, unread_count:, root_id: nil)
+    def polling_menu_data(limit:, count_known:, unread_count:, root_id: nil)
       data = {
         controller: "recording-studio-notifications--notification-polling",
         "recording-studio-notifications--notification-polling-url-value":
           recording_studio_notifications.menu_notifications_path(format: :json),
-        "recording-studio-notifications--notification-polling-interval-value": interval_seconds,
         "recording-studio-notifications--notification-polling-limit-value": limit,
         "recording-studio-notifications--notification-polling-count-known-value": (count_known ? "true" : "false"),
         "recording-studio-notifications--notification-polling-overflow-value": notification_badge_overflow

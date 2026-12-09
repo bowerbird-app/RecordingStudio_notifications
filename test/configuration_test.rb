@@ -36,7 +36,8 @@ class ConfigurationTest < Minitest::Test
     assert_equal 1.year, @configuration.unsubscribe_expires_in
     assert_equal 1.year, @configuration.to_h.fetch(:unsubscribe_expires_in)
     assert_equal true, @configuration.deliver_later
-    assert_equal 60, @configuration.polling_interval_seconds
+    refute_respond_to @configuration, :polling_interval_seconds
+    refute @configuration.to_h.key?(:polling_interval_seconds)
     assert_equal [], @configuration.menu_poll_skipped_before_actions
     assert_equal [], @configuration.to_h.fetch(:menu_poll_skipped_before_actions)
     assert_equal 15.minutes, @configuration.rollup_reservation_timeout
@@ -61,7 +62,8 @@ class ConfigurationTest < Minitest::Test
 
     assert_equal ["example.com"], @configuration.allowed_url_hosts
     assert_equal :notifications, @configuration.queue_name
-    assert_equal 30, @configuration.polling_interval_seconds
+    refute_respond_to @configuration, :polling_interval_seconds
+    refute @configuration.to_h.key?(:polling_interval_seconds)
     refute_respond_to @configuration, :strict_registration
     refute_respond_to @configuration, :unknown
   end

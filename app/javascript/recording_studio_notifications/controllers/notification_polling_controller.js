@@ -6,7 +6,6 @@ export default class extends Controller {
   static targets = ["content", "loading"]
   static values = {
     url: String,
-    interval: Number,
     limit: Number,
     countKnown: Boolean,
     count: Number,
@@ -18,12 +17,12 @@ export default class extends Controller {
     this.menuCount = null
     this.countEtag = null
     this.bindBell()
+    this.bindVisibility()
     if (!this.countKnownValue) this.refreshCount()
-    this.startPolling()
   }
 
   disconnect() {
-    this.stopPolling()
+    this.unbindVisibility()
     this.unbindBell()
     this.restorePopover()
   }
@@ -115,6 +114,7 @@ export default class extends Controller {
   }
 
   async refreshCount() {
+    if (document.visibilityState === "hidden") return
     if (!this.urlValue || this.countRequest) return
 
     try {
@@ -131,7 +131,7 @@ export default class extends Controller {
       this.countValue = unreadCount
       this.updateBadge(unreadCount)
     } catch (_error) {
-      // Ignore a missed count and try again on the next interval.
+      // Ignore a missed count. The next time the tab is shown, try again.
     } finally {
       this.countRequest = null
     }
@@ -167,20 +167,19 @@ export default class extends Controller {
     return node
   }
 
-  startPolling() {
-    this.stopPolling()
-
-    const interval = this.normalizedIntervalSeconds()
-    this.pollingTimer = window.setInterval(() => {
+  bindVisibility() {
+    this.onVisibilityChange = () => {
+      if (document.visibilityState !== "visible") return
       this.refreshCount()
-    }, interval * 1000)
+    }
+    document.addEventListener("visibilitychange", this.onVisibilityChange)
   }
 
-  stopPolling() {
-    if (!this.pollingTimer) return
+  unbindVisibility() {
+    if (!this.onVisibilityChange) return
 
-    window.clearInterval(this.pollingTimer)
-    this.pollingTimer = null
+    document.removeEventListener("visibilitychange", this.onVisibilityChange)
+    this.onVisibilityChange = null
   }
 
   buildMenuUrl() {
@@ -216,11 +215,6 @@ export default class extends Controller {
     const etag = response.headers && typeof response.headers.get === "function" ? response.headers.get("ETag") : null
     if (etag && payload && typeof payload === "object") payload.etag = etag
     return payload
-  }
-
-  normalizedIntervalSeconds() {
-    const interval = this.intervalValue
-    return Number.isFinite(interval) && interval > 0 ? interval : 60
   }
 
   parkPopover() {

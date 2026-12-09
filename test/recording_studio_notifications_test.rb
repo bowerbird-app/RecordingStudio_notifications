@@ -109,6 +109,8 @@ class RecordingStudioNotificationsTest < Minitest::Test
     assert_includes polling_controller, "class extends Controller"
     assert_includes polling_controller, "this.refreshCount()"
     assert_includes polling_controller, "count_only"
+    assert_includes polling_controller, "visibilitychange"
+    refute_includes polling_controller, "setInterval"
     refute_includes polling_controller, "this.refresh()"
     assert_includes engine_importmap, 'under: "controllers/recording_studio_notifications"'
   end

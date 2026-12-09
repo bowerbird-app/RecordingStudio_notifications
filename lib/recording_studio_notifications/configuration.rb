@@ -9,7 +9,7 @@ module RecordingStudioNotifications
     INBOX_SCOPES = %w[all current_root].freeze
 
     attr_accessor :actor_resolver, :current_root_resolver, :allowed_url_hosts, :default_channels,
-                  :deliver_later, :queue_name, :raise_on_delivery_error, :polling_interval_seconds,
+                  :deliver_later, :queue_name, :raise_on_delivery_error,
                   :rollup_reservation_timeout, :rollup_delivery_enabled, :unsubscribe_expires_in
     attr_reader :menu_poll_skipped_before_actions, :notification_types, :channels, :layout, :default_inbox_scope, :recipient_scopes
 
@@ -21,7 +21,6 @@ module RecordingStudioNotifications
       @deliver_later = true
       @queue_name = :default
       @raise_on_delivery_error = false
-      @polling_interval_seconds = 60
       @menu_poll_skipped_before_actions = [].freeze
       @rollup_reservation_timeout = 15.minutes
       @rollup_delivery_enabled = false
@@ -76,7 +75,6 @@ module RecordingStudioNotifications
         default_channels: default_channels,
         deliver_later: deliver_later,
         queue_name: queue_name,
-        polling_interval_seconds: polling_interval_seconds,
         menu_poll_skipped_before_actions: menu_poll_skipped_before_actions,
         rollup_reservation_timeout: rollup_reservation_timeout,
         rollup_delivery_enabled: rollup_delivery_enabled,

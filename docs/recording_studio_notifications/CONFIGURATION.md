@@ -39,7 +39,6 @@ This does the following:
 | `deliver_later` | Boolean | `true` | Whether deliveries enqueue via ActiveJob by default. |
 | `queue_name` | Symbol/String | `:default` | Queue used by notification delivery jobs. |
 | `raise_on_delivery_error` | Boolean | `false` | If true, delivery exceptions bubble; if false, errors are captured/logged. |
-| `polling_interval_seconds` | Integer | `60` | Polling cadence for the unread count. The menu list loads when the bell opens. |
 | `rollup_reservation_timeout` | ActiveSupport duration | `15.minutes` | Releases an interrupted rollup reservation for a later scheduler retry. |
 | `rollup_delivery_enabled` | Boolean | `false` | Enables scheduled external rollup dispatch after channel adapters and scheduler are ready. |
 | `unsubscribe_expires_in` | ActiveSupport duration | `1.year` | Lifetime of a signed public unsubscribe link. The link only turns one optional channel off. |
@@ -61,9 +60,6 @@ RecordingStudioNotifications.configure do |config|
   config.deliver_later = true
   config.queue_name = :default
   config.raise_on_delivery_error = false
-
-  # Top-nav menu polling interval (seconds)
-  config.polling_interval_seconds = 60
 
   # Enable only after configuring a recurring scheduler and rollup-capable adapters.
   config.rollup_delivery_enabled = false
@@ -87,12 +83,10 @@ Example YAML:
 
 ```yaml
 development:
-  polling_interval_seconds: 30
   deliver_later: true
   queue_name: default
 
 production:
-  polling_interval_seconds: 60
   deliver_later: true
   queue_name: notifications
 ```
@@ -100,8 +94,8 @@ production:
 Example `config.x`:
 
 ```ruby
-config.x.recording_studio_notifications.polling_interval_seconds = 45
 config.x.recording_studio_notifications.deliver_later = true
+config.x.recording_studio_notifications.queue_name = :notifications
 ```
 
 ---
@@ -350,27 +344,27 @@ end
 
 A scope with no block arguments is called with none. Any other scope receives one context object. Return an `ActiveRecord::Relation` when the audience is large so the job can load it in batches. Return an array when the recipients are already resolved. The job never serializes that relation.
 
-## Notification Menu Polling
+## Notification menu count
 
-The top-nav bell shows the unread count in the page when Accessible can list viewable roots in SQL. The menu list loads the first time the bell opens. Polling fetches the unread count only.
+The top-nav bell shows the unread count in the page when Accessible can list viewable roots in SQL. The menu list loads the first time the bell opens, and again on a later open when that count has changed. The bell does not poll.
 
 - Menu endpoint: `/notifications/menu.json` (under your mount path). Opening the bell requests this URL and the response includes the unread count, recent items, and rendered menu HTML.
 - Count endpoint: the same URL with `count_only=1`. The body is `{ "unread_count": N }`. It does not include menu HTML.
-- The bell sends `root_recording_id` on the count request when the page already resolved a root. The poll uses that root and does not run the root-switch before_action. A root the actor cannot view is ignored, and the poll resolves the current root inside the action instead.
-- The count response sends an `ETag` and `Last-Modified` from the actor, the inbox scope, the root, the unread count, and the newest `updated_at` in that scope. A repeat request with `If-None-Match` returns `304` when that state is unchanged, and `200` when it changes. The gem's Stimulus controller stores the ETag and sends it on the next poll.
+- When the count was not rendered in the page, the bell requests it once on load.
+- A hidden tab makes no requests. When that tab becomes visible, the bell requests the count once.
+- The bell sends `root_recording_id` on the count request when the page already resolved a root. The count request uses that root and does not run the root-switch before_action. A root the actor cannot view is ignored, and the count request resolves the current root inside the action instead.
+- The count response sends an `ETag` and `Last-Modified` from the actor, the inbox scope, the root, the unread count, and the newest `updated_at` in that scope. A repeat request with `If-None-Match` returns `304` when that state is unchanged, and `200` when it changes. The gem's Stimulus controller stores the ETag and sends it on the next count request.
 - On the SQL path the count is `InboxScope.unread_count`. Without SQL root ids it is the unread total after the per-row visible check.
-- Poll interval is controlled by `polling_interval_seconds`.
-- Non-positive values are normalized to `60` seconds.
 
-The poll ETag does not include the flash. A pending notice stays in the session for the next page. The bell keeps the root id from the page that rendered it until that page loads again.
+The count ETag does not include the flash. A pending notice stays in the session for the next page. The bell keeps the root id from the page that rendered it until that page loads again.
 
-The poll controller inherits the host `ApplicationController`, so authentication and the actor callback still run. Page work on that controller does not. Set the callback names to skip:
+The count request inherits the host `ApplicationController`, so authentication and the actor callback still run. Page work on that controller does not. Set the callback names to skip:
 
 ```ruby
 config.menu_poll_skipped_before_actions = [:redirect_open_signup_onboarding]
 ```
 
-`authenticate_user!`, `set_current_actor`, `set_recipient`, and `verify_authenticity_token` raise if you list them. An unknown name raises when the app boots. The root-switch before_action is already skipped on the poll. Hosts do not add it here.
+`authenticate_user!`, `set_current_actor`, `set_recipient`, and `verify_authenticity_token` raise if you list them. An unknown name raises when the app boots. The root-switch before_action is already skipped on the count request. Hosts do not add it here.
 
 ---
 
@@ -388,7 +382,6 @@ Configuration merge order (later wins):
 ## Runtime Access
 
 ```ruby
-RecordingStudioNotifications.configuration.polling_interval_seconds
 RecordingStudioNotifications.configuration.deliver_later
 RecordingStudioNotifications.configuration.to_h
 ```
@@ -401,7 +394,6 @@ RecordingStudioNotifications.configuration.to_h
 |---|---|
 | YAML values not applying | Ensure `config/recording_studio_notifications.yml` has valid YAML and environment keys. |
 | `config.x` ignored | Verify keys are set in the active environment file. |
-| Polling too frequent/slow | Set `polling_interval_seconds` to a suitable positive integer in initializer/YAML/config.x. |
 
 ---
 

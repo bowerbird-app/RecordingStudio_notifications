@@ -355,7 +355,7 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes controller, "visible_notification_group(params[:group_id])"
     assert_includes controller, "@inbox_scope = notifications_inbox_scope"
     refute_includes controller, "@inbox_scope = \"all\""
-    assert_includes controller, "polling_interval_seconds"
+    refute_includes controller, "polling_interval_seconds"
     assert_includes routes, "get :menu"
     assert_includes routes, 'get "groups/:group_id/page", action: :group_page'
     assert_includes routes, "patch :clear_all"
@@ -576,7 +576,7 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes helper, "recording_studio_notifications_async_menu(recipient: current_user, limit: limit)"
     assert_includes menu_helper, "recording-studio-notifications--notification-polling"
     assert_includes menu_helper, "recording-studio-notifications--notification-polling-url-value"
-    assert_includes menu_helper, "recording-studio-notifications--notification-polling-interval-value"
+    refute_includes menu_helper, "recording-studio-notifications--notification-polling-interval-value"
     assert_includes menu_helper, "recording-studio-notifications--notification-polling-limit-value"
     assert_includes menu_helper, "recording-studio-notifications--notification-polling-count-known-value"
     assert_includes menu_helper, "menu.loading"
@@ -587,7 +587,9 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes polling_controller, "this.refreshCount()"
     assert_includes polling_controller, "this.loadMenu()"
     assert_includes polling_controller, "count_only"
-    assert_includes polling_controller, "setInterval"
+    assert_includes polling_controller, "visibilitychange"
+    refute_includes polling_controller, "setInterval"
+    refute_includes polling_controller, "startPolling"
     refute_includes polling_controller, "this.refresh()"
     assert_includes controllers_index, 'lazyLoadControllersFrom("controllers", application)'
     refute_includes controllers_index, 'lazyLoadControllersFrom("controllers/flat_pack", application)'

@@ -12,11 +12,7 @@ RecordingStudioNotifications.configure do |config|
   # Relative paths are always allowed. Add trusted hosts for absolute http(s) URLs.
   # config.allowed_url_hosts = [Rails.application.routes.default_url_options[:host]].compact
 
-  # Notification menu polling interval in seconds.
-  # Default: 60 (1 minute)
-  # config.polling_interval_seconds = 60
-
-  # Before-actions to skip on the unread poll (`menu.json?count_only=1`).
+  # Before-actions to skip on the unread count request (`menu.json?count_only=1`).
   # Use this for page work such as an onboarding redirect. Leave authentication
   # and the actor callback off the list. `authenticate_user!`, `set_current_actor`,
   # `set_recipient`, and `verify_authenticity_token` raise if listed.

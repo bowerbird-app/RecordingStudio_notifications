@@ -38,9 +38,6 @@
         # Raise on delivery errors (false logs and swallows)
         config.raise_on_delivery_error = false
 
-        # Unread-count poll interval in seconds. The menu list loads when the bell opens.
-        config.polling_interval_seconds = 60
-
         # Disable all cadence rollups: notifications deliver and display individually.
         # Enable only after configuring rollup-capable adapters and a recurring scheduler.
         config.rollup_delivery_enabled = false
@@ -106,12 +103,6 @@
           <td class="py-2 pr-4"><code class="text-xs">Boolean</code></td>
           <td class="py-2 pr-4"><code class="text-xs">false</code></td>
           <td class="py-2">Raise exceptions on delivery failures (true) or log and swallow (false).</td>
-        </tr>
-        <tr>
-          <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">polling_interval_seconds</code></td>
-          <td class="py-2 pr-4"><code class="text-xs">Integer</code></td>
-          <td class="py-2 pr-4"><code class="text-xs">60</code></td>
-          <td class="py-2">Polling cadence in seconds for the unread count. The menu list loads when the bell opens.</td>
         </tr>
         <tr>
           <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">rollup_delivery_enabled</code></td>

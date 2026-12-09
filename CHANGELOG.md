@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.1] - 2026-12-09
+
+### Changed
+- The bell does not poll. There is no interval timer and no `polling_interval_seconds` setting.
+- On load, the badge uses the server-rendered unread count. When that count was not rendered, the bell requests it once.
+- When a hidden tab becomes visible, the bell requests the count once. A hidden tab makes no requests.
+- Opening the bell still loads the menu the first time. A later open reloads the menu only when the count it loaded with no longer matches the current count.
+- Menu JSON no longer includes `polling_interval_seconds`.
+
+### Upgrade notes
+- Bump to `0.27.1`. No migration.
+- Delete `config.polling_interval_seconds` from the initializer, YAML, and `config.x`. Assigning it raises. A leftover YAML or `config.x` key is ignored.
+- Menu JSON is `unread_count`, `notifications`, and `menu_html`. `count_only=1` is still `{ "unread_count": N }`.
+
 ## [0.27.0] - 2026-12-09
 
 ### Added
@@ -969,7 +983,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.1...HEAD
+[0.27.1]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.0...v0.27.1
 [0.27.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.4...v0.27.0
 [0.26.4]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.3...v0.26.4
 [0.26.3]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.2...v0.26.3

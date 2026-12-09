@@ -84,7 +84,6 @@ RecordingStudioNotifications.configure do |config|
   # config.actor_resolver = -> { Current.actor }
   # config.current_root_resolver = ->(controller:) { controller.send(:current_root_recording) if controller.respond_to?(:current_root_recording, true) }
   # config.allowed_url_hosts = [Rails.application.routes.default_url_options[:host]].compact
-  # config.polling_interval_seconds = 60
 
   config.notification_types.register(
     :generic,
@@ -139,7 +138,6 @@ RecordingStudioNotifications.configure do |config|
   config.current_root_resolver = ->(controller:) { controller.send(:current_root_recording) }
   config.allowed_url_hosts = [Rails.application.routes.default_url_options[:host]].compact
   config.default_channels = [:in_app]
-  config.polling_interval_seconds = 60
 end
 ```
 

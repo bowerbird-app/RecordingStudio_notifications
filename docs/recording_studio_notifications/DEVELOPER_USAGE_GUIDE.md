@@ -24,7 +24,7 @@ Important design points:
 - Notifications are stored in the engine tables, not as Recording Studio recordings.
 - You can still attach a notification to Recording Studio context using `recording` and `root_recording`.
 - Inbox view is current-root focused and still includes global/rootless notifications.
-- Top-nav menu refresh is async and polls a JSON endpoint.
+- The top-nav menu loads when the bell opens. The unread count is in the page, or one count request when it was not.
 - Notification creation is idempotent via `idempotency_key`.
 - Delivery is channel-based, with built-in `:in_app` and support for custom channels.
 - A channel can hand a recipient's reply back to the gem that owns the notification type. This gem does not depend on that channel or on that gem.
@@ -129,9 +129,6 @@ RecordingStudioNotifications.configure do |config|
   config.deliver_later = true
   config.queue_name = :default
   config.raise_on_delivery_error = false
-
-  # Async notification menu polling interval (seconds).
-  config.polling_interval_seconds = 60
 end
 ```
 
@@ -375,8 +372,8 @@ Inbox behavior:
 
 Menu behavior:
 
-- The menu list loads the first time the bell opens. Endpoint (under mount path): `GET /notifications/menu.json?limit=5`. That response renders the dropdown HTML.
-- Polling uses `GET /notifications/menu.json?count_only=1` and returns the unread count only. It does not render the dropdown. The bell adds `root_recording_id` from the page. A repeat poll sends `If-None-Match` and receives `304` when the unread state is unchanged.
+- The menu list loads the first time the bell opens, and again when the unread count has changed. Endpoint (under mount path): `GET /notifications/menu.json?limit=5`. That response renders the dropdown HTML.
+- The bell does not poll. When the count was not rendered in the page, it requests `GET /notifications/menu.json?count_only=1` once on load, and once more when a hidden tab becomes visible. That response is the unread count only. It does not render the dropdown. The bell adds `root_recording_id` from the page. A repeat count request sends `If-None-Match` and receives `304` when the unread state is unchanged.
 - The menu response includes the unread count, recent items, and rendered menu HTML.
 - The count uses `InboxScope.unread_count` when viewable roots are available in SQL. Otherwise it is `InboxScope.unread_total` after the per-row visible check.
 - `limit` defaults to 5 and caps at 25. The unread count still covers notices that are not in that list.

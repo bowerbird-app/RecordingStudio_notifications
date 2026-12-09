@@ -146,7 +146,7 @@ class NotificationMenuRowStyleTest < ActionDispatch::IntegrationTest
   end
 
   def assert_menu_contract(payload)
-    assert_equal %w[menu_html notifications polling_interval_seconds unread_count], payload.keys.sort
+    assert_equal %w[menu_html notifications unread_count], payload.keys.sort
 
     unread_item = payload.fetch("notifications").find { |item| item["title"] == @unread_title }
     read_item = payload.fetch("notifications").find { |item| item["title"] == @read_title }

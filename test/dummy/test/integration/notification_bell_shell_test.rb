@@ -54,6 +54,7 @@ class NotificationBellShellTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller=?]", "recording-studio-notifications--notification-polling"
     assert_select "[data-recording-studio-notifications--notification-polling-count-known-value=?]", "true"
     assert_select "[data-recording-studio-notifications--notification-polling-count-value=?]", "3"
+    assert_select "[data-recording-studio-notifications--notification-polling-interval-value]", count: 0
     assert_includes response.body, "Loading notifications"
     assert_includes response.body, "fp-spinner"
 
