@@ -260,6 +260,7 @@ The settings page keeps channel preferences and notification cadence separate:
 - Types with `required_cadence` show a disabled Frequency select.
 - Channel selections and cadence submissions are independent, so updating cadence does not change channel preferences.
 - A required channel is a locked chip inside the channel select. It has no remove control, and the form still submits it. It is not a choice in the channel list.
+- When a type has no required channel, None is a channel choice. Choosing None clears the other channels. Choosing a channel clears None. After a reload, a saved None stays selected until the person picks a channel.
 
 Channel and Frequency fields do not show help text under the control. Cadence still decides when the type is delivered through enabled channels and how its source notifications are grouped in the inbox.
 

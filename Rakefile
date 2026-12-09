@@ -54,6 +54,10 @@ def run_dummy_suite
       env.merge("SIMPLECOV_COMMAND_NAME" => "dummy"),
       "bundle", "exec", "ruby", "-r#{SIMPLECOV_HELPER}", "bin/rails", "test"
     )
+    run_command!(
+      env.merge("SIMPLECOV_COMMAND_NAME" => "dummy-system"),
+      "bundle", "exec", "ruby", "-r#{SIMPLECOV_HELPER}", "bin/rails", "test:system"
+    )
     DUMMY_TEST_FILES.each do |test_file|
       command_name = "dummy-host-#{File.basename(test_file, '.rb')}"
       run_command!(env.merge("SIMPLECOV_COMMAND_NAME" => command_name), "bundle", "exec", "ruby", "-I#{TEST_ROOT}", test_file)

@@ -61,6 +61,11 @@ jobs:
       env:
         DATABASE_URL: postgres://postgres:postgres@localhost:5432/recording_studio_notifications_test
 
+    - name: Install Chrome
+      uses: browser-actions/setup-chrome@v1
+      with:
+        chrome-version: stable
+
     - name: Run RuboCop
       run: bundle exec rubocop
 

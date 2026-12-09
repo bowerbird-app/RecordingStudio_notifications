@@ -105,7 +105,9 @@ module RecordingStudioNotifications
     def selected_channels_map
       flat_notification_types.each_with_object({}) do |type, map|
         selected_optional = type.optional_channels.select { |channel| preference_enabled?(type, channel) }
-        map[type.key] = (type.required_channels + selected_optional).map(&:to_s)
+        selected = (type.required_channels + selected_optional).map(&:to_s)
+        selected = ["__none__"] if selected.empty? && type.required_channels.empty?
+        map[type.key] = selected
       end
     end
 

@@ -4,6 +4,19 @@ import { application } from "controllers/application"
 export default class extends Controller {
   connect() {
     this.previousSelections = new WeakMap()
+    this.seedPreviousSelections()
+  }
+
+  seedPreviousSelections() {
+    this.element.querySelectorAll("[data-controller~='flat-pack--select']").forEach((selectRoot) => {
+      const hiddenInputs = selectRoot.querySelector("[data-flat-pack--select-target='hiddenInputs']")
+      if (!hiddenInputs) return
+
+      const inputName = hiddenInputs.querySelector("input[type='hidden']")?.name || ""
+      if (!inputName.startsWith("preferences[")) return
+
+      this.previousSelections.set(selectRoot, new Set(this.hiddenValues(hiddenInputs)))
+    })
   }
 
   syncNoneSelection(event) {

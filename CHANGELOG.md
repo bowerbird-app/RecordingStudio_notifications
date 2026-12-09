@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.2] - 2026-12-09
+
+### Fixed
+- Saving None for a notification type and reloading the settings page left that type on None. Choosing Email, or any other channel, put the select back on None. None stays selected after a reload, and choosing a channel replaces it.
+
+### Upgrade notes
+- Bump to `0.27.2`. No migration. Reload the notifications JavaScript so the settings page uses the fixed channel select.
+
 ## [0.27.1] - 2026-12-09
 
 ### Changed
@@ -981,7 +989,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.2...HEAD
+[0.27.2]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.1...v0.27.2
 [0.27.1]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.0...v0.27.1
 [0.27.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.4...v0.27.0
 [0.26.4]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.3...v0.26.4
