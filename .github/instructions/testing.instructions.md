@@ -10,3 +10,4 @@ applyTo: "test/**/*.rb"
 - Run `bundle exec rake test` from the repository root for standard validation.
 - If a change affects dummy app boot, assets, or migrations, also validate the dummy app path the same way CI does.
 - Keep tests deterministic and fix production code rather than weakening assertions to make tests pass.
+- Dummy system tests drive the app in headless Chrome. Session reset clears storage for the Capybara server origin. Chrome 158 and later reject a `*` origin, so the driver must not send one.
