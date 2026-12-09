@@ -135,6 +135,13 @@ class McpCopyTest < Minitest::Test
                  mcp::NOTIFICATION_TYPE_FIELD
   end
 
+  def test_list_notifications_title_is_show_notifications
+    list = RecordingStudioNotifications::McpCopy::TOOLS.find { |tool| tool.fetch(:name) == "list_notifications" }
+
+    assert_equal "Show Notifications", list.fetch(:title)
+    assert_equal RecordingStudioNotifications::Api::Inbox::TITLE, list.fetch(:title)
+  end
+
   def test_list_notifications_description_includes_inbox_watch_copy
     sentence = "The person can ask you to watch their notifications. To watch this account's inbox, " \
                "subscribe to inbox:// or to inbox.changed with no recording id. You are told only that the " \

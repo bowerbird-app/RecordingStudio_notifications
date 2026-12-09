@@ -133,6 +133,12 @@ class ApiToolDescriptionsTest < Minitest::Test
         assert_includes_field endpoint(name).fetch(:openapi).fetch(:description), key, name
       end
     end
+
+    (preference_type_keys + channel_setting_keys + %w[notification_types records]).uniq.each do |key|
+      %w[notifications.preferences notifications.update_preferences].each do |name|
+        assert_includes_field endpoint(name).fetch(:openapi).fetch(:description), key, name
+      end
+    end
   end
 
   def test_response_schemas_match_the_serializers
@@ -157,14 +163,25 @@ class ApiToolDescriptionsTest < Minitest::Test
     assert_equal RecordingStudioNotifications::Api::ToolDescriptions::PAGE_SIZE, meta.dig(:properties, :per_page, :maximum)
 
     preferences = response_schema("notifications.preferences")
+    assert_equal %w[records notification_types], property_names(preferences)
+    assert_equal %w[records notification_types], preferences.fetch(:required)
     item = preferences.dig(:properties, :records, :items)
     assert_equal preference_keys, property_names(item)
     assert_equal preference_keys, item.fetch(:required)
     assert_equal cadence_names, item.dig(:properties, :cadence, :enum).compact
     assert_equal channel_names, item.dig(:properties, :channel, :enum).compact
 
+    type_item = preferences.dig(:properties, :notification_types, :items)
+    assert_equal preference_type_keys, property_names(type_item)
+    assert_equal preference_type_keys, type_item.fetch(:required)
+    assert_equal cadence_names, type_item.dig(:properties, :allowed_cadences, :items, :enum)
+    channel_item = type_item.dig(:properties, :channels, :items)
+    assert_equal channel_setting_keys, property_names(channel_item)
+    assert_equal channel_setting_keys, channel_item.fetch(:required)
+
     update = response_schema("notifications.update_preferences")
     assert_equal item.fetch(:properties), update.dig(:properties, :records, :items, :properties)
+    assert_equal type_item.fetch(:properties), update.dig(:properties, :notification_types, :items, :properties)
   end
 
   private
@@ -277,5 +294,13 @@ class ApiToolDescriptionsTest < Minitest::Test
     )
 
     RecordingStudioNotifications::Api::Serialize.channel_preference(row).keys.map(&:to_s)
+  end
+
+  def preference_type_keys
+    %w[notification_type channels allowed_cadences cadence cadence_saved]
+  end
+
+  def channel_setting_keys
+    %w[channel required enabled saved]
   end
 end

@@ -3,7 +3,7 @@
 module RecordingStudioNotifications
   module Api
     class Inbox
-      TITLE = "Show inbox"
+      TITLE = "Show Notifications"
       OPENAPI = ResponseSchemas.documented(
         {
           title: TITLE,

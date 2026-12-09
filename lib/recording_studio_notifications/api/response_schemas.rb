@@ -3,7 +3,7 @@
 module RecordingStudioNotifications
   module Api
     module ResponseSchemas
-      CHANNEL_NAMES = RecordingStudioNotifications::Configuration.new.channels.keys.map(&:to_s).freeze
+      CHANNEL_NAMES = PreferenceSchemas::CHANNEL_NAMES
       NOTIFICATION_PROPERTIES = {
         id: { type: "string", format: "uuid", description: "Notification id." },
         type: { type: "string", enum: ["notification"].freeze, description: "Always notification." },
@@ -55,37 +55,8 @@ module RecordingStudioNotifications
         required: %w[records meta],
         additionalProperties: false
       }.freeze
-      PREFERENCE_PROPERTIES = {
-        id: { type: "string", format: "uuid", description: "Preference row id." },
-        type: { type: "string", enum: ["notification_preference"].freeze, description: "Always notification_preference." },
-        notification_type: { type: "string", description: "Registered notification type." },
-        channel: {
-          type: %w[string null], enum: (CHANNEL_NAMES + [nil]).freeze,
-          description: "Registered channel. Null on a cadence row."
-        },
-        enabled: { type: %w[boolean null], description: "Whether that channel is on. Null on a cadence row." },
-        cadence: {
-          type: %w[string null], enum: (ToolDescriptions::CADENCES + [nil]).freeze,
-          description: "Delivery cadence. Null on a channel row."
-        }
-      }.freeze
-      PREFERENCE_REQUIRED = PREFERENCE_PROPERTIES.keys.map(&:to_s).freeze
-      PREFERENCE = {
-        type: "object",
-        description: "Fields are #{ToolDescriptions::PREFERENCE_FIELDS}.",
-        properties: PREFERENCE_PROPERTIES,
-        required: PREFERENCE_REQUIRED,
-        additionalProperties: false
-      }.freeze
-      PREFERENCES = {
-        type: "object",
-        description: "records. Each record has #{ToolDescriptions::PREFERENCE_FIELDS}.",
-        properties: {
-          records: { type: "array", description: "Channel rows and cadence rows for this person.", items: PREFERENCE }
-        },
-        required: %w[records],
-        additionalProperties: false
-      }.freeze
+      PREFERENCE = PreferenceSchemas::PREFERENCE
+      PREFERENCES = PreferenceSchemas::PREFERENCES
 
       module_function
 

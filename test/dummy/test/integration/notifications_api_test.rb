@@ -304,6 +304,112 @@ class NotificationsApiTest < ActionDispatch::IntegrationTest
     )
   end
 
+  test "preferences list includes registered types with defaults and saved settings" do
+    RecordingStudioNotifications.notification_types.register(
+      :hidden_from_api_actor,
+      label_key: "dummy.notifications.types.page_comment.label",
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+      scope: :optional_root,
+      default_channels: [:in_app],
+      available_channels: %i[in_app email],
+      visible_to: ->(_recipient) { false }
+    )
+    RecordingStudioNotifications::Preference.set!(
+      recipient: @other,
+      notification_type: :page_comment,
+      channel: :email,
+      enabled: false
+    )
+
+    get "#{API_ROOT}/notifications/preferences",
+        headers: bearer_headers(@issued.fetch(:token)),
+        as: :json
+    assert_response :success
+    body = response.parsed_body
+    assert body.key?("records")
+    assert body.key?("notification_types")
+
+    types = body.fetch("notification_types")
+    keys = types.map { |row| row.fetch("notification_type") }
+    assert_includes keys, "page_comment"
+    assert_includes keys, "system_announcement"
+    refute_includes keys, "hidden_from_api_actor"
+
+    comment = types.find { |row| row.fetch("notification_type") == "page_comment" }
+    email = comment.fetch("channels").find { |row| row.fetch("channel") == "email" }
+    assert_equal false, email.fetch("required")
+    assert_equal false, email.fetch("enabled")
+    assert_equal false, email.fetch("saved")
+    assert_includes comment.fetch("allowed_cadences"), "weekly"
+    assert_equal "individual", comment.fetch("cadence")
+    assert_equal true, comment.fetch("cadence_saved")
+
+    announcement = types.find { |row| row.fetch("notification_type") == "system_announcement" }
+    in_app = announcement.fetch("channels").find { |row| row.fetch("channel") == "in_app" }
+    assert_equal true, in_app.fetch("required")
+    assert_equal true, in_app.fetch("enabled")
+    assert_equal false, in_app.fetch("saved")
+
+    other_email = body.fetch("records").find do |row|
+      row["channel"] == "email" && row["notification_type"] == "page_comment" && row["enabled"] == false
+    end
+    refute other_email
+  end
+
+  test "a user without manage_preferences cannot read or write preferences" do
+    with_preferences_denied do
+      get "#{API_ROOT}/notifications/preferences",
+          headers: bearer_headers(@issued.fetch(:token)),
+          as: :json
+      assert_response :forbidden
+
+      patch "#{API_ROOT}/notifications/preferences",
+            headers: bearer_headers(@issued.fetch(:token)),
+            params: { notification_type: "page_comment", channel: "email", enabled: false },
+            as: :json
+      assert_response :forbidden
+    end
+
+    assert RecordingStudioNotifications::Preference.enabled_for?(
+      recipient: @actor,
+      notification_type: :page_comment,
+      channel: :email,
+      default: true
+    )
+  end
+
+  test "unknown notification_type with a channel is rejected and writes nothing" do
+    assert_preference_rejected(
+      { notification_type: "not_a_type", channel: "email", enabled: false },
+      code: "invalid_notification_type"
+    )
+  end
+
+  test "unknown channel is rejected and writes nothing" do
+    assert_preference_rejected(
+      { notification_type: "page_comment", channel: "carrier_pigeon", enabled: false },
+      code: "invalid_channel"
+    )
+  end
+
+  test "unknown notification_type with a cadence is rejected and writes nothing" do
+    assert_preference_rejected(
+      { notification_type: "not_a_type", cadence: "weekly" },
+      code: "invalid_notification_type"
+    )
+  end
+
+  test "unknown notification_type with no channel or cadence is rejected and writes nothing" do
+    assert_preference_rejected(
+      { notification_type: "not_a_type" },
+      code: "invalid_notification_type"
+    )
+  end
+
   test "preferences get and update work for the current actor" do
     get "#{API_ROOT}/notifications/preferences",
         headers: bearer_headers(@issued.fetch(:token)),
@@ -447,6 +553,36 @@ class NotificationsApiTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def with_preferences_denied
+    klass = RecordingStudioNotifications::Services::NotificationAuthorization
+    original = klass.method(:preferences_allowed?)
+    klass.define_singleton_method(:preferences_allowed?) { |**| false }
+    yield
+  ensure
+    klass.define_singleton_method(:preferences_allowed?) do |**kwargs|
+      original.call(**kwargs)
+    end
+  end
+
+  def assert_preference_rejected(params, code:)
+    before = RecordingStudioNotifications::Preference.where(recipient: @actor).count
+
+    patch "#{API_ROOT}/notifications/preferences",
+          headers: bearer_headers(@issued.fetch(:token)),
+          params: params,
+          as: :json
+
+    assert_response :unprocessable_entity
+    error = response.parsed_body.fetch("error")
+    details = error.fetch("details").first
+    assert_equal code, details.fetch("code")
+    assert_includes error.fetch("message"), "Allowed values:"
+    Array(details["allowed"]).each do |value|
+      assert_includes error.fetch("message"), value.to_s
+    end
+    assert_equal before, RecordingStudioNotifications::Preference.where(recipient: @actor).count
+  end
 
   def recognize_api(path, method)
     RecordingStudioApi::Engine.routes.recognize_path(path, method: method)

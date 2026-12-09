@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-09
+
+### Added
+- `notifications.preferences` and `notifications.update_preferences` also return `notification_types`. Each item is a type the signed-in person may manage, with channels (including `required` and whether `enabled` is `saved` or the default), `allowed_cadences`, `cadence`, and `cadence_saved`. Saved `records` are unchanged.
+- `update_notification_preferences` rejects an unknown `notification_type` or `channel` with a validation error whose details include `invalid_notification_type` or `invalid_channel` and the allowed values. An unknown type with a cadence or with no channel or cadence is rejected the same way. Nothing is written.
+
+### Changed
+- The `list_notifications` / `notifications_inbox` title is `Show Notifications`.
+- `list_notification_preferences` and `update_notification_preferences` copy tell the agent that valid `notification_type`, `channel`, and cadence values come from the list result.
+
+### Upgrade notes
+- Bump to `0.27.0`. No migration. Existing preference `records` are unchanged. Clients that read the new `notification_types` array can copy `notification_type`, channel, and cadence from it before calling `notifications.update_preferences`.
+- HTTP 422 bodies for those preference errors still use API `invalid_input`. The machine code is in `error.details[].code` (`invalid_notification_type` or `invalid_channel`). The message lists allowed values. MCP keeps the message and drops the code.
+
 ## [0.26.4] - 2026-12-08
 
 ### Changed
@@ -955,7 +969,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.4...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.4...v0.27.0
 [0.26.4]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.3...v0.26.4
 [0.26.3]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.2...v0.26.3
 [0.26.2]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.1...v0.26.2

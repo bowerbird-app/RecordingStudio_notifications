@@ -179,7 +179,7 @@ class ApiTest < Minitest::Test
 
   def test_notification_tool_titles_are_action_first
     expected = {
-      "notifications_inbox" => "Show inbox",
+      "notifications_inbox" => "Show Notifications",
       "notifications_show" => "Show notification",
       "notifications_mark_read" => "Mark notification read",
       "notifications.mark_unread" => "Mark notification unread",
