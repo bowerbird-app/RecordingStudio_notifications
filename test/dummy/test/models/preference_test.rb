@@ -94,6 +94,24 @@ class RecordingStudioNotificationsPreferenceTest < ActiveSupport::TestCase
     end
   end
 
+  test "unknown notification type with a cadence raises a validation error" do
+    error = assert_raises(ArgumentError) do
+      RecordingStudioNotifications::Preference.set_cadence!(
+        recipient: @recipient,
+        notification_type: :not_a_registered_type,
+        cadence: :weekly
+      )
+    end
+
+    refute_instance_of KeyError, error
+    assert_includes error.message, "Allowed values:"
+    assert_includes error.message, "cadence_preference_test"
+    assert_equal 0, RecordingStudioNotifications::Preference.where(
+      recipient: @recipient,
+      notification_type: "not_a_registered_type"
+    ).count
+  end
+
   test "required cadence takes precedence over a saved override" do
     RecordingStudioNotifications.notification_types.register(
       :required_cadence_preference_test,

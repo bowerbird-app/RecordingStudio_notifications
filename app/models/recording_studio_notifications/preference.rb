@@ -70,7 +70,11 @@ module RecordingStudioNotifications
       private
 
       def notification_type_definition!(notification_type)
-        RecordingStudioNotifications.notification_types.fetch(notification_type)
+        type = RecordingStudioNotifications.notification_types[notification_type]
+        return type if type
+
+        allowed = RecordingStudioNotifications.notification_types.keys.map(&:to_s).sort
+        raise ArgumentError, "notification_type is not registered. Allowed values: #{allowed.join(', ')}"
       end
     end
 

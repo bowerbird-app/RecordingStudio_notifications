@@ -48,10 +48,12 @@ module RecordingStudioNotifications
         inbox: "notifications_inbox"
       ).freeze
 
-      PREFERENCES = "List the notification preferences saved for the signed-in person. You need access to " \
+      PREFERENCES = "List the notification preferences for the signed-in person. You need access to " \
                     "this workspace to call it. The rows belong to the person and cover every workspace. " \
-                    "Use notifications.update_preferences to change a row. Copy notification_type " \
-                    "from a record when you update. A type with no saved preference is absent. A required " \
+                    "notification_types lists every type this person may manage, with channels, " \
+                    "allowed_cadences, and the current setting. Valid notification_type, channel, and " \
+                    "cadence values for notifications.update_preferences come from this list result. " \
+                    "Copy notification_type from a notification_types item when you update. A required " \
                     "channel is always delivered, and a preference cannot turn it off. #{PREFERENCE_SHAPE}".freeze
 
       UPDATE_PREFERENCES = format(UPDATE_PREFERENCES_FORMAT, preferences: "notifications.preferences").freeze

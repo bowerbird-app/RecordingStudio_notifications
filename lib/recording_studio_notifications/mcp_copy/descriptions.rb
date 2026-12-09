@@ -19,9 +19,10 @@ module RecordingStudioNotifications
       NOTIFICATION_PREFERENCE =
         "A notification preference is a saved channel or cadence choice for the signed-in person. " \
         "The rows belong to the person and cover every workspace. Use list_notification_preferences to see " \
-        "saved rows. Use update_notification_preferences to change an optional channel, a cadence, or both. " \
-        "Copy notification_type from a list_notification_preferences record, or pass a type the app has " \
-        "registered that has no row yet. A required channel is always delivered, and a preference cannot " \
+        "saved rows and every type this person may manage. Use update_notification_preferences to change " \
+        "an optional channel, a cadence, or both. Valid notification_type, channel, and cadence values " \
+        "come from the list_notification_preferences result. Copy notification_type from a " \
+        "notification_types item. A required channel is always delivered, and a preference cannot " \
         "turn it off."
 
       LIST = (
@@ -76,7 +77,7 @@ module RecordingStudioNotifications
 
       PREFERENCES =
         "#{NOTIFICATION_PREFERENCE} You need to be signed in for this workspace to call it. " \
-        "A type with no saved preference is absent. #{PREFERENCE_SHAPE}".freeze
+        "#{PREFERENCE_SHAPE}".freeze
 
       UPDATE_PREFERENCES = format(
         Api::ToolDescriptions::UPDATE_PREFERENCES_FORMAT,

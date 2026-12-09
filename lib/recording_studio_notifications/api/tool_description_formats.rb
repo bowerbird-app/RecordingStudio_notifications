@@ -8,15 +8,23 @@ module RecordingStudioNotifications
                             "archived, read_at, archived_at, cleared_at, recording_id, " \
                             "root_recording_id, and created_at"
       PREFERENCE_FIELDS = "id, type, notification_type, channel, enabled, and cadence"
+      PREFERENCE_TYPE_FIELDS = "notification_type, channels, allowed_cadences, cadence, and cadence_saved"
+      CHANNEL_SETTING_FIELDS = "channel, required, enabled, and saved"
       CADENCES = NotificationTypeRegistry::CADENCES.map(&:to_s).freeze
       CADENCE_LIST = "#{CADENCES[0..-2].join(', ')}, and #{CADENCES.last}".freeze
       RENDERED_TEXT = "title and body are the words for the signed-in person's language when the " \
                       "response is built. A missing phrase uses the app's default language, then a generic label."
       NOTIFICATION_SHAPE = "Returns #{NOTIFICATION_FIELDS}. type is the string notification. " \
                            "read is true when read_at or cleared_at is set. #{RENDERED_TEXT}".freeze
-      PREFERENCE_SHAPE = "Returns records. Each record has #{PREFERENCE_FIELDS}. " \
+      PREFERENCE_SHAPE = "Returns records and notification_types. Each record has #{PREFERENCE_FIELDS}. " \
                          "type is the string notification_preference. A channel row has channel and enabled, " \
-                         "and cadence is empty. A cadence row has cadence, and channel and enabled are empty.".freeze
+                         "and cadence is empty. A cadence row has cadence, and channel and enabled are empty. " \
+                         "notification_types lists every type this person may manage. Each item has " \
+                         "#{PREFERENCE_TYPE_FIELDS}. Each channels item has #{CHANNEL_SETTING_FIELDS}. " \
+                         "required is true when that channel is always delivered. saved is true when a " \
+                         "preference row exists, and false when enabled is the default. cadence_saved is " \
+                         "true when a cadence row exists, and false when cadence is the default. " \
+                         "allowed_cadences lists the cadence values that type accepts.".freeze
       HIDDEN =
         "A missing id, an archived notification, a notification with the inbox turned off, " \
         "another person's notification, or a notification in another workspace returns not found. " \
@@ -60,9 +68,9 @@ module RecordingStudioNotifications
         "that was not archived stays that way. #{ARCHIVE_NOT_FOUND} #{NOTIFICATION_SHAPE}".freeze
       UPDATE_PREFERENCES_FORMAT =
         "Change one optional channel, one cadence, or both, for the signed-in person. " \
-        "Call %<preferences>s first. Copy notification_type from a " \
-        "%<preferences>s record, " \
-        "or pass a type the app has registered that has no row yet. Send channel with enabled " \
+        "Call %<preferences>s first. Valid notification_type, channel, and cadence values " \
+        "come from that list result. Copy notification_type from a " \
+        "%<preferences>s notification_types item or record. Send channel with enabled " \
         "to turn an optional channel on or off. The bundled channel is in_app. Any other " \
         "channel must be one the app has registered and one this type offers as optional. " \
         "A required channel is always delivered, and a write for it is rejected. Leave " \
@@ -79,8 +87,8 @@ module RecordingStudioNotifications
         "the id you archived earlier, because that row is no longer in the inbox."
       NOTIFICATION_TYPE_FORMAT =
         "The notification type to change. Copy notification_type from a " \
-        "%<preferences>s record. You can also pass a type the app has registered " \
-        "that has no saved row yet."
+        "%<preferences>s notification_types item, or from a record. Valid " \
+        "notification_type, channel, and cadence values come from that list result."
     end
   end
 end
