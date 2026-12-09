@@ -109,6 +109,12 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
       default: true
     )
 
+    follow_redirect!
+    hidden_none = Nokogiri::HTML(response.body).css("input[type='hidden']").find do |input|
+      input["name"] == "preferences[settings_cadence_test][]" && input["value"] == "__none__"
+    end
+    assert hidden_none, "expected None to stay selected after reload"
+
     assert_no_difference -> { RecordingStudioNotifications::Notification.where(recipient: @user).count } do
       result = RecordingStudioNotifications.notify(
         params: { text: "None selected" },
