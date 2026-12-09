@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioNotificationsTest < Minitest::Test
   def test_version_and_engine_exist
-    assert_equal "0.27.0", ::RecordingStudioNotifications::VERSION
+    assert_equal "0.27.1", ::RecordingStudioNotifications::VERSION
     assert_kind_of Class, ::RecordingStudioNotifications::Engine
     refute RecordingStudioNotifications.const_defined?(:Hooks)
     refute_respond_to RecordingStudioNotifications.configuration, :hooks
@@ -42,7 +42,7 @@ class RecordingStudioNotificationsTest < Minitest::Test
     api = spec.dependencies.find { |dependency| dependency.name == "recording_studio_api" }
     assert_equal ">= 1.1, < 2.0", api.requirement.to_s
     flat_pack = spec.dependencies.find { |dependency| dependency.name == "flat_pack" }
-    assert_equal ">= 0.1.353", flat_pack.requirement.to_s
+    assert_equal ">= 0.2.33", flat_pack.requirement.to_s
     studio = spec.dependencies.find { |dependency| dependency.name == "recording_studio" }
     assert_equal ">= 7.1, < 8.0", studio.requirement.to_s
     view_component = spec.dependencies.find { |dependency| dependency.name == "view_component" }
@@ -156,8 +156,9 @@ class RecordingStudioNotificationsTest < Minitest::Test
     assert_includes views, "href: see_all_href"
     refute_includes views, "url: clear_all_notifications_path"
     refute_includes views, "url: see_all_href"
-    assert_includes views, ".rsn-settings-accordion"
-    assert_includes views, "overflow: visible"
+    refute_includes views, ".rsn-settings-accordion"
+    refute_includes views, "overflow: visible"
+    refute_includes views, "flat-pack-select-wrapper"
   end
 
   def test_dummy_security_pins_match_ci

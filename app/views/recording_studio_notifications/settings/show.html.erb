@@ -11,23 +11,6 @@
 
 <div class="flex w-full flex-col gap-6">
   <style>
-    .rsn-settings-accordion [data-controller="flat-pack--accordion"] {
-      overflow: visible;
-    }
-
-    .rsn-settings-accordion [id^="settings-category-"][id$="-content"][aria-expanded="true"] {
-      overflow: visible;
-    }
-
-    .rsn-settings-accordion .flat-pack-select-wrapper {
-      position: relative;
-      z-index: 0;
-    }
-
-    .rsn-settings-accordion .flat-pack-select-wrapper:focus-within {
-      z-index: 40;
-    }
-
     .rsn-required-channel-chip {
       cursor: help;
       position: relative;
@@ -77,7 +60,7 @@
     }
   </style>
 
-  <%= form_with url: settings_path, method: :patch, class: "flex flex-col gap-4 rsn-settings-accordion", data: {
+  <%= form_with url: settings_path, method: :patch, class: "flex flex-col gap-4", data: {
         controller: "recording-studio-notifications--notification-settings recording-studio-notifications--accordion-open",
         action: "change->recording-studio-notifications--notification-settings#syncNoneSelection"
       } do %>

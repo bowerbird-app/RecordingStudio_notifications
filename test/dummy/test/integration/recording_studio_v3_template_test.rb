@@ -54,8 +54,8 @@ class RecordingStudioV3TemplateTest < ActiveSupport::TestCase
 
     assert_includes root_gemfile, 'gem "recording_studio", "~> 7.8", github: "bowerbird-app/RecordingStudio", tag: "v7.8.0"'
     assert_includes dummy_gemfile, 'gem "recording_studio", "~> 7.8", github: "bowerbird-app/RecordingStudio", tag: "v7.8.0"'
-    assert_includes root_gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.0"'
-    assert_includes dummy_gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.0"'
+    assert_includes root_gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.33"'
+    assert_includes dummy_gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.33"'
     refute_match(/ref: "1fcbafe/, root_gemfile)
     refute_match(/ref: "1fcbafe/, dummy_gemfile)
     assert_includes root_gemfile, 'gem "view_component", "~> 4.19"'
