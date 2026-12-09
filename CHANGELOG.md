@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.1] - 2026-12-09
+
+### Changed
+- Development and dummy Gemfiles pin Flatpack `~> 0.2` / `v0.2.33`. The gemspec floor is `flat_pack` `>= 0.2.33`.
+- Notification settings no longer force the accordion to `overflow: visible` or raise `.flat-pack-select-wrapper` with `z-index`. Channel and frequency menus use the Flatpack select popover, which draws in the top layer so a later row and the next collapse do not cover the open menu.
+
+### Upgrade notes
+- Bump to `0.27.1`. No migration.
+- Hosts need Flatpack `>= 0.2.33`. A lock on `0.1.x` or on Flatpack `0.2.32` and earlier will not resolve. `~> 0.2` is enough once the lock is at `0.2.33` or newer.
+- Reload Flatpack JavaScript and rebuild Tailwind so `inset-auto` is generated. Do not rerun `flat_pack:install`.
+- Delete any host copy of the old settings rules that set `overflow: visible` on the accordion or `z-index` on `.flat-pack-select-wrapper`. The menu is no longer positioned inside the field.
+
 ## [0.27.0] - 2026-12-09
 
 ### Added
@@ -969,7 +981,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.1...HEAD
+[0.27.1]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.0...v0.27.1
 [0.27.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.4...v0.27.0
 [0.26.4]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.3...v0.26.4
 [0.26.3]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.2...v0.26.3
