@@ -47,14 +47,13 @@
 <% flat_pack_page_nav(
      round: true,
      style: :default,
-     back_href: main_app.root_path,
-     back_tooltip: notifications_t("navigation.home"),
      anchor_href: main_app.root_path,
      anchor_tooltip: notifications_t("navigation.home")
    ) %>
-<% recording_studio_page_nav_right do %>
-  <%= render partial: "recording_studio_notifications/notifications/title" %>
+<% if @has_unread_notifications %>
+  <% register_page_nav notifications_t("inbox.clear_all"), clear_all_notifications_path, role: :secondary, data: { turbo_method: :patch, turbo_stream: true } %>
 <% end %>
+<% register_page_nav notifications_t("inbox.settings"), settings_path, role: :secondary %>
 
 <div class="mx-auto flex w-full flex-col gap-6">
   <%= render FlatPack::Grid::Component.new(cols: 3, align: :start, class: "rsn-inbox-grid") do %>

@@ -329,8 +329,10 @@ class NotificationAcceptanceTest < Minitest::Test
     model = File.read(File.expand_path("../app/models/recording_studio_notifications/notification.rb", __dir__))
     index_view = File.read(File.expand_path("../app/views/recording_studio_notifications/notifications/index.html.erb",
                                             __dir__))
-    title_partial = File.read(File.expand_path("../app/views/recording_studio_notifications/notifications/_title.html.erb",
-                                               __dir__))
+    clear_all_stream = File.read(File.expand_path(
+                                   "../app/views/recording_studio_notifications/notifications/clear_all.turbo_stream.erb",
+                                   __dir__
+                                 ))
     page_view = File.read(File.expand_path("../app/views/recording_studio_notifications/notifications/_page.html.erb",
                                            __dir__))
     group_partial = File.read(File.expand_path("../app/views/recording_studio_notifications/notifications/_group.html.erb",
@@ -387,18 +389,17 @@ class NotificationAcceptanceTest < Minitest::Test
     refute_includes index_view, "padding: :none"
     refute_includes index_view, "max-w-5xl"
     refute_includes index_view, "max-w-3xl"
-    assert_includes index_view, "notifications/notifications/title"
-    assert_includes title_partial, "FlatPack::Button::Component.new"
-    assert_includes title_partial, "href: clear_all_notifications_path"
-    assert_includes title_partial, "href: settings_path"
-    refute_includes title_partial, "url: clear_all_notifications_path"
-    refute_includes title_partial, "url: settings_path"
-    assert_includes title_partial, 'notifications_t("inbox.settings")'
-    assert_includes title_partial, 'notifications_t("inbox.clear_all")'
-    assert_includes title_partial, "style: :default"
-    assert_includes title_partial, "turbo_stream: true"
-    refute_includes title_partial, "link_to \"Settings\""
-    refute_includes title_partial, "hover:underline"
+    refute_includes index_view, "notifications/notifications/title"
+    refute_includes index_view, "recording_studio_page_nav_right"
+    assert_includes index_view, "register_page_nav notifications_t(\"inbox.clear_all\"), clear_all_notifications_path"
+    assert_includes index_view, "register_page_nav notifications_t(\"inbox.settings\"), settings_path"
+    refute_includes index_view, "url: clear_all_notifications_path"
+    refute_includes index_view, "url: settings_path"
+    assert_includes index_view, "turbo_stream: true"
+    assert_includes clear_all_stream, "turbo_stream.remove_all"
+    assert_includes clear_all_stream, "clear_all_notifications_path"
+    refute_includes clear_all_stream, "notifications-title"
+    refute_includes clear_all_stream, "notifications/title"
     refute_includes index_view, "icon_only: true"
     refute_includes index_view, "id=\"notifications-list\" class=\"flex flex-col gap-6\""
     assert_includes page_view, "notification_sections.flat_map(&:groups)"

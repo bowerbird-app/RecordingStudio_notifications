@@ -139,11 +139,12 @@ class NotificationGroupActionsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal "text/vnd.turbo-stream.html; charset=utf-8", response.content_type
-    assert_includes response.body, "target=\"notifications-title\""
+    assert_includes response.body, "action=\"remove\" targets=\"a[href=&quot;/notifications/notifications/clear_all&quot;]\""
+    refute_includes response.body, "target=\"notifications-title\""
     assert_includes response.body, "action=\"update\" target=\"notifications-list\""
     assert_includes response.body, "target=\"notifications_next_page\""
     refute_includes response.body, "Clear all"
-    assert_includes response.body, ">Settings</span>"
+    refute_includes response.body, ">Settings</span>"
     refute_includes response.body, "unread notifications\""
     refute_includes response.body, "absolute -left-1.5 -top-1.5 h-3 w-3 rounded-full bg-red-600"
     refute_includes response.body, "fp-red-dot"
@@ -158,6 +159,7 @@ class NotificationGroupActionsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     refute_includes response.body, "Clear all"
+    assert_includes response.body, ">Settings</span>"
     refute_includes response.body, "absolute -left-1.5 -top-1.5 h-3 w-3 rounded-full bg-red-600"
     refute_includes response.body, "fp-red-dot"
   end

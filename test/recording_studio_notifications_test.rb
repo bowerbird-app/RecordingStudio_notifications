@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioNotificationsTest < Minitest::Test
   def test_version_and_engine_exist
-    assert_equal "0.27.2", ::RecordingStudioNotifications::VERSION
+    assert_equal "0.27.3", ::RecordingStudioNotifications::VERSION
     assert_kind_of Class, ::RecordingStudioNotifications::Engine
     refute RecordingStudioNotifications.const_defined?(:Hooks)
     refute_respond_to RecordingStudioNotifications.configuration, :hooks
@@ -151,8 +151,10 @@ class RecordingStudioNotificationsTest < Minitest::Test
     refute_includes views, "padding: :none"
     assert_includes views, "anchor_href: main_app.root_path"
     refute_includes views, "anchor_url:"
-    assert_includes views, "href: clear_all_notifications_path"
-    assert_includes views, "href: settings_path"
+    assert_includes views, "register_page_nav notifications_t(\"inbox.clear_all\"), clear_all_notifications_path"
+    assert_includes views, "register_page_nav notifications_t(\"inbox.settings\"), settings_path"
+    refute_includes views, "notifications/notifications/title"
+    refute_includes views, "recording_studio_page_nav_right"
     assert_includes views, "href: see_all_href"
     refute_includes views, "url: clear_all_notifications_path"
     refute_includes views, "url: see_all_href"

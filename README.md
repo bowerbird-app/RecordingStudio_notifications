@@ -115,7 +115,7 @@ config.layout = ->(controller:) { "recording_studio/default_layout" }
 
 `nil` uses `RecordingStudio.configuration.layout`, then `"recording_studio/default_layout"`. `false` renders no layout. A callable is invoked as `call(controller:)` and must return a String, `nil`, or `false`. Anything else raises `ArgumentError` when assigned.
 
-The default template draws one page title from `content_for :title` and `content_for :subtitle`. Back and close come from `flat_pack_page_nav`. Page actions come from `register_page_nav` or `recording_studio_page_nav_right`. Do not render a second `FlatPack::PageTitle` in the view body.
+The default template draws one page title from `content_for :title` and `content_for :subtitle`. Back and close come from `flat_pack_page_nav`. On the inbox, back follows the previous page, and close goes home. When there is no previous page, Flatpack uses that home link as the history fallback. A notification, settings, and unsubscribe keep an explicit back link to the screen that opened them. Close on those screens still goes home. Page actions come from `register_page_nav`. The layout draws them in one button group that stays a row from 768px up and collapses into a menu below that. Inbox Clear all and Settings use that group. Clear all is there only while something is unread, and a successful clear removes it. Do not render a second `FlatPack::PageTitle` in the view body.
 
 ### Notification types
 
@@ -705,7 +705,7 @@ The engine registers site-wide notification metrics with Recording Studio Metric
 
 The engine provides:
 
-- `/notifications` inbox (current-root view, including global/rootless notifications)
+- `/notifications` inbox (current-root view, including global/rootless notifications). Back follows the previous page. Close goes home. Clear all and Settings are in the page nav and fold into its menu on a phone.
 - `/notifications/menu.json` top-nav menu payload (unread count, recent notifications, and menu HTML). `count_only=1` returns the unread count alone, with an ETag so an unchanged poll is `304`. The dropdown HTML is rendered when the bell opens.
 - `/settings` notification channel preferences
 
