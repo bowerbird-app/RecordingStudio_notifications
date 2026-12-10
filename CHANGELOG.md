@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.3] - 2026-12-10
+
+### Fixed
+- The inbox back control follows the previous page. Close still goes home. A notification, settings, and unsubscribe still use their own back links.
+
+### Upgrade notes
+- Bump to `0.27.3`. No migration.
+- Hosts that copied the inbox template and still pass `back_href` keep a fixed back link. Drop `back_href` and `back_tooltip` so Flatpack uses history back. Keep `anchor_href` for close.
+
 ## [0.27.2] - 2026-12-09
 
 ### Fixed
@@ -989,7 +998,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.2...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.3...HEAD
+[0.27.3]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.2...v0.27.3
 [0.27.2]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.1...v0.27.2
 [0.27.1]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.0...v0.27.1
 [0.27.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.26.4...v0.27.0

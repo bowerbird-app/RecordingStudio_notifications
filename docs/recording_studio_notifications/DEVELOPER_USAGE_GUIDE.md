@@ -368,6 +368,7 @@ RecordingStudioNotifications::Notification.for_recipient(user).archived
 
 Inbox behavior:
 
+- Back follows the previous page. Close goes home. A notification, settings, and unsubscribe keep an explicit back link.
 - The inbox index is current-root focused.
 - Rootless/global notifications are included alongside the current root.
 - The index shows 25 groups per page, newest group first. It does not load every visible notice to build that page.
