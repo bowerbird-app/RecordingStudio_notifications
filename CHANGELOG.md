@@ -13,9 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - The inbox back control follows the previous page. Close still goes home. A notification, settings, and unsubscribe still use their own back links.
 
+### Changed
+- Inbox Clear all and Settings are page nav actions. On a wide screen they sit in the top bar. Below 768px they fold into that bar's menu, with the other page actions. They use that bar's ghost style. Clear all still patches the inbox and drops off the bar, and the phone menu, once nothing unread is left. Settings stays.
+
 ### Upgrade notes
 - Bump to `0.27.3`. No migration.
 - Hosts that copied the inbox template and still pass `back_href` keep a fixed back link. Drop `back_href` and `back_tooltip` so Flatpack uses history back. Keep `anchor_href` for close.
+- Delete a host copy of `notifications/_title.html.erb`. Clear all and Settings are no longer rendered there. Register them with `register_page_nav` if a copied inbox still draws its own actions. The clear-all Turbo Stream removes those links. It no longer replaces `#notifications-title`.
 
 ## [0.27.2] - 2026-12-09
 

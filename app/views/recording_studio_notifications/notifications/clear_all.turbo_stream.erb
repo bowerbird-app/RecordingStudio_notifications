@@ -1,6 +1,4 @@
-<%= turbo_stream.replace "notifications-title" do %>
-  <%= render partial: "recording_studio_notifications/notifications/title" %>
-<% end %>
+<%= turbo_stream.remove_all "a[href=\"#{clear_all_notifications_path}\"]" %>
 
 <%= turbo_stream.update "notifications-list" do %>
   <%= render partial: "recording_studio_notifications/notifications/page", locals: { notification_sections: @notification_sections } %>
