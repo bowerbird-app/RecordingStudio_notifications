@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.5] - 2026-12-17
+
+### Changed
+- Settings page nav keeps an explicit back link to the inbox. It no longer draws a close (×) control, including when `return_to` is in the query string.
+
+### Upgrade notes
+- Bump to `0.27.5`. No migration.
+- Hosts that copied the settings template and still call `flat_pack_page_nav` without a block keep a close control when `return_to` is present, and keep a home close if they pass `anchor_href`. Switch that call to the block form with only `nav.with_back` so the bar has no ×.
+
 ## [0.27.4] - 2026-12-17
 
 ### Changed
@@ -1011,7 +1020,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.4...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.5...HEAD
+[0.27.5]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.4...v0.27.5
 [0.27.4]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.3...v0.27.4
 [0.27.3]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.2...v0.27.3
 [0.27.2]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.1...v0.27.2

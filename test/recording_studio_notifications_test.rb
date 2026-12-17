@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioNotificationsTest < Minitest::Test
   def test_version_and_engine_exist
-    assert_equal "0.27.4", ::RecordingStudioNotifications::VERSION
+    assert_equal "0.27.5", ::RecordingStudioNotifications::VERSION
     assert_kind_of Class, ::RecordingStudioNotifications::Engine
     refute RecordingStudioNotifications.const_defined?(:Hooks)
     refute_respond_to RecordingStudioNotifications.configuration, :hooks
@@ -152,9 +152,15 @@ class RecordingStudioNotificationsTest < Minitest::Test
     assert_includes views, "anchor_href: main_app.root_path"
     refute_includes views, "anchor_url:"
     inbox = File.read(File.expand_path("../app/views/recording_studio_notifications/notifications/index.html.erb", __dir__))
+    settings = File.read(File.expand_path("../app/views/recording_studio_notifications/settings/show.html.erb", __dir__))
     assert_includes inbox, "flat_pack_page_nav(round: true, style: :default)"
     refute_includes inbox, "anchor_href:"
     refute_includes inbox, "anchor_tooltip:"
+    assert_includes settings, "flat_pack_page_nav(round: true, style: :default) do |nav|"
+    assert_includes settings, "nav.with_back(href: notifications_path, tooltip: notifications_t(\"inbox.title\"))"
+    refute_includes settings, "anchor_href:"
+    refute_includes settings, "anchor_tooltip:"
+    refute_includes settings, "with_close"
     assert_includes views, "register_page_nav notifications_t(\"inbox.clear_all\"), clear_all_notifications_path"
     assert_includes views, "register_page_nav notifications_t(\"inbox.settings\"), settings_path"
     refute_includes views, "notifications/notifications/title"

@@ -1,13 +1,8 @@
 <% notifications_page_heading :title, notifications_t("settings.title") %>
 <% notifications_page_heading :subtitle, notifications_t("settings.subtitle") %>
-<% flat_pack_page_nav(
-     round: true,
-     style: :default,
-     back_href: notifications_path,
-     back_tooltip: notifications_t("inbox.title"),
-     anchor_href: main_app.root_path,
-     anchor_tooltip: notifications_t("navigation.home")
-   ) %>
+<% flat_pack_page_nav(round: true, style: :default) do |nav| %>
+  <% nav.with_back(href: notifications_path, tooltip: notifications_t("inbox.title")) %>
+<% end %>
 
 <div class="flex w-full flex-col gap-6">
   <style>

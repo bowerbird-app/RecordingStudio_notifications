@@ -530,6 +530,12 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes routes, "resource :settings"
     assert_includes settings, 'notifications_t("settings.title")'
     assert_includes settings, 'notifications_page_heading :subtitle, notifications_t("settings.subtitle")'
+    assert_includes settings, "flat_pack_page_nav(round: true, style: :default) do |nav|"
+    assert_includes settings, "nav.with_back(href: notifications_path, tooltip: notifications_t(\"inbox.title\"))"
+    refute_includes settings, "anchor_href:"
+    refute_includes settings, "anchor_tooltip:"
+    refute_includes settings, "back_href:"
+    refute_includes settings, "with_close"
     assert_includes settings, "FlatPack::Accordion::Component.new"
     assert_includes settings, 'accordion.item(id: "settings-category-#{category}"'
     assert_includes settings, "FlatPack::Select::Component.new"
