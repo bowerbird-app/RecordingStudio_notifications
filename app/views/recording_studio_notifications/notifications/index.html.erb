@@ -44,12 +44,7 @@
 </style>
 
 <% notifications_page_heading :title, notifications_t("inbox.title") %>
-<% flat_pack_page_nav(
-     round: true,
-     style: :default,
-     anchor_href: main_app.root_path,
-     anchor_tooltip: notifications_t("navigation.home")
-   ) %>
+<% flat_pack_page_nav(round: true, style: :default) %>
 <% if @has_unread_notifications %>
   <% register_page_nav notifications_t("inbox.clear_all"), clear_all_notifications_path, role: :secondary, data: { turbo_method: :patch, turbo_stream: true } %>
 <% end %>

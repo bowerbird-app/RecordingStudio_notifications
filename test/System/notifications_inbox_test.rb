@@ -10,6 +10,10 @@ class NotificationsInboxTest < Minitest::Test
     menu = File.read(view("notifications/_menu_component.html.erb"))
     menu_helper = File.read(helper("menu_helper.rb"))
 
+    assert_includes index, "flat_pack_page_nav(round: true, style: :default)"
+    refute_includes index, "anchor_href:"
+    refute_includes index, "anchor_tooltip:"
+    assert_includes index, "notifications_page_heading :title"
     assert_includes index, "notifications/page"
     assert_includes index, ".rsn-inbox-card .text-\\(--surface-content-color\\)"
     assert_includes index, ".rsn-inbox-card .text-\\(--surface-muted-content-color\\)"
