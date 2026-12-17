@@ -368,7 +368,7 @@ RecordingStudioNotifications::Notification.for_recipient(user).archived
 
 Inbox behavior:
 
-- Back follows the previous page. Close goes home. A notification, settings, and unsubscribe keep an explicit back link.
+- Back follows the previous page. Close goes home. Settings keeps an explicit back link to the inbox and has no close control. A notification and unsubscribe keep an explicit back link.
 - Clear all and Settings are page nav actions. They stay in the top bar from 768px up and fold into that bar's menu on a smaller screen. Clear all is shown only while the inbox has something unread. It patches the inbox, and the response removes it from the bar and from the menu. Settings stays.
 - The inbox index is current-root focused.
 - Rootless/global notifications are included alongside the current root.

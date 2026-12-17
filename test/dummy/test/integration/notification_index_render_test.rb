@@ -55,6 +55,25 @@ class NotificationIndexRenderTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Page navigation'][data-flat-pack--page-nav-fallback-url-value]", count: 0
   end
 
+  test "settings back points to the inbox and has no close control" do
+    inbox = "/notifications/notifications"
+    home = main_app.root_path
+
+    ["/notifications/settings", "/notifications/settings?return_to=%2F"].each do |path|
+      get path
+
+      assert_response :success
+      assert_select "h1", text: "Notification settings", count: 1
+      assert_select "nav[aria-label='Page navigation']", count: 1 do
+        assert_select "a[aria-label='Notifications'][href='#{inbox}']", count: 1
+        assert_select "a[href='#{home}']", count: 0
+        assert_select "a[aria-label='Home']", count: 0
+        assert_select "a[aria-label='Close']", count: 0
+        assert_select "button[aria-label='Go back']", count: 0
+      end
+    end
+  end
+
   test "inbox clear all and settings render in the page nav and clear all still clears" do
     clear_all = "/notifications/notifications/clear_all"
     settings = "/notifications/settings"
