@@ -38,19 +38,21 @@ class NotificationIndexRenderTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "inbox back follows history and close still goes home" do
+  test "inbox back follows history and has no close control" do
     home = main_app.root_path
 
     get "/notifications"
 
     assert_response :success
+    assert_select "h1", text: "Notifications", count: 1
     assert_select "nav[aria-label='Page navigation']", count: 1 do
       assert_select "button[aria-label='Go back'][data-action='click->flat-pack--page-nav#back']", count: 1
       assert_select "a[aria-label='Go back']", count: 0
-      assert_select "a[href='#{home}']", count: 1
-      assert_select "a[href='#{home}'][aria-label='Home']", count: 1
+      assert_select "a[href='#{home}']", count: 0
+      assert_select "a[aria-label='Home']", count: 0
+      assert_select "a[aria-label='Close']", count: 0
     end
-    assert_select "nav[aria-label='Page navigation'][data-flat-pack--page-nav-fallback-url-value='#{home}']", count: 1
+    assert_select "nav[aria-label='Page navigation'][data-flat-pack--page-nav-fallback-url-value]", count: 0
   end
 
   test "inbox clear all and settings render in the page nav and clear all still clears" do
@@ -60,10 +62,13 @@ class NotificationIndexRenderTest < ActionDispatch::IntegrationTest
     get "/notifications"
 
     assert_response :success
+    assert_select "h1", text: "Notifications", count: 1
     assert_select "#notifications-title", count: 0
+    assert_select "nav[aria-label='Page navigation'] a[aria-label='Home']", count: 0
+    assert_select "nav[aria-label='Page navigation'] a[aria-label='Close']", count: 0
     assert_select ".fp-button-group-menu", count: 1 do
       assert_select "a[href='#{clear_all}']", count: 0
-      assert_select ".fp-button-group-menu__row a[href='#{settings}']", count: 1
+      assert_select ".fp-button-group-menu__row a[href='#{settings}']", text: "Settings", count: 1
       assert_select ".fp-button-group-menu__panel a.fp-menu-row[href='#{settings}']", count: 1
       assert_select "button.fp-button-group-menu__trigger[aria-label='Menu']", count: 1
     end

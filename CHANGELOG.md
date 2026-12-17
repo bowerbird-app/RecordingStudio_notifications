@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.4] - 2026-12-17
+
+### Changed
+- The inbox page nav keeps history back, Clear all, and Settings. It no longer draws a close (×) control that goes home.
+
+### Upgrade notes
+- Bump to `0.27.4`. No migration.
+- Hosts that copied the inbox template and still pass `anchor_href` keep a home close control. Drop `anchor_href` and `anchor_tooltip` from that `flat_pack_page_nav` call so the bar has no ×.
+
 ## [0.27.3] - 2026-12-10
 
 ### Fixed
@@ -1002,7 +1011,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.3...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.4...HEAD
+[0.27.4]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.3...v0.27.4
 [0.27.3]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.2...v0.27.3
 [0.27.2]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.1...v0.27.2
 [0.27.1]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.0...v0.27.1
