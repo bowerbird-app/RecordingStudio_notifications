@@ -82,22 +82,26 @@ module RecordingStudioNotifications
       end
 
       def validate_channels!
-        unknown = candidate_channels.find { |channel| !RecordingStudioNotifications.channels.registered?(channel) }
+        unknown = channels_to_validate.find { |channel| !RecordingStudioNotifications.channels.registered?(channel) }
         raise ArgumentError, "channel is not registered: #{unknown}" if unknown
         return unless type_definition.available_channels
 
-        unavailable = candidate_channels.find { |channel| !type_definition.available_channels.include?(channel) }
+        unavailable = channels_to_validate.find { |channel| !type_definition.available_channels.include?(channel) }
         return unless unavailable
 
         raise ArgumentError, "channel is not available for #{@notification_type}: #{unavailable}"
       end
 
-      def candidate_channels
+      def channels_to_validate
         required = type_definition.required_channels
-        requested = @requested_channels
-        requested = type_definition.default_channels if requested.nil?
-        requested = RecordingStudioNotifications.configuration.default_channels if requested.nil?
-        (Array(requested).map { |channel| channel.to_s.strip.to_sym } + required).uniq
+        if @requested_channels
+          requested = Array(@requested_channels).map { |channel| channel.to_s.strip.to_sym }
+          (requested + required).uniq
+        else
+          defaults = RecordingStudioNotifications.configuration.effective_default_channels_for(type_definition)
+          registered_defaults = defaults.select { |channel| RecordingStudioNotifications.channels.registered?(channel) }
+          (registered_defaults + required).uniq
+        end
       end
 
       def reject_hidden_required_in_app!

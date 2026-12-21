@@ -37,14 +37,17 @@ module RecordingStudioNotifications
 
       def selected_optional_channels
         requested = requested_optional_channels
-        candidates = @type.available_channels ? @type.optional_channels : requested
+        candidates = if @type.available_channels
+                       RecordingStudioNotifications.configuration.registered_optional_channels_for(@type)
+                     else
+                       requested.select { |channel| RecordingStudioNotifications.channels.registered?(channel) }
+                     end
         candidates.select { |channel| preference_enabled?(channel, default: requested.include?(channel)) }
       end
 
       def requested_optional_channels
-        source = @requested_channels
-        source = @type.default_channels if source.nil?
-        source = RecordingStudioNotifications.configuration.default_channels if source.nil?
+        source = @requested_channels ||
+                 RecordingStudioNotifications.configuration.effective_default_channels_for(@type)
         Array(source).map { |channel| channel.to_s.strip.to_sym }.uniq - required_channels
       end
 
@@ -55,6 +58,8 @@ module RecordingStudioNotifications
       end
 
       def applicable?(channel)
+        return false unless RecordingStudioNotifications.channels.registered?(channel)
+
         adapter = RecordingStudioNotifications.channels.fetch(channel)
         return true unless adapter.respond_to?(:available_for?)
 

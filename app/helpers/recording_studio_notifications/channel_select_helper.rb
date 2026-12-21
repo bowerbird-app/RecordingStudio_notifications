@@ -4,11 +4,12 @@ module RecordingStudioNotifications
   module ChannelSelectHelper
     def notification_channel_select(type)
       html = render(channel_select_component(type))
-      return html if type.required_channels.empty?
+      required_channels = registered_required_channels(type)
+      return html if required_channels.empty?
 
       document = Nokogiri::HTML5.fragment(html.to_s)
       container = document.at_css("[data-flat-pack--select-target='chipsContainer']")
-      type.required_channels.reverse_each do |channel|
+      required_channels.reverse_each do |channel|
         container.prepend_child(required_channel_chip_node(channel))
       end
       hide_channel_placeholder(document.at_css("[data-flat-pack--select-target='placeholder']"))
@@ -25,18 +26,26 @@ module RecordingStudioNotifications
         placeholder: channel_select_placeholder(type),
         searchable: true,
         multiple: true,
-        disabled: type.optional_channels.empty?,
+        disabled: registered_optional_channels(type).empty?,
         value: @selected_channels.fetch(type.key),
         class: "w-full"
       )
     end
 
     def channel_select_placeholder(type)
-      if type.optional_channels.any?
+      if registered_optional_channels(type).any?
         notifications_t("settings.placeholder_search")
       else
         notifications_t("settings.placeholder_required")
       end
+    end
+
+    def registered_optional_channels(type)
+      RecordingStudioNotifications.configuration.registered_optional_channels_for(type)
+    end
+
+    def registered_required_channels(type)
+      RecordingStudioNotifications.configuration.registered_required_channels_for(type)
     end
 
     def required_channel_chip_node(channel)

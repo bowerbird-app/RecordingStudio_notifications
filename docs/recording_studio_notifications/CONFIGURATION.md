@@ -1,6 +1,6 @@
 > **Architecture Documentation**
 > *   **Canonical Source:** [bowerbird-app/recording_studio_notifications](https://github.com/bowerbird-app/recording_studio_notifications/tree/main/docs/recording_studio_notifications)
-> *   **Last Updated:** November 11, 2026
+> *   **Last Updated:** December 21, 2026
 >
 > *Maintainers: Update the date above when modifying this file.*
 
@@ -35,7 +35,9 @@ This does the following:
 | `actor_resolver` | Proc | resolves `Current.actor` when available | Resolves the acting user when `actor:` is omitted from `notify`. |
 | `current_root_resolver` | Proc | controller-based root resolver | Resolves the active root recording used by inbox visibility/scoping logic. Opening a notification from another root also writes that root through Root Switchable `switch_root` when that gem is loaded. |
 | `allowed_url_hosts` | Array | `[]` | Allowlist for absolute notification URLs. Relative paths are always allowed. A non-blank URL containing `\`, `\x00`–`\x1F`, `\x7F`, `U+0080`–`U+009F`, `U+2028`, or `U+2029` is rejected. Percent-encoded controls in the path, query, or fragment (`%0A`, `%00`, `%C2%85`, `%E2%80%A8`) are rejected after one decode. `%5C` stays allowed. A byte that is not valid UTF-8 after that decode (`%FF`, `%E9`) stays allowed, as does a space (`%20`), a plus sign, and UTF-8 text (`%C3%A9`). `%250A` stays allowed because one decode leaves the characters `%0A`. |
-| `default_channels` | Array | `[:in_app]` | Default channels for type registration and delivery fallback. |
+| `default_channels` | Array | `[:in_app]` | Fallback channels when a type omits `default_channels`. This does not override a type that already set `default_channels`. |
+| `auto_default_channels` | Array | `[]` | Adds each listed channel to a type's effective defaults when that channel is in the type's `available_channels` and registered. Evaluated when defaults are resolved, so a host can set this before a sibling gem registers the channel. |
+| `default_channel_overrides` | Hash | `{}` | Per-type replacement for effective default channels, keyed by type. Channels are symbols, kept only when available and registered, and required channels stay on. Saved preferences still win. |
 | `deliver_later` | Boolean | `true` | Whether deliveries enqueue via ActiveJob by default. |
 | `queue_name` | Symbol/String | `:default` | Queue used by notification delivery jobs. |
 | `raise_on_delivery_error` | Boolean | `false` | If true, delivery exceptions bubble; if false, errors are captured/logged. |
@@ -58,6 +60,8 @@ RecordingStudioNotifications.configure do |config|
   config.allowed_url_hosts = [Rails.application.routes.default_url_options[:host]].compact
   config.default_inbox_scope = "current_root" # or "all"
   config.default_channels = [:in_app]
+  config.auto_default_channels = []
+  config.default_channel_overrides = {}
   config.deliver_later = true
   config.queue_name = :default
   config.raise_on_delivery_error = false

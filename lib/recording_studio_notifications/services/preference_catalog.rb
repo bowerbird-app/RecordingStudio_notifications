@@ -22,11 +22,11 @@ module RecordingStudioNotifications
       end
 
       def allowed_channel_keys(type)
-        Array(type.available_channels).map(&:to_s)
+        RecordingStudioNotifications.configuration.registered_available_channels_for(type).map(&:to_s)
       end
 
       def allowed_optional_channel_keys(type)
-        Array(type.optional_channels).map(&:to_s)
+        RecordingStudioNotifications.configuration.registered_optional_channels_for(type).map(&:to_s)
       end
 
       def allowed_cadence_keys(type)
