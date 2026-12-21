@@ -9,6 +9,10 @@ class ConfigurationTest < Minitest::Test
 
   def test_defaults_register_generic_type_and_in_app_channel
     assert_equal [:in_app], @configuration.default_channels
+    assert_equal [], @configuration.auto_default_channels
+    assert_equal({}, @configuration.default_channel_overrides)
+    assert_equal [], @configuration.to_h.fetch(:auto_default_channels)
+    assert_equal({}, @configuration.to_h.fetch(:default_channel_overrides))
     assert @configuration.channels.registered?(:in_app)
     assert @configuration.notification_types.registered?(:generic)
     generic_type = @configuration.notification_types.fetch(:generic)
@@ -56,14 +60,80 @@ class ConfigurationTest < Minitest::Test
       "allowed_url_hosts" => ["example.com"],
       queue_name: :notifications,
       polling_interval_seconds: 30,
+      auto_default_channels: ["push"],
+      default_channel_overrides: { "page_comment" => ["email"] },
       unknown: true
     )
 
     assert_equal ["example.com"], @configuration.allowed_url_hosts
     assert_equal :notifications, @configuration.queue_name
     assert_equal 30, @configuration.polling_interval_seconds
+    assert_equal [:push], @configuration.auto_default_channels
+    assert_equal({ page_comment: [:email] }, @configuration.default_channel_overrides)
     refute_respond_to @configuration, :strict_registration
     refute_respond_to @configuration, :unknown
+  end
+
+  def test_effective_default_channels_apply_overrides_and_auto_channels_at_resolution_time
+    adapter = Object.new
+    adapter.define_singleton_method(:deliver) { |**| }
+    @configuration.channels.register(:email, adapter)
+    @configuration.auto_default_channels = [:push]
+    @configuration.default_channel_overrides = { later_type: [:email] }
+
+    type = register_channel_type(
+      :later_type,
+      default_channels: [:in_app],
+      available_channels: %i[in_app email]
+    )
+    assert_equal [:in_app], type.default_channels
+    assert_equal [:email], @configuration.effective_default_channels_for(type)
+
+    skipped = register_channel_type(
+      :email_only,
+      default_channels: [:email],
+      available_channels: [:email]
+    )
+    assert_equal [:email], @configuration.effective_default_channels_for(skipped)
+    assert_equal [:in_app], @configuration.effective_default_channels_for(
+      register_channel_type(
+        :push_unregistered,
+        default_channels: [:in_app],
+        available_channels: %i[in_app push]
+      )
+    )
+
+    @configuration.channels.register(:push, adapter)
+    with_push = register_channel_type(
+      :push_ready,
+      default_channels: [:in_app],
+      available_channels: %i[in_app push]
+    )
+    assert_equal %i[in_app push], @configuration.effective_default_channels_for(with_push)
+    assert_equal [:email], @configuration.effective_default_channels_for(type)
+  end
+
+  def test_effective_default_channels_keep_required_channels_and_drop_unregistered_optional_defaults
+    type = register_channel_type(
+      :required_in_app,
+      default_channels: %i[in_app push],
+      required_channels: [:in_app],
+      available_channels: %i[in_app push]
+    )
+
+    assert_equal [:in_app], @configuration.effective_default_channels_for(type)
+    assert_equal [:in_app], @configuration.registered_optional_channels_for(
+      register_channel_type(
+        :optional_push,
+        default_channels: [:in_app],
+        available_channels: %i[in_app push]
+      )
+    )
+  end
+
+  def test_default_channel_overrides_must_be_a_hash
+    error = assert_raises(ArgumentError) { @configuration.default_channel_overrides = [:push] }
+    assert_equal "default_channel_overrides must be a Hash", error.message
   end
 
   def test_inbox_defaults_true_and_rejects_a_required_in_app_channel
@@ -178,5 +248,20 @@ class ConfigurationTest < Minitest::Test
     assert_includes result.fetch(:notification_types), :generic
     assert_includes result.fetch(:channels), :in_app
     refute result.key?(:hooks_registered)
+  end
+
+  private
+
+  def register_channel_type(key, **)
+    @configuration.notification_types.register(
+      key,
+      label_key: "recording_studio.notifications.types.generic.label",
+      title_key: "recording_studio.notifications.types.generic.title",
+      body_key: "recording_studio.notifications.types.generic.body",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: [:name],
+      sample_params: { name: "Ada" },
+      **
+    )
   end
 end

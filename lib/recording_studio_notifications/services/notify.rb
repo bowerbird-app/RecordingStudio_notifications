@@ -89,6 +89,8 @@ module RecordingStudioNotifications
         raise ArgumentError, "root_recording is required" if type_definition.scope == :root && resolved_root_recording.blank?
         raise ArgumentError, "root_recording does not match recording or notifiable" unless consistent_root_scope?
 
+        validate_requested_channels!
+        validate_required_channels_registered!
         validate_required_channels_available!(channel_keys)
 
         unregistered_channel = channel_keys.find do |channel|

@@ -71,6 +71,8 @@ RecordingStudioNotifications.configure do |config|
   config.current_root_resolver = ->(controller:) { controller.send(:current_root_recording) }
   config.allowed_url_hosts = ["example.com"]
   config.default_channels = [:in_app]
+  # config.auto_default_channels = [:push]
+  # config.default_channel_overrides = { page_comment: [:in_app, :email] }
   config.deliver_later = true
   config.queue_name = :default
   config.raise_on_delivery_error = false
@@ -95,6 +97,8 @@ RecordingStudioNotifications.configure do |config|
   )
 end
 ```
+
+`config.default_channels` is the fallback when a type omits `default_channels`. It does not replace a type that already set its own defaults. `config.auto_default_channels` adds a registered channel to every type that lists it in `available_channels`. `config.default_channel_overrides` replaces one type's defaults and still keeps `required_channels`. Saved preferences win over both. Optional channels that are not registered yet are skipped; a missing required channel still raises.
 
 The engine registers a default `:generic` type with `:in_app` delivery. `allowed_url_hosts` controls absolute HTTP(S) notification URLs; relative paths are always accepted. A non-blank URL that contains a backslash, an ASCII or C1 control (`\x00`–`\x1F`, `\x7F`, `U+0080`–`U+009F`), or `U+2028` / `U+2029` is rejected. Percent-encoded controls in the path, query, or fragment (`%0A`, `%00`) are rejected. `%5C` stays allowed. Examples: `"/a\nb"`, `"/\\evil"`, `"\x00"`, `"/a\tb"`, and `"/a%0Ab"`.
 
@@ -549,6 +553,8 @@ RecordingStudioNotifications.configure do |config|
   config.current_root_resolver = ->(controller:) { controller.send(:current_root_recording) }
   config.allowed_url_hosts = ["example.com"]
   config.default_channels = [:in_app]
+  config.auto_default_channels = []
+  config.default_channel_overrides = {}
   config.polling_interval_seconds = 60
 
   config.notification_types.register(

@@ -127,6 +127,8 @@ RecordingStudioNotifications.configure do |config|
 
   # Delivery defaults.
   config.default_channels = [:in_app]
+  config.auto_default_channels = []
+  config.default_channel_overrides = {}
   config.deliver_later = true
   config.queue_name = :default
   config.raise_on_delivery_error = false
@@ -167,6 +169,8 @@ Channel options:
 - `required_channels`: always delivered, cannot be disabled by preferences.
 - `available_channels`: total channel set for that type.
 - `default_channels`: initial optional channel selection when none is explicitly passed.
+- Unregistered optional channels are skipped. A missing required channel still raises.
+- Host `auto_default_channels` and `default_channel_overrides` change the effective defaults. Saved preferences still win.
 
 ## 5. Recording Studio / Recordable Setup (What Is Required?)
 

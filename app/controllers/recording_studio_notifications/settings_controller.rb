@@ -102,11 +102,11 @@ module RecordingStudioNotifications
 
     def channel_select_options_map
       flat_notification_types.each_with_object({}) do |type, map|
-        options = type.optional_channels.map do |channel|
+        options = registered_optional_channels(type).map do |channel|
           [channel_option_label(type, channel), channel.to_s]
         end
 
-        options.unshift([Copy.t("channels.none", default: "None"), "__none__"]) if type.required_channels.empty?
+        options.unshift([Copy.t("channels.none", default: "None"), "__none__"]) if registered_required_channels(type).empty?
 
         map[type.key] = options
       end
@@ -114,9 +114,9 @@ module RecordingStudioNotifications
 
     def selected_channels_map
       flat_notification_types.each_with_object({}) do |type, map|
-        selected_optional = type.optional_channels.select { |channel| preference_enabled?(type, channel) }
-        selected = (type.required_channels + selected_optional).map(&:to_s)
-        selected = ["__none__"] if selected.empty? && type.required_channels.empty?
+        selected_optional = registered_optional_channels(type).select { |channel| preference_enabled?(type, channel) }
+        selected = (registered_required_channels(type) + selected_optional).map(&:to_s)
+        selected = ["__none__"] if selected.empty? && registered_required_channels(type).empty?
         map[type.key] = selected
       end
     end
@@ -142,7 +142,8 @@ module RecordingStudioNotifications
     end
 
     def preference_enabled?(type, channel)
-      @preferences.fetch([type.key, channel], Array(type.default_channels).include?(channel))
+      defaults = RecordingStudioNotifications.configuration.effective_default_channels_for(type)
+      @preferences.fetch([type.key, channel], defaults.include?(channel))
     end
 
     def channel_option_label(_type, channel)
@@ -172,7 +173,7 @@ module RecordingStudioNotifications
         selected_channels = Array(submitted[type.key.to_s]).flatten.map(&:to_s).reject(&:blank?)
         selected_channels = [] if selected_channels.include?("__none__")
 
-        allowed_channels = type.optional_channels.each_with_object({}) do |channel, channel_values|
+        allowed_channels = registered_optional_channels(type).each_with_object({}) do |channel, channel_values|
           channel_values[channel.to_s] = selected_channels.include?(channel.to_s) ? "1" : "0"
         end
         allowed[type.key.to_s] = allowed_channels if allowed_channels.any?
@@ -195,7 +196,20 @@ module RecordingStudioNotifications
     end
 
     def channel_configurable?(type)
-      type.available_channels.present? && (type.optional_channels.any? || type.required_channels.any?)
+      registered_available_channels(type).present? &&
+        (registered_optional_channels(type).any? || registered_required_channels(type).any?)
+    end
+
+    def registered_available_channels(type)
+      RecordingStudioNotifications.configuration.registered_available_channels_for(type)
+    end
+
+    def registered_optional_channels(type)
+      RecordingStudioNotifications.configuration.registered_optional_channels_for(type)
+    end
+
+    def registered_required_channels(type)
+      RecordingStudioNotifications.configuration.registered_required_channels_for(type)
     end
 
     def cadence_selectable?(type)

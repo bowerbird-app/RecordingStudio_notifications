@@ -11,13 +11,16 @@ module RecordingStudioNotifications
     attr_accessor :actor_resolver, :current_root_resolver, :allowed_url_hosts, :default_channels,
                   :deliver_later, :queue_name, :raise_on_delivery_error, :polling_interval_seconds,
                   :rollup_reservation_timeout, :rollup_delivery_enabled, :unsubscribe_expires_in
-    attr_reader :menu_poll_skipped_before_actions, :notification_types, :channels, :layout, :default_inbox_scope, :recipient_scopes
+    attr_reader :menu_poll_skipped_before_actions, :notification_types, :channels, :layout, :default_inbox_scope,
+                :recipient_scopes, :auto_default_channels, :default_channel_overrides
 
     def initialize
       @actor_resolver = -> { Current.actor if defined?(Current) && Current.respond_to?(:actor) }
       @current_root_resolver = ->(controller:) { resolve_controller_root(controller) }
       @allowed_url_hosts = []
       @default_channels = [:in_app]
+      @auto_default_channels = []
+      @default_channel_overrides = {}
       @deliver_later = true
       @queue_name = :default
       @raise_on_delivery_error = false
@@ -63,6 +66,51 @@ module RecordingStudioNotifications
       @menu_poll_skipped_before_actions = Array(names).map(&:to_sym).uniq.freeze
     end
 
+    def auto_default_channels=(channels)
+      @auto_default_channels = normalize_channel_list(channels)
+    end
+
+    def default_channel_overrides=(overrides)
+      raise ArgumentError, "default_channel_overrides must be a Hash" unless overrides.is_a?(Hash)
+
+      @default_channel_overrides = overrides.each_with_object({}) do |(type_key, channels), normalized|
+        normalized[normalize_type_key(type_key)] = normalize_channel_list(channels)
+      end
+    end
+
+    def registered_channel?(channel)
+      channels.registered?(channel)
+    end
+
+    def registered_channels(list)
+      normalize_channel_list(list).select { |channel| registered_channel?(channel) }
+    end
+
+    def registered_available_channels_for(type)
+      registered_channels(type.available_channels)
+    end
+
+    def registered_optional_channels_for(type)
+      registered_channels(type.optional_channels)
+    end
+
+    def registered_required_channels_for(type)
+      registered_channels(type.required_channels)
+    end
+
+    def effective_default_channels_for(type)
+      base = if default_channel_overrides.key?(type.key)
+               default_channel_overrides[type.key]
+             elsif type.default_channels.nil?
+               default_channels
+             else
+               type.default_channels
+             end
+
+      selected = normalize_channel_list(base) + auto_channels_for(type) + Array(type.required_channels)
+      selected.uniq.select { |channel| keep_effective_default_channel?(type, channel) }
+    end
+
     def inbox_scope_for(requested)
       candidate = requested.to_s
       return candidate if INBOX_SCOPES.include?(candidate)
@@ -74,6 +122,8 @@ module RecordingStudioNotifications
       {
         allowed_url_hosts: allowed_url_hosts,
         default_channels: default_channels,
+        auto_default_channels: auto_default_channels,
+        default_channel_overrides: default_channel_overrides,
         deliver_later: deliver_later,
         queue_name: queue_name,
         polling_interval_seconds: polling_interval_seconds,
@@ -107,6 +157,35 @@ module RecordingStudioNotifications
     end
 
     private
+
+    def auto_channels_for(type)
+      available = Array(type.available_channels)
+      auto_default_channels.select do |channel|
+        registered_channel?(channel) && available.include?(channel)
+      end
+    end
+
+    def keep_effective_default_channel?(type, channel)
+      return true if Array(type.required_channels).include?(channel)
+      return false unless registered_channel?(channel)
+
+      available = type.available_channels
+      available.nil? || available.include?(channel)
+    end
+
+    def normalize_channel_list(channels)
+      Array(channels).filter_map do |channel|
+        name = channel.to_s.strip
+        name.presence&.to_sym
+      end.uniq
+    end
+
+    def normalize_type_key(key)
+      name = key.to_s.strip
+      raise ArgumentError, "notification type is required" if name.blank?
+
+      name.to_sym
+    end
 
     def resolve_controller_root(controller)
       return unless controller

@@ -8,6 +8,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-21
+
+### Added
+- `config.auto_default_channels` adds listed channels to a type's effective defaults when the type includes that channel in `available_channels` and the channel is registered.
+- `config.default_channel_overrides` replaces a type's effective default channels. Required channels stay on. Saved preferences still win.
+
+### Changed
+- Unregistered optional channels are skipped in notify, fan-out, settings, and preference APIs. A sibling gem can list `:push` in `available_channels` or `default_channels` before the push adapter is loaded.
+- `notify` and `notify_fan_out` still raise `ArgumentError` when a required channel is unregistered, or when the caller passes an unregistered channel.
+
+### Upgrade notes
+- Bump to `0.29.0`. No migration.
+- Types may list optional channels that are not registered yet. Delivery, settings, and preference APIs skip those channels until the adapter is registered.
+- A missing required channel, or `notify(..., channels: [:unregistered])`, still raises `ArgumentError`.
+- `config.default_channels` is still the fallback when a type omits `default_channels`. It does not override a type that already set `default_channels`.
+- Hosts that want push on by default for every type that offers it can set `config.auto_default_channels = [:push]`. Use `config.default_channel_overrides` to replace one type's defaults.
+
 ## [0.28.0] - 2026-12-21
 
 ### Added
@@ -1032,7 +1049,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.28.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.29.0...HEAD
+[0.29.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.5...v0.28.0
 [0.27.5]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.4...v0.27.5
 [0.27.4]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.3...v0.27.4

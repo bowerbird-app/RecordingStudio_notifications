@@ -53,11 +53,32 @@ class PreferenceCatalogTest < Minitest::Test
       default_cadence: :weekly
     )
 
+    adapter = Object.new
+    adapter.define_singleton_method(:deliver) { |**| }
+    already_registered = RecordingStudioNotifications.channels.registered?(:email)
+    RecordingStudioNotifications.channels.register(:email, adapter) unless already_registered
+
     RecordingStudioNotifications.stub(:notification_types, registry) do
       catalog = RecordingStudioNotifications::Services::PreferenceCatalog.new(recipient: :member, root_recording: nil)
       assert_equal %w[in_app email], catalog.allowed_channel_keys(type)
       assert_equal %w[email], catalog.allowed_optional_channel_keys(type)
       assert_equal %w[individual weekly], catalog.allowed_cadence_keys(type)
+    end
+  end
+
+  def test_unregistered_optional_channels_are_hidden
+    registry = RecordingStudioNotifications::NotificationTypeRegistry.new
+    type = register(
+      registry,
+      :push_ready,
+      available_channels: %i[in_app push],
+      default_channels: %i[in_app push]
+    )
+
+    RecordingStudioNotifications.stub(:notification_types, registry) do
+      catalog = RecordingStudioNotifications::Services::PreferenceCatalog.new(recipient: :member, root_recording: nil)
+      assert_equal %w[in_app], catalog.allowed_channel_keys(type)
+      assert_equal %w[in_app], catalog.allowed_optional_channel_keys(type)
     end
   end
 

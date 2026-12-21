@@ -500,7 +500,7 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes controller, "def rollup_delivery_enabled?"
     assert_includes controller, "Array(submitted[type.key.to_s]).flatten.map(&:to_s).reject(&:blank?)"
     assert_includes controller, "selected_channels = [] if selected_channels.include?(\"__none__\")"
-    assert_includes controller, "type.optional_channels.map"
+    assert_includes controller, "registered_optional_channels(type).map"
     refute_includes controller, "disabled: type.required_channels.include?(channel)"
     refute_includes controller, "channel_settings_help_text"
     refute_includes controller, "required_channels_by_type"
@@ -544,7 +544,7 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes settings, "@notification_type_groups.each do |category, types|"
     assert_includes settings, 'notifications_t("categories.#{category}"'
     assert_includes channel_select, 'notifications_t("settings.placeholder_required")'
-    assert_includes channel_select, "disabled: type.optional_channels.empty?"
+    assert_includes channel_select, "disabled: registered_optional_channels(type).empty?"
     refute_includes settings, "help_text:"
     assert_includes channel_select, "multiple: true"
     assert_includes channel_select, "searchable: true"

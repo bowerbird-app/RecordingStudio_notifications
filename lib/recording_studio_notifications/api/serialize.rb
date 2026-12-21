@@ -41,17 +41,17 @@ module RecordingStudioNotifications
         rows = Preference.for_recipient(recipient).to_a
         {
           records: rows.map { |row| channel_preference(row) },
-          notification_types: catalog.types.map { |type| notification_type_setting(type, rows) }
+          notification_types: catalog.types.map { |type| notification_type_setting(type, rows, catalog) }
         }
       end
 
-      def notification_type_setting(type, rows)
+      def notification_type_setting(type, rows, catalog)
         type_key = type.key.to_s
         type_rows = rows.select { |row| row.notification_type == type_key }
         cadence_row = type_rows.find { |row| row.channel.nil? }
         {
           notification_type: type_key,
-          channels: Array(type.available_channels).map { |channel| channel_setting(type, type_rows, channel) },
+          channels: catalog.allowed_channel_keys(type).map { |channel| channel_setting(type, type_rows, channel) },
           allowed_cadences: Array(type.allowed_cadences).map(&:to_s),
           cadence: current_cadence(type, cadence_row),
           cadence_saved: cadence_row.present?
@@ -62,7 +62,8 @@ module RecordingStudioNotifications
         channel_key = channel.to_s
         required = type.required_channels.map(&:to_s).include?(channel_key)
         row = type_rows.find { |item| item.channel == channel_key }
-        default_enabled = required || type.default_channels.map(&:to_s).include?(channel_key)
+        defaults = RecordingStudioNotifications.configuration.effective_default_channels_for(type).map(&:to_s)
+        default_enabled = required || defaults.include?(channel_key)
         {
           channel: channel_key,
           required: required,
