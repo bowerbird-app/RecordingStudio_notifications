@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Notification settings include Reset to defaults. It asks for confirmation, then clears the signed-in person's saved channel and frequency choices for every type on that page. Hidden `visible_to` types keep their saved rows. `Preference.reset!` deletes those rows for a recipient and a list of types.
 
+### Changed
+- Dummy and development lockfiles pin `action_text-trix` `2.1.21` and `crass` `1.0.10`.
+
 ### Upgrade notes
 - Bump to `0.28.0`. No migration.
 - Hosts that copied the settings template should add the Reset to defaults form and `POST /settings/reset`, or keep their own reset path. `Preference.reset!(recipient:, notification_types:)` is the write API.
