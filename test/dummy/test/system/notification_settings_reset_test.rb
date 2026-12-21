@@ -15,12 +15,16 @@ class NotificationSettingsResetTest < ApplicationSystemTestCase
   test "reset to defaults restores channel and frequency choices" do
     visit "/notifications/settings"
     click_link "Page comment"
+    assert_selector "[role='dialog']", text: "Channels"
+    assert_current_path "/notifications/settings"
 
     check "Email"
     find("select[name='cadence']").select("Instant")
     click_button "Save settings"
     assert_text "Notification preferences updated."
     assert_text "In app, Email · Instant"
+    assert_current_path "/notifications/settings"
+    assert_no_selector "[role='dialog']"
 
     accept_confirm "Reset these notification settings to the defaults?" do
       within("header") { click_link "Reset to defaults" }

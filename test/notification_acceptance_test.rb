@@ -474,8 +474,16 @@ class NotificationAcceptanceTest < Minitest::Test
                                             __dir__))
     settings = File.read(File.expand_path("../app/views/recording_studio_notifications/settings/show.html.erb",
                                           __dir__))
+    groups = File.read(File.expand_path("../app/views/recording_studio_notifications/settings/_groups.html.erb",
+                                        __dir__))
+    dialog = File.read(File.expand_path("../app/views/recording_studio_notifications/settings/_dialog.html.erb",
+                                        __dir__))
     edit = File.read(File.expand_path("../app/views/recording_studio_notifications/settings/edit.html.erb",
                                       __dir__))
+    form = File.read(File.expand_path("../app/views/recording_studio_notifications/settings/_form.html.erb",
+                                      __dir__))
+    modal = File.read(File.expand_path("../app/views/recording_studio_notifications/settings/modal.html.erb",
+                                       __dir__))
     helper = File.read(File.expand_path("../app/helpers/recording_studio_notifications/notifications_helper.rb",
                                         __dir__))
     views = Dir[File.expand_path("../app/views/recording_studio_notifications/**/*.erb", __dir__)].map do |path|
@@ -516,9 +524,21 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes settings, 'notifications_page_heading :subtitle, notifications_t("settings.subtitle")'
     assert_includes settings, "flat_pack_page_nav(round: true, style: :default) do |nav|"
     assert_includes settings, "nav.with_back(href: notifications_path, tooltip: notifications_t(\"inbox.title\"))"
-    assert_includes settings, "FlatPack::List::Component.new"
-    assert_includes settings, "edit_notification_setting_path(type.key)"
-    assert_includes settings, "notification_setting_summary(type)"
+    assert_includes settings, 'render "groups"'
+    assert_includes settings, 'render "dialog", type: type'
+    assert_includes groups, "FlatPack::Card::Component.new(border: :default, padding: :none)"
+    assert_includes groups, "card.header(padding: :md)"
+    assert_includes groups, "FlatPack::List::Component.new"
+    assert_includes groups, "edit_notification_setting_path(type.key)"
+    assert_includes groups, "notification_setting_summary(type)"
+    assert_includes groups, 'name: "chevron-right"'
+    assert_includes groups, "notification_setting_modal_id(type)"
+    assert_includes groups, "notification_setting_frame_id(type)"
+    assert_includes dialog, "FlatPack::Modal::Component.new("
+    assert_includes dialog, "navigable: true"
+    assert_includes controller, "turbo_frame_request?"
+    assert_includes controller, "flat_pack_modal_close"
+    assert_includes controller, "render :modal, layout: false"
     assert_includes settings, 'register_page_nav notifications_t("settings.reset"), reset_settings_path, role: :secondary'
     assert_includes settings, "turbo_method: :post"
     assert_includes settings, 'notifications_t("settings.reset_confirm")'
@@ -534,13 +554,18 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes edit, "nav.with_back(href: settings_path, tooltip: notifications_t(\"settings.title\"))"
     refute_includes edit, "with_close"
     refute_includes edit, "<style>"
-    assert_includes edit, "FlatPack::Checkbox::Component.new"
-    assert_includes edit, "FlatPack::Select::Component.new"
-    assert_includes edit, "FlatPack::Button::Component.new"
-    assert_includes edit, 'notifications_t("settings.channels")'
-    assert_includes edit, 'notifications_t("settings.frequency")'
+    assert_includes edit, 'render "form"'
+    assert_includes modal, "flat_pack_modal_screen("
+    assert_includes modal, 'render "form", frame: notification_setting_frame_id(@notification_type)'
+    refute_includes modal, "flat_pack_page_nav"
+    refute_includes modal, "<style>"
+    assert_includes form, "FlatPack::Checkbox::Component.new"
+    assert_includes form, "FlatPack::Select::Component.new"
+    assert_includes form, "FlatPack::Button::Component.new"
+    assert_includes form, 'notifications_t("settings.channels")'
+    assert_includes form, 'notifications_t("settings.frequency")'
     assert_includes controller, 'Copy.t("settings.required_channel_tooltip")'
-    assert_includes edit, "hidden_field_tag \"channels[]\", \"\""
+    assert_includes form, "hidden_field_tag \"channels[]\", \"\""
     assert_includes views, "FlatPack::"
     refute_includes views, "notification_bell"
   end

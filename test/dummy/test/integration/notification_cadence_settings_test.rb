@@ -57,11 +57,26 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "In app · Weekly"
     assert_includes response.body, "In app · Daily"
     assert_includes response.body, 'href="/notifications/settings/settings_cadence_test/edit"'
+    assert_select "a[data-modal-id='notification-setting-settings_cadence_test'][data-turbo-frame='notification-setting-settings_cadence_test-screen']"
+    assert_select "#notification-setting-settings_cadence_test[data-controller*='flat-pack--modal']"
+    assert_select "#notification-settings-groups .fp-card__title, #notification-settings-groups h2"
+    assert_select "#notification-settings-groups a svg[aria-hidden='true']"
     refute_includes response.body, ">Channel</label>"
     refute_includes response.body, "rsn-settings-type-list"
     refute_includes response.body, "rsn-required-channel-chip"
     refute_includes response.body, "Change notification cadence."
     refute_includes response.body, "This cadence is required for required settings cadence test."
+
+    get "/notifications/settings/settings_cadence_test/edit",
+        headers: { "Turbo-Frame" => "notification-setting-settings_cadence_test-screen" }
+
+    assert_response :success
+    assert_select "turbo-frame#notification-setting-settings_cadence_test-screen"
+    assert_select "[data-fp-screen][data-title='Settings cadence test']"
+    assert_select "h1", count: 0
+    assert_select "button", text: "Save settings"
+    refute_includes response.body, "Reset to defaults"
+    refute_includes response.body, "Notification settings"
 
     get "/notifications/settings/settings_cadence_test/edit"
 
@@ -92,6 +107,33 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
     assert_select "input[type=checkbox][name='channels[]'][value=email]"
     assert_select "input[type=checkbox][name='channels[]'][value=email][checked]", count: 0
     assert_select "select[name=cadence][disabled] option[value=individual][selected]", text: "Instant"
+  end
+
+  test "saving from the settings dialog closes it and updates the list" do
+    patch "/notifications/settings/settings_cadence_test",
+          params: { channels: [""], cadence: "daily" },
+          headers: {
+            "Turbo-Frame" => "notification-setting-settings_cadence_test-screen",
+            "Accept" => "text/vnd.turbo-stream.html"
+          }
+
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_includes response.body, 'action="flat_pack_modal_close"'
+    assert_includes response.body, 'target="notification-setting-settings_cadence_test"'
+    assert_includes response.body, "Notification preferences updated."
+    assert_includes response.body, "None · Daily"
+    assert_equal :daily, RecordingStudioNotifications::Preference.cadence_for(
+      recipient: @user,
+      notification_type: :settings_cadence_test,
+      default: :weekly
+    )
+    refute RecordingStudioNotifications::Preference.enabled_for?(
+      recipient: @user,
+      notification_type: :settings_cadence_test,
+      channel: :in_app,
+      default: true
+    )
   end
 
   test "settings persist none when no channel is required" do

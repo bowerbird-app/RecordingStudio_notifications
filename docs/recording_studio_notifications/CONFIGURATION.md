@@ -257,13 +257,14 @@ Saving a type's default cadence deletes its recipient override. Reading cadence 
 
 ### Notification settings
 
-`GET /settings` groups the types a person can change. Each row opens `GET /settings/:type_key/edit`.
+`GET /settings` groups the types a person can change. Each category is a card. Each row shows the channels and frequency that are on, ends with a chevron, and opens that type in a dialog. `GET /settings/:type_key/edit` is the same form as a full page, with a back link to the list.
 
 - Channels are checkboxes for the registered channels on that type. A required channel is checked and disabled, with helper text. It is not saved as a preference.
 - Unchecking every optional channel, when none are required, saves `enabled: false` for each optional channel.
 - Frequency is a select when rollups are on, the type allows more than one cadence, and it does not require one. Choosing the default cadence removes the override. Another allowed value saves an override.
 - A required cadence shows a disabled Frequency select.
 - A request that sends cadence and omits `channels` leaves channel rows alone. The edit form always sends `channels` when the type has an optional channel, including when every box is unchecked.
+- Saving from the dialog closes it and refreshes the list in place. Saving from the full page returns to the list with a notice.
 - Reset to defaults is registered with `register_page_nav`. The default layout draws it in the top-right page nav. Confirming it posts and deletes saved channel and cadence rows for the types on the list. Hidden `visible_to` types stay as they are.
 - Unknown types, the generic type, and types `visible_to` hides return 404.
 

@@ -10,28 +10,10 @@
      } %>
 <% end %>
 
-<%= render FlatPack::Stack::Component.new(gap: :lg) do %>
-  <% if @notification_type_groups.any? %>
-    <% @notification_type_groups.each do |category, types| %>
-      <%= render FlatPack::Stack::Component.new(gap: :sm) do %>
-        <%= render FlatPack::Heading::Component.new(
-              text: notifications_t("categories.#{category}", default: category.to_s.titleize),
-              level: :h2,
-              size: :sm
-            ) %>
-        <%= render FlatPack::List::Component.new(divider: true, style: :plain, spacing: :none) do %>
-          <% types.each do |type| %>
-            <%= render FlatPack::List::Item.new(
-                  href: edit_notification_setting_path(type.key),
-                  title: type.localized_label,
-                  subtitle: notification_setting_summary(type),
-                  hover: true
-                ) %>
-          <% end %>
-        <% end %>
-      <% end %>
-    <% end %>
-  <% else %>
-    <%= render FlatPack::Text::Component.new(text: notifications_t("settings.empty"), size: :sm, style: :muted) %>
+<%= render "groups" %>
+
+<% @notification_type_groups.each_value do |types| %>
+  <% types.each do |type| %>
+    <%= render "dialog", type: type %>
   <% end %>
 <% end %>

@@ -399,9 +399,9 @@ Open behavior:
 
 ## 11. Channel Preferences
 
-Settings lists the notification types a person can change, grouped by category. Each row links to that type. The row text is the channels that are on, or None when every optional channel is off and none are required. When rollups are on and the type has a choice of frequency, or a required frequency, the row adds that frequency after a middle dot.
+Settings lists the notification types a person can change, grouped by category. Each category is a card. The row text is the channels that are on, or None when every optional channel is off and none are required. When rollups are on and the type has a choice of frequency, or a required frequency, the row adds that frequency after a middle dot. A chevron at the end of the row opens that type in a dialog. The same form is a full page at `GET /settings/:type_key/edit`.
 
-The edit page is one type. Optional channels are checkboxes. A required channel is checked, disabled, and explained under the box. Unchecking every optional channel saves each of them off. Frequency is a select when the person can change it, and a disabled select when the type requires one. Save returns to the list.
+Optional channels are checkboxes. A required channel is checked, disabled, and explained under the box. Unchecking every optional channel saves each of them off. Frequency is a select when the person can change it, and a disabled select when the type requires one. Saving in the dialog closes it and updates the list. Saving on the full page returns to the list.
 
 Reset to defaults stays in the top-right page nav. It asks for confirmation, then posts and deletes saved channel and cadence rows for every type on the list. Types hidden by `visible_to` keep their saved rows. Unknown, generic, and hidden types return 404 on the edit page.
 

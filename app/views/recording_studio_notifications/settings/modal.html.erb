@@ -1,0 +1,9 @@
+<% description = @notification_type.localized_description %>
+<%= flat_pack_modal_screen(modal_id: notification_setting_modal_id(@notification_type), title: @notification_type.localized_label) do %>
+  <%= render FlatPack::Stack::Component.new(gap: :lg) do %>
+    <% if description.present? %>
+      <%= render FlatPack::Text::Component.new(text: description, size: :sm, style: :muted) %>
+    <% end %>
+    <%= render "form", frame: notification_setting_frame_id(@notification_type) %>
+  <% end %>
+<% end %>

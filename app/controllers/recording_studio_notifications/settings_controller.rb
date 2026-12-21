@@ -5,7 +5,8 @@ module RecordingStudioNotifications
     helper_method :channel_configurable?, :cadence_selectable?, :rollup_delivery_enabled?,
                   :cadence_option_label, :notification_setting_summary, :channel_enabled?,
                   :registered_available_channels, :registered_optional_channels, :registered_required_channels,
-                  :effective_cadence, :channel_checkbox_arguments, :cadence_choices
+                  :effective_cadence, :channel_checkbox_arguments, :cadence_choices,
+                  :notification_settings_groups_id, :notification_setting_modal_id, :notification_setting_frame_id
 
     before_action :set_recipient
     before_action :authorize_settings
@@ -18,6 +19,7 @@ module RecordingStudioNotifications
 
     def edit
       load_preferences
+      render :modal, layout: false if turbo_frame_request?
     end
 
     def update
@@ -26,15 +28,24 @@ module RecordingStudioNotifications
         save_cadence!
       end
 
-      redirect_to settings_path,
-                  notice: Copy.t("flashes.preferences_updated", default: "Notification preferences updated.")
+      if turbo_frame_request?
+        @notification_type_groups = grouped_notification_types
+        load_preferences
+        render turbo_stream: notification_setting_saved_streams
+      else
+        redirect_to settings_path, notice: preferences_updated_message
+      end
     rescue ActiveRecord::RecordInvalid, ArgumentError
       load_preferences
       flash.now[:alert] = Copy.t(
         "flashes.preferences_failed",
         default: "Notification preferences could not be updated."
       )
-      render :edit, status: :unprocessable_entity
+      if turbo_frame_request?
+        render :modal, layout: false, status: :unprocessable_entity
+      else
+        render :edit, status: :unprocessable_entity
+      end
     end
 
     def reset
@@ -111,6 +122,18 @@ module RecordingStudioNotifications
 
     def cadence_choices(type)
       type.allowed_cadences.map { |cadence| [cadence_option_label(cadence), cadence.to_s] }
+    end
+
+    def notification_settings_groups_id
+      "notification-settings-groups"
+    end
+
+    def notification_setting_modal_id(type)
+      "notification-setting-#{type.key}"
+    end
+
+    def notification_setting_frame_id(type)
+      FlatPack::Modal::Component.screen_frame_id(notification_setting_modal_id(type))
     end
 
     private
@@ -206,6 +229,23 @@ module RecordingStudioNotifications
           enabled: selected.include?(channel.to_s)
         )
       end
+    end
+
+    def preferences_updated_message
+      Copy.t("flashes.preferences_updated", default: "Notification preferences updated.")
+    end
+
+    def notification_setting_saved_streams
+      [
+        turbo_stream.replace(
+          notification_settings_groups_id,
+          render_to_string(partial: "groups")
+        ),
+        turbo_stream.flat_pack_modal_close(
+          notification_setting_modal_id(@notification_type),
+          toast: { text: preferences_updated_message, style: :success }
+        )
+      ]
     end
 
     def save_cadence!

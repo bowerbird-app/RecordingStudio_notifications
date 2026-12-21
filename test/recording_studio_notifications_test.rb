@@ -148,11 +148,11 @@ class RecordingStudioNotificationsTest < Minitest::Test
     refute_includes views, "FlatPack::PageNav::Component.new("
     refute_includes views, "Card::Component.new(style:"
     assert_includes views, "card.body do"
-    refute_includes views, "padding: :none"
     assert_includes views, "anchor_href: main_app.root_path"
     refute_includes views, "anchor_url:"
     inbox = File.read(File.expand_path("../app/views/recording_studio_notifications/notifications/index.html.erb", __dir__))
     settings = File.read(File.expand_path("../app/views/recording_studio_notifications/settings/show.html.erb", __dir__))
+    refute_includes inbox, "padding: :none"
     assert_includes inbox, "flat_pack_page_nav(round: true, style: :default)"
     refute_includes inbox, "anchor_href:"
     refute_includes inbox, "anchor_tooltip:"
