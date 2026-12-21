@@ -3,7 +3,9 @@
 require "recording_studio_notifications/menu_poll_constraint"
 
 RecordingStudioNotifications::Engine.routes.draw do
-  resource :settings, only: %i[show update]
+  resource :settings, only: %i[show update] do
+    post :reset
+  end
 
   get "unsubscribe/:notification_type/:channel", to: "unsubscribes#show", as: :unsubscribe
   post "unsubscribe/:notification_type/:channel", to: "unsubscribes#update"

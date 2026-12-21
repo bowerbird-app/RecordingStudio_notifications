@@ -44,6 +44,16 @@ module RecordingStudioNotifications
       render :show, status: :unprocessable_entity
     end
 
+    def reset
+      Preference.reset!(
+        recipient: @recipient,
+        notification_types: configurable_notification_types
+      )
+
+      redirect_to settings_path,
+                  notice: Copy.t("flashes.preferences_reset", default: "Notification settings reset.")
+    end
+
     private
 
     def set_recipient

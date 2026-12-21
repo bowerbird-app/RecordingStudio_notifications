@@ -46,6 +46,7 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     assert_includes response.body, ">Channel</label>"
     assert_includes response.body, ">Frequency</label>"
     assert_includes response.body, "Save settings"
+    assert_includes response.body, "Reset to defaults"
     assert_select "html:not([lang])"
   end
 
@@ -68,8 +69,10 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     assert_includes response.body, ">Canal</label>"
     assert_includes response.body, ">Fréquence</label>"
     assert_includes response.body, "Enregistrer"
+    assert_includes response.body, "Réinitialiser"
     refute_includes response.body, "Notification settings"
     refute_includes response.body, "Save settings"
+    refute_includes response.body, "Reset to defaults"
   end
 
   test "menu payload translates the notice in the viewer locale" do

@@ -69,6 +69,7 @@ Once mounted, engine-internal routes include:
 - `PATCH /notifications/:id/unarchive`
 - `GET /settings`
 - `PATCH /settings`
+- `POST /settings/reset`
 
 Note: the final full URL depends on your mount path.
 
@@ -393,12 +394,13 @@ Open behavior:
 
 ## 11. Channel Preferences
 
-Users can manage optional channel preferences per notification type in settings. A required channel is a locked chip inside the channel select, with no remove control, and the form still submits it. When a type has no required channel, None clears the other channels, and a channel choice clears None. A saved None stays selected after a reload.
+Users can manage optional channel preferences per notification type in settings. A required channel is a locked chip inside the channel select, with no remove control, and the form still submits it. When a type has no required channel, None clears the other channels, and a channel choice clears None. A saved None stays selected after a reload. Reset to defaults asks for confirmation, then deletes the recipient's saved channel and cadence rows for every type on that page. Types hidden by `visible_to` keep their saved rows.
 
 Routes:
 
 - `GET settings_path`
 - `PATCH settings_path`
+- `POST reset_settings_path`
 
 Preference model API:
 
@@ -415,6 +417,11 @@ enabled = RecordingStudioNotifications::Preference.enabled_for?(
   notification_type: :page_comment,
   channel: :email,
   default: true
+)
+
+RecordingStudioNotifications::Preference.reset!(
+  recipient: user,
+  notification_types: [:page_comment]
 )
 ```
 
