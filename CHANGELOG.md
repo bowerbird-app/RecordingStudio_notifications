@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Notification settings lists types by category. Each type has an edit page at `/settings/:type_key/edit`. Channels are checkboxes. A required channel is checked and disabled, with helper text. Frequency stays a select. Save returns to the list.
+- Reset to defaults stays in the top-right page nav and still posts to `/settings/reset`.
+
+### Removed
+- The settings page no longer saves every type in one form. `PATCH /settings` is gone. Save one type with `PATCH /settings/:type_key`.
+- The channel multi-select, the None choice, and `notification_settings_controller.js` are gone.
+
+### Upgrade notes
+- No migration. This branch does not bump the gem version.
+- Hosts that copied `settings/show` and still post `preferences` and `cadences` to `PATCH /settings` need the per-type edit page. `Preference.set!`, `Preference.set_cadence!`, `Preference.reset!`, and the preferences JSON API are unchanged.
+- `recording_studio_notifications_email` and `recording_studio_notifications_push` need no change.
+- Delete a copied `.rsn-required-channel-chip`, `.rsn-settings-type-list`, or `.rsn-settings-type-row` rule. The settings views no longer include those styles.
+
 ## [0.29.0] - 2026-12-21
 
 ### Added

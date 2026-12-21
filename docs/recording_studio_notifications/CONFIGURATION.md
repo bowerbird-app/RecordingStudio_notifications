@@ -255,17 +255,17 @@ RecordingStudioNotifications::Preference.cadence_for(
 
 Saving a type's default cadence deletes its recipient override. Reading cadence never creates a preference row. Required cadence values take precedence over stored overrides.
 
-### Notification Cadence Settings
+### Notification settings
 
-The settings page keeps channel preferences and notification cadence separate:
+`GET /settings` groups the types a person can change. Each row opens `GET /settings/:type_key/edit`.
 
-- A **Notification cadence** selector appears when a type permits more than one cadence and does not require one.
-- Selecting the default cadence removes the recipient override; selecting another allowed value saves an override.
-- Types with `required_cadence` show a disabled Frequency select.
-- Channel selections and cadence submissions are independent, so updating cadence does not change channel preferences.
-- Reset to defaults is registered with `register_page_nav`. The default layout draws it in the top-right page nav. Confirming it posts and deletes the recipient's saved channel and cadence rows for the types on the settings page. Hidden `visible_to` types stay as they are.
-- A required channel is a locked chip inside the channel select. It has no remove control, and the form still submits it. It is not a choice in the channel list.
-- When a type has no required channel, None is a channel choice. Choosing None clears the other channels. Choosing a channel clears None. After a reload, a saved None stays selected until the person picks a channel.
+- Channels are checkboxes for the registered channels on that type. A required channel is checked and disabled, with helper text. It is not saved as a preference.
+- Unchecking every optional channel, when none are required, saves `enabled: false` for each optional channel.
+- Frequency is a select when rollups are on, the type allows more than one cadence, and it does not require one. Choosing the default cadence removes the override. Another allowed value saves an override.
+- A required cadence shows a disabled Frequency select.
+- A request that sends cadence and omits `channels` leaves channel rows alone. The edit form always sends `channels` when the type has an optional channel, including when every box is unchecked.
+- Reset to defaults is registered with `register_page_nav`. The default layout draws it in the top-right page nav. Confirming it posts and deletes saved channel and cadence rows for the types on the list. Hidden `visible_to` types stay as they are.
+- Unknown types, the generic type, and types `visible_to` hides return 404.
 
 Channel and Frequency fields do not show help text under the control. Cadence still decides when the type is delivered through enabled channels and how its source notifications are grouped in the inbox.
 

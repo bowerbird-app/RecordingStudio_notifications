@@ -46,14 +46,14 @@ class NotificationSettingsEdgesTest < ActionDispatch::IntegrationTest
       cadence: :daily
     )
 
-    get "/notifications/settings"
+    get "/notifications/settings/settings_edge_mixed/edit"
 
     assert_response :success
-    assert_includes response.body, 'value="daily" selected="selected">Daily</option>'
+    assert_select "option[value=daily][selected]", text: "Daily"
   end
 
   test "an unknown cadence renders the settings form again" do
-    patch "/notifications/settings", params: { cadences: { settings_edge_mixed: "hourly" } }
+    patch "/notifications/settings/settings_edge_mixed", params: { cadence: "hourly" }
 
     assert_response :unprocessable_entity
     assert_includes response.body, "Settings edge mixed"

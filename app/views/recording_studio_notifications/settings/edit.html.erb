@@ -1,0 +1,52 @@
+<% notifications_page_heading :title, @notification_type.localized_label %>
+<% description = @notification_type.localized_description %>
+<% notifications_page_heading :subtitle, description if description.present? %>
+<% flat_pack_page_nav(round: true, style: :default) do |nav| %>
+  <% nav.with_back(href: settings_path, tooltip: notifications_t("settings.title")) %>
+<% end %>
+
+<%= form_with url: notification_setting_path(@notification_type.key), method: :patch do %>
+  <%= render FlatPack::Stack::Component.new(gap: :lg) do %>
+    <% if channel_configurable?(@notification_type) %>
+      <%= render FlatPack::Fieldset::Component.new(title: notifications_t("settings.channels")) do %>
+        <% if registered_optional_channels(@notification_type).any? %>
+          <%= hidden_field_tag "channels[]", "" %>
+        <% end %>
+        <% registered_available_channels(@notification_type).each do |channel| %>
+          <% required = registered_required_channels(@notification_type).include?(channel) %>
+          <%= render FlatPack::Checkbox::Component.new(
+                **channel_checkbox_arguments(@notification_type, channel, required: required)
+              ) %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if cadence_selectable?(@notification_type) %>
+      <%= render FlatPack::Select::Component.new(
+            name: "cadence",
+            options: cadence_choices(@notification_type),
+            label: notifications_t("settings.frequency"),
+            searchable: false,
+            value: effective_cadence(@notification_type).to_s,
+            class: "w-full"
+          ) %>
+    <% elsif rollup_delivery_enabled? && @notification_type.required_cadence.present? %>
+      <%= render FlatPack::Select::Component.new(
+            name: "cadence",
+            options: cadence_choices(@notification_type),
+            label: notifications_t("settings.frequency"),
+            disabled: true,
+            searchable: false,
+            value: @notification_type.required_cadence.to_s,
+            class: "w-full"
+          ) %>
+    <% end %>
+
+    <%= render FlatPack::Button::Component.new(
+          text: notifications_t("settings.save"),
+          style: :primary,
+          size: :md,
+          type: "submit"
+        ) %>
+  <% end %>
+<% end %>

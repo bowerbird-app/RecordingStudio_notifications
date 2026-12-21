@@ -72,14 +72,12 @@ fr:
       settings:
         title: Réglages des notifications
         subtitle: Gérez les notifications et comment vous les recevez
-        channel: Canal
+        channels: Canaux
         frequency: Fréquence
-        placeholder_search: Chercher et choisir des canaux…
-        placeholder_required: Canaux obligatoires seulement
         save: Enregistrer
         reset: Réinitialiser
         reset_confirm: Réinitialiser ces réglages de notification ?
-        empty: Aucun canal optionnel n’est disponible.
+        empty: Aucun réglage de notification à modifier.
         required_channel_tooltip: Ce canal ne peut pas être retiré
       unsubscribe:
         confirm_title: Arrêter ces e-mails ?

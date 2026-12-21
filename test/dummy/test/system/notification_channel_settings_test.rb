@@ -21,40 +21,27 @@ class NotificationChannelSettingsTest < ApplicationSystemTestCase
     end
   end
 
-  test "none stays selected after reload and a later channel choice replaces it" do
-    visit "/notifications/settings"
-    section = channel_section("Page comment")
+  test "unchecking every optional channel stays off after reload and a later choice replaces it" do
+    visit "/notifications/settings/page_comment/edit"
 
-    choose_channel(section, "Email")
-    assert_visible_channels section, "In app", "Email"
-
-    choose_channel(section, "None")
-    assert_visible_channels section, "None"
-    close_channel_select(section)
-
-    click_button "Save"
+    uncheck "In app"
+    click_button "Save settings"
     assert_text "Notification preferences updated."
+    assert_text "None · Daily"
 
-    visit "/notifications/settings"
-    section = channel_section("Page comment")
-    assert_visible_channels section, "None"
+    visit "/notifications/settings/page_comment/edit"
+    assert_unchecked_field "In app"
+    assert_unchecked_field "Email"
 
-    choose_channel(section, "Email")
-    assert_visible_channels section, "Email"
-    close_channel_select(section)
-
-    click_button "Save"
+    check "Email"
+    click_button "Save settings"
     assert_text "Notification preferences updated."
     assert_channel_enabled :email
     refute_channel_enabled :in_app
 
-    visit "/notifications/settings"
-    section = channel_section("Page comment")
-    assert_visible_channels section, "Email"
-    section.find("[data-flat-pack--select-target='chip'][data-value='email'] [aria-label='Remove Email']").click
-    assert_not section.find("[data-flat-pack--select-target='chip'][data-value='email']", visible: :all).visible?
-
-    click_button "Save"
+    visit "/notifications/settings/page_comment/edit"
+    uncheck "Email"
+    click_button "Save settings"
     assert_text "Notification preferences updated."
     refute_channel_enabled :email
     refute_channel_enabled :in_app
@@ -63,40 +50,6 @@ class NotificationChannelSettingsTest < ApplicationSystemTestCase
   end
 
   private
-
-  def channel_section(label)
-    section = find("h2", exact_text: label).ancestor("section")
-    scroll_to(section)
-    section
-  end
-
-  def choose_channel(section, label)
-    select = section.find("[data-controller~='flat-pack--select']")
-    trigger = select.find("[data-flat-pack--select-target='trigger']")
-    trigger.click unless trigger["aria-expanded"] == "true"
-    select.find("[role='option']", exact_text: label).click
-  end
-
-  def close_channel_select(section)
-    trigger = section.find("[data-flat-pack--select-target='trigger']")
-    trigger.click if trigger["aria-expanded"] == "true"
-  end
-
-  def assert_visible_channels(section, *labels)
-    expected = labels.to_h { |label| [channel_value(label), label] }
-    %w[__none__ in_app email].each do |value|
-      chip = section.find("[data-flat-pack--select-target='chip'][data-value='#{value}']", visible: :all)
-      if expected.key?(value)
-        assert chip.visible?, "expected #{expected[value]} to be selected"
-      else
-        assert_not chip.visible?, "expected #{value} to be cleared"
-      end
-    end
-  end
-
-  def channel_value(label)
-    { "None" => "__none__", "In app" => "in_app", "Email" => "email" }.fetch(label)
-  end
 
   def assert_channel_enabled(channel)
     assert RecordingStudioNotifications::Preference.enabled_for?(

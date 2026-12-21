@@ -32,13 +32,16 @@ class NotificationSettingsOptionalChannelsTest < ActionDispatch::IntegrationTest
     get "/notifications/settings"
 
     assert_response :success
-    section = response.body[/settings_optional_push.*?<\/section>/m, 0]
-    assert section
-    assert_includes section, 'value="in_app"'
-    refute_includes section, 'value="ghost_push"'
+    assert_includes response.body, 'href="/notifications/settings/settings_optional_push/edit"'
 
-    patch "/notifications/settings", params: {
-      preferences: { settings_optional_push: %w[in_app ghost_push] }
+    get "/notifications/settings/settings_optional_push/edit"
+
+    assert_response :success
+    assert_select "input[type=checkbox][value=in_app]"
+    assert_select "input[value=ghost_push]", count: 0
+
+    patch "/notifications/settings/settings_optional_push", params: {
+      channels: %w[in_app ghost_push]
     }
 
     assert_redirected_to "/notifications/settings"
@@ -65,7 +68,11 @@ class NotificationSettingsOptionalChannelsTest < ActionDispatch::IntegrationTest
     get "/notifications/settings"
 
     assert_response :success
-    refute_includes response.body, "preferences[settings_push_only]"
+    refute_includes response.body, "/notifications/settings/settings_push_only"
+
+    get "/notifications/settings/settings_push_only/edit"
+
+    assert_response :not_found
   end
 
   test "settings select auto default channels until a preference is saved" do
@@ -77,14 +84,11 @@ class NotificationSettingsOptionalChannelsTest < ActionDispatch::IntegrationTest
       available_channels: %i[in_app push]
     )
 
-    get "/notifications/settings"
+    get "/notifications/settings/settings_auto_push/edit"
 
     assert_response :success
-    section = response.body[/settings_auto_push.*?<\/section>/m, 0]
-    assert section
-    assert_includes section, 'value="push"'
-    assert_includes section, 'name="preferences[settings_auto_push][]" value="in_app"'
-    assert_includes section, 'name="preferences[settings_auto_push][]" value="push"'
+    assert_select "input[name='channels[]'][value=in_app][checked]"
+    assert_select "input[name='channels[]'][value=push][checked]"
 
     RecordingStudioNotifications::Preference.set!(
       recipient: @user,
@@ -93,11 +97,10 @@ class NotificationSettingsOptionalChannelsTest < ActionDispatch::IntegrationTest
       enabled: false
     )
 
-    get "/notifications/settings"
+    get "/notifications/settings/settings_auto_push/edit"
 
-    section = response.body[/settings_auto_push.*?<\/section>/m, 0]
-    assert_includes section, 'name="preferences[settings_auto_push][]" value="in_app"'
-    refute_includes section, 'name="preferences[settings_auto_push][]" value="push"'
+    assert_select "input[name='channels[]'][value=in_app][checked]"
+    assert_select "input[name='channels[]'][value=push][checked]", count: 0
   end
 
   private

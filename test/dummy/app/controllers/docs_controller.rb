@@ -165,8 +165,7 @@ class DocsController < ApplicationController
         created_at: Time.current
       )
     elsif view_path.include?("settings/show")
-      @notification_types = RecordingStudioNotifications.notification_types.values
-      @preferences = {}
+      @notification_type_groups = {}
     end
   end
 end

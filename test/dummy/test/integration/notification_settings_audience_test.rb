@@ -42,11 +42,9 @@ class NotificationSettingsAudienceTest < ActionDispatch::IntegrationTest
     assert_response :success
     refute_includes response.body, "Staff terms"
 
-    patch "/notifications/settings", params: {
-      preferences: { staff_terms_settings_test: ["in_app"] }
-    }
+    patch "/notifications/settings/staff_terms_settings_test", params: { channels: ["in_app"] }
 
-    assert_redirected_to "/notifications/settings"
+    assert_response :not_found
     assert_nil RecordingStudioNotifications::Preference.find_by(
       recipient: @member,
       notification_type: "staff_terms_settings_test",
@@ -61,5 +59,10 @@ class NotificationSettingsAudienceTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "Staff terms"
+
+    get "/notifications/settings/staff_terms_settings_test/edit"
+
+    assert_response :success
+    assert_select "h1", text: "Staff terms"
   end
 end
