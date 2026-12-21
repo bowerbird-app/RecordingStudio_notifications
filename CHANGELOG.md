@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-21
+
+### Added
+- Notification settings include Reset to defaults in the default layout's page nav. It asks for confirmation, then clears the signed-in person's saved channel and frequency choices for every type on that page. Hidden `visible_to` types keep their saved rows. `Preference.reset!` deletes those rows for a recipient and a list of types.
+
+### Changed
+- Dummy and development lockfiles pin `action_text-trix` `2.1.21` and `crass` `1.0.10`.
+
+### Upgrade notes
+- Bump to `0.28.0`. No migration.
+- Hosts that copied the settings template should register Reset to defaults with `register_page_nav` and `data: { turbo_method: :post, turbo_confirm: ... }`. The default layout draws that action in the top-right page nav. `POST /settings/reset` and `Preference.reset!(recipient:, notification_types:)` stay the write path.
+
 ## [0.27.5] - 2026-12-17
 
 ### Changed
@@ -1020,7 +1032,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.5...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.5...v0.28.0
 [0.27.5]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.4...v0.27.5
 [0.27.4]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.3...v0.27.4
 [0.27.3]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.2...v0.27.3

@@ -1,5 +1,5 @@
 # frozen_string_literal: true
 
 module RecordingStudioNotifications
-  VERSION = "0.27.5"
+  VERSION = "0.28.0"
 end

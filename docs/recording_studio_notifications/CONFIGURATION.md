@@ -259,6 +259,7 @@ The settings page keeps channel preferences and notification cadence separate:
 - Selecting the default cadence removes the recipient override; selecting another allowed value saves an override.
 - Types with `required_cadence` show a disabled Frequency select.
 - Channel selections and cadence submissions are independent, so updating cadence does not change channel preferences.
+- Reset to defaults is registered with `register_page_nav`. The default layout draws it in the top-right page nav. Confirming it posts and deletes the recipient's saved channel and cadence rows for the types on the settings page. Hidden `visible_to` types stay as they are.
 - A required channel is a locked chip inside the channel select. It has no remove control, and the form still submits it. It is not a choice in the channel list.
 - When a type has no required channel, None is a channel choice. Choosing None clears the other channels. Choosing a channel clears None. After a reload, a saved None stays selected until the person picks a channel.
 

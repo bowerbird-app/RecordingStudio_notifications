@@ -528,6 +528,7 @@ class NotificationAcceptanceTest < Minitest::Test
     refute_includes controller_js, "requiredChannelTooltipValue"
     refute_includes controller_js, "This channel can't be removed"
     assert_includes routes, "resource :settings"
+    assert_includes routes, "post :reset"
     assert_includes settings, 'notifications_t("settings.title")'
     assert_includes settings, 'notifications_page_heading :subtitle, notifications_t("settings.subtitle")'
     assert_includes settings, "flat_pack_page_nav(round: true, style: :default) do |nav|"
@@ -550,6 +551,9 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes settings, 'name: "cadences[#{type.key}]"'
     assert_includes channel_select, 'notifications_t("settings.channel")'
     assert_includes settings, 'notifications_t("settings.frequency")'
+    assert_includes settings, 'register_page_nav notifications_t("settings.reset"), reset_settings_path, role: :secondary'
+    assert_includes settings, "turbo_method: :post"
+    assert_includes settings, 'notifications_t("settings.reset_confirm")'
     refute_includes settings, 'notifications_t("settings.cadence_help")'
     assert_includes settings, "mt-3 grid gap-4 md:grid-cols-2"
     assert_includes settings, "class: \"w-full\""

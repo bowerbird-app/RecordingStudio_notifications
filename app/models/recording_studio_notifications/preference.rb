@@ -67,7 +67,20 @@ module RecordingStudioNotifications
         preference ? preference.cadence.to_sym : default.to_sym
       end
 
+      def reset!(recipient:, notification_types:)
+        types = notification_types.is_a?(Array) ? notification_types : [notification_types]
+        keys = types.filter_map { |notification_type| preference_type_key(notification_type) }.uniq
+        return 0 if keys.empty?
+
+        where(recipient: recipient, notification_type: keys).delete_all
+      end
+
       private
+
+      def preference_type_key(notification_type)
+        key = notification_type.respond_to?(:key) ? notification_type.key : notification_type
+        key.to_s.presence
+      end
 
       def notification_type_definition!(notification_type)
         type = RecordingStudioNotifications.notification_types[notification_type]

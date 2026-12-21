@@ -3,6 +3,12 @@
 <% flat_pack_page_nav(round: true, style: :default) do |nav| %>
   <% nav.with_back(href: notifications_path, tooltip: notifications_t("inbox.title")) %>
 <% end %>
+<% if @notification_type_groups.any? %>
+  <% register_page_nav notifications_t("settings.reset"), reset_settings_path, role: :secondary, data: {
+       turbo_method: :post,
+       turbo_confirm: notifications_t("settings.reset_confirm")
+     } %>
+<% end %>
 
 <div class="flex w-full flex-col gap-6">
   <style>

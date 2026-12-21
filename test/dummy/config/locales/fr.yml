@@ -77,6 +77,8 @@ fr:
         placeholder_search: Chercher et choisir des canaux…
         placeholder_required: Canaux obligatoires seulement
         save: Enregistrer
+        reset: Réinitialiser
+        reset_confirm: Réinitialiser ces réglages de notification ?
         empty: Aucun canal optionnel n’est disponible.
         required_channel_tooltip: Ce canal ne peut pas être retiré
       unsubscribe:
@@ -101,6 +103,7 @@ fr:
         unarchived: Notification désarchivée.
         preferences_updated: Préférences de notification enregistrées.
         preferences_failed: Les préférences n’ont pas pu être enregistrées.
+        preferences_reset: Réglages de notification réinitialisés.
       channels:
         none: Aucun
         in_app: Dans l’app

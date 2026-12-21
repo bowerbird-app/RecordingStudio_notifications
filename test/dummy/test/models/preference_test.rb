@@ -140,4 +140,89 @@ class RecordingStudioNotificationsPreferenceTest < ActiveSupport::TestCase
       default: :weekly
     )
   end
+
+  test "reset deletes channel and cadence rows for the listed types only" do
+    other_recipient = User.create!(
+      email: "cadence-preference-other-#{SecureRandom.uuid}@example.test",
+      password: "password123",
+      password_confirmation: "password123"
+    )
+    RecordingStudioNotifications.notification_types.register(
+      :cadence_preference_reset_other,
+      title_key: "dummy.notifications.literal.title",
+      body_key: "dummy.notifications.literal.sentence",
+      trigger_key: "recording_studio.notifications.types.generic.trigger",
+      params: %i[text],
+      sample_params: { text: "Sample" },
+
+      label_key: "dummy.notifications.types.cadence_preference_reset_other.label",
+      default_channels: [:in_app],
+      available_channels: [:in_app],
+      allowed_cadences: %i[individual daily weekly],
+      default_cadence: :weekly
+    )
+
+    RecordingStudioNotifications::Preference.set!(
+      recipient: @recipient,
+      notification_type: :cadence_preference_test,
+      channel: :in_app,
+      enabled: false
+    )
+    RecordingStudioNotifications::Preference.set_cadence!(
+      recipient: @recipient,
+      notification_type: :cadence_preference_test,
+      cadence: :daily
+    )
+    RecordingStudioNotifications::Preference.set!(
+      recipient: @recipient,
+      notification_type: :cadence_preference_reset_other,
+      channel: :in_app,
+      enabled: false
+    )
+    RecordingStudioNotifications::Preference.set_cadence!(
+      recipient: @recipient,
+      notification_type: :cadence_preference_reset_other,
+      cadence: :daily
+    )
+    RecordingStudioNotifications::Preference.set!(
+      recipient: other_recipient,
+      notification_type: :cadence_preference_test,
+      channel: :in_app,
+      enabled: false
+    )
+    RecordingStudioNotifications::Preference.set_cadence!(
+      recipient: other_recipient,
+      notification_type: :cadence_preference_test,
+      cadence: :daily
+    )
+
+    RecordingStudioNotifications::Preference.reset!(
+      recipient: @recipient,
+      notification_types: [:cadence_preference_test]
+    )
+
+    assert_equal 0, RecordingStudioNotifications::Preference.where(
+      recipient: @recipient,
+      notification_type: "cadence_preference_test"
+    ).count
+    assert_equal :weekly, RecordingStudioNotifications::Preference.cadence_for(
+      recipient: @recipient,
+      notification_type: :cadence_preference_test,
+      default: :weekly
+    )
+    assert RecordingStudioNotifications::Preference.enabled_for?(
+      recipient: @recipient,
+      notification_type: :cadence_preference_test,
+      channel: :in_app,
+      default: true
+    )
+    assert_equal 2, RecordingStudioNotifications::Preference.where(
+      recipient: @recipient,
+      notification_type: "cadence_preference_reset_other"
+    ).count
+    assert_equal 2, RecordingStudioNotifications::Preference.where(
+      recipient: other_recipient,
+      notification_type: "cadence_preference_test"
+    ).count
+  end
 end

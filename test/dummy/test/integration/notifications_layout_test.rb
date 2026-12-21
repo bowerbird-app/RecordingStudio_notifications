@@ -40,6 +40,12 @@ class NotificationsLayoutTest < ActionDispatch::IntegrationTest
     assert_select "body[data-recording-studio-default-layout=true]", count: 1
     assert_select "h1", text: "Notifications", count: 1
     assert_select "header nav[aria-label='Page navigation']", count: 1
+
+    get "/notifications/settings"
+
+    assert_response :success
+    assert_select "body[data-recording-studio-default-layout=true]", count: 1
+    assert_select "header .fp-top-nav__right a", text: "Reset to defaults"
   end
 
   test "a string layout name is used as the page shell" do
