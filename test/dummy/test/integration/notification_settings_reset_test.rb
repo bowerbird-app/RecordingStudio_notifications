@@ -62,16 +62,18 @@ class NotificationSettingsResetTest < ActionDispatch::IntegrationTest
     )
   end
 
-  test "settings show reset to defaults next to save" do
+  test "settings put reset to defaults in the default layout page nav" do
     sign_in @user
 
     get "/notifications/settings"
 
     assert_response :success
-    assert_includes response.body, "Save settings"
-    assert_includes response.body, "Reset to defaults"
-    assert_select "form[action='/notifications/settings/reset'][method='post']"
-    assert_select "button[data-turbo-confirm=?]", "Reset these notification settings to the defaults?"
+    assert_select "body[data-recording-studio-default-layout=true]", count: 1
+    assert_select "header .fp-top-nav__right a[data-turbo-method='post'][data-turbo-confirm=?]",
+                  "Reset these notification settings to the defaults?",
+                  text: "Reset to defaults"
+    assert_select "main form[action='/notifications/settings'][method='post'] button", text: "Save settings"
+    assert_select "main form[action='/notifications/settings/reset']", count: 0
   end
 
   test "reset restores visible channel and cadence defaults and leaves hidden types alone" do

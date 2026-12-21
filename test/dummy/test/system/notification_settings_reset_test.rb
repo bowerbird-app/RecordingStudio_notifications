@@ -28,7 +28,7 @@ class NotificationSettingsResetTest < ApplicationSystemTestCase
     assert_equal "Instant", selected_frequency(section)
 
     accept_confirm "Reset these notification settings to the defaults?" do
-      click_button "Reset to defaults"
+      within("header") { click_link "Reset to defaults" }
     end
     assert_text "Notification settings reset."
 

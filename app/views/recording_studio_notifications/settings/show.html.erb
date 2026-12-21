@@ -3,6 +3,12 @@
 <% flat_pack_page_nav(round: true, style: :default) do |nav| %>
   <% nav.with_back(href: notifications_path, tooltip: notifications_t("inbox.title")) %>
 <% end %>
+<% if @notification_type_groups.any? %>
+  <% register_page_nav notifications_t("settings.reset"), reset_settings_path, role: :secondary, data: {
+       turbo_method: :post,
+       turbo_confirm: notifications_t("settings.reset_confirm")
+     } %>
+<% end %>
 
 <div class="flex w-full flex-col gap-6">
   <style>
@@ -55,7 +61,7 @@
     }
   </style>
 
-  <%= form_with url: settings_path, method: :patch, id: "recording-studio-notifications-settings", class: "flex flex-col gap-4", data: {
+  <%= form_with url: settings_path, method: :patch, class: "flex flex-col gap-4", data: {
         controller: "recording-studio-notifications--notification-settings recording-studio-notifications--accordion-open",
         action: "change->recording-studio-notifications--notification-settings#syncNoneSelection"
       } do %>
@@ -99,29 +105,12 @@
           <% end %>
         <% end %>
       <% end %>
+
+      <div class="pt-2">
+        <%= render FlatPack::Button::Component.new(text: notifications_t("settings.save"), style: :primary, size: :md, type: "submit") %>
+      </div>
     <% else %>
       <p class="text-sm text-(--surface-muted-content-color)"><%= notifications_t("settings.empty") %></p>
     <% end %>
-  <% end %>
-
-  <% if @notification_type_groups.any? %>
-    <div class="flex flex-wrap items-center gap-3 pt-2">
-      <%= render FlatPack::Button::Component.new(
-            text: notifications_t("settings.save"),
-            style: :primary,
-            size: :md,
-            type: "submit",
-            form: "recording-studio-notifications-settings"
-          ) %>
-      <%= form_with url: reset_settings_path, method: :post, class: "contents" do %>
-        <%= render FlatPack::Button::Component.new(
-              text: notifications_t("settings.reset"),
-              style: :secondary,
-              size: :md,
-              type: "submit",
-              data: { turbo_confirm: notifications_t("settings.reset_confirm") }
-            ) %>
-      <% end %>
-    </div>
   <% end %>
 </div>

@@ -551,9 +551,9 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes settings, 'name: "cadences[#{type.key}]"'
     assert_includes channel_select, 'notifications_t("settings.channel")'
     assert_includes settings, 'notifications_t("settings.frequency")'
-    assert_includes settings, 'notifications_t("settings.reset")'
+    assert_includes settings, 'register_page_nav notifications_t("settings.reset"), reset_settings_path, role: :secondary'
+    assert_includes settings, "turbo_method: :post"
     assert_includes settings, 'notifications_t("settings.reset_confirm")'
-    assert_includes settings, "reset_settings_path"
     refute_includes settings, 'notifications_t("settings.cadence_help")'
     assert_includes settings, "mt-3 grid gap-4 md:grid-cols-2"
     assert_includes settings, "class: \"w-full\""
