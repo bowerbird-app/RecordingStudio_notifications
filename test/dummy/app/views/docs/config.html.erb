@@ -23,6 +23,9 @@
           controller.send(:current_root_recording) if controller.respond_to?(:current_root_recording, true)
         end
 
+        # Optional AdminRoot override. Defaults to RecordingStudioAccessible.admin_root.
+        # config.admin_root_resolver = -> { RecordingStudioAccessible.admin_root }
+
         # Allowed URL hosts (for redirect safety)
         config.allowed_url_hosts = []
 
@@ -76,6 +79,12 @@
           <td class="py-2 pr-4"><code class="text-xs">Proc</code></td>
           <td class="py-2 pr-4"><code class="text-xs">controller-based resolver</code></td>
           <td class="py-2">Lambda that resolves the current root recording from a controller. Used for inbox scoping.</td>
+        </tr>
+        <tr class="border-b border-slate-100">
+          <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">admin_root_resolver</code></td>
+          <td class="py-2 pr-4"><code class="text-xs">Proc</code></td>
+          <td class="py-2 pr-4"><code class="text-xs">Accessible admin_root</code></td>
+          <td class="py-2">Optional override for the AdminRoot recording. Defaults to RecordingStudioAccessible.admin_root. Used by admin notification types, notify_admin, and current-root inbox inclusion.</td>
         </tr>
         <tr class="border-b border-slate-100">
           <td class="py-2 pr-4"><code class="rounded bg-slate-100 px-1 py-0.5 text-xs">allowed_url_hosts</code></td>

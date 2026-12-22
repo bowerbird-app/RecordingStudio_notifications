@@ -9,6 +9,7 @@ class NotificationSettingsAdminBadgeSystemTest < ApplicationSystemTestCase
       password: "Password123!",
       password_confirmation: "Password123!"
     )
+    grant_admin_root_view!(@user)
     login_as @user, scope: :user
   end
 

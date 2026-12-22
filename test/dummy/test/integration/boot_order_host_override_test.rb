@@ -15,6 +15,7 @@ class BootOrderHostOverrideTest < ActionDispatch::IntegrationTest
       user.password = "Password"
       user.password_confirmation = "Password"
     end
+    grant_admin_root_view!(@user)
     sign_in @user
   end
 

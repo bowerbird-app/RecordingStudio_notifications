@@ -14,6 +14,7 @@ class RecordingStudioNotificationsTest < Minitest::Test
     assert_respond_to RecordingStudioNotifications, :notify
     assert_respond_to RecordingStudioNotifications, :notify_each
     assert_respond_to RecordingStudioNotifications, :notify_fan_out
+    assert_respond_to RecordingStudioNotifications, :notify_admin
     assert_respond_to RecordingStudioNotifications, :register_recipient_scope
     assert_respond_to RecordingStudioNotifications, :register_notification_type
     assert_respond_to RecordingStudioNotifications, :register_channel

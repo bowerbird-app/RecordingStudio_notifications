@@ -9,6 +9,12 @@ RecordingStudioNotifications.configure do |config|
   # in the host controller or resolve the selected root here.
   # config.current_root_resolver = ->(controller:) { controller.send(:current_root_recording) if controller.respond_to?(:current_root_recording, true) }
 
+  # Optional override for the AdminRoot recording. The default calls
+  # RecordingStudioAccessible.admin_root when Accessible is loaded.
+  # Set this to nil, or a proc that returns nil, to hide :admin types and
+  # make notify_admin a no-op.
+  # config.admin_root_resolver = -> { RecordingStudioAccessible.admin_root }
+
   # Relative paths are always allowed. Add trusted hosts for absolute http(s) URLs.
   # config.allowed_url_hosts = [Rails.application.routes.default_url_options[:host]].compact
 
