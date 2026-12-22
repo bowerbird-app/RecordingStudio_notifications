@@ -171,7 +171,7 @@ class InboxGroupingTest < Minitest::Test
     sections = grouping(notifications, cadence: :individual).call
 
     assert_equal [:page_comment], sections.map(&:notification_type)
-    assert_equal ["1"], sections.first.groups.flat_map { |group| group.notifications.map(&:id) }
+    assert_equal(["1"], sections.first.groups.flat_map { |group| group.notifications.map(&:id) })
     assert_nil grouping(notifications).group_identity(
       notification_type: "admin_signup_digest",
       created_at: Time.utc(2026, 7, 13, 11),
