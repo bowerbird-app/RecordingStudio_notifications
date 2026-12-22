@@ -8,17 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-- Notification settings lists types by category. Each category is a card. On a wide screen the cards use the left two columns of a three-column grid and stay left-aligned with the page title. Below that they are full width. Each row ends with a chevron and opens that type in a dialog. `GET /settings/:type_key/edit` is still the full page. Channels are checkboxes. A required channel is checked and disabled, with helper text. Frequency stays a select. Saving in the dialog closes it and updates the list. Saving on the full page returns to the list.
-- Reset to defaults stays in the top-right page nav and still posts to `/settings/reset`.
+## [0.30.0] - 2026-12-22
 
-### Removed
-- The settings page no longer saves every type in one form. `PATCH /settings` is gone. Save one type with `PATCH /settings/:type_key`.
-- The channel multi-select, the None choice, and `notification_settings_controller.js` are gone.
+### Added
+- `GET /settings/:type_key/edit` and `PATCH /settings/:type_key` edit one notification type. Choosing a row on `GET /settings` opens that form in a dialog. The same URL is the full page. Saving in the dialog closes it and updates the list. Saving on the full page returns to the list.
+
+### Changed
+- Notification settings groups types in Flatpack cards. Each row ends with a right chevron. On a wide screen the cards use the left two columns of a three-column grid and stay left-aligned with the page title. Below that they are full width.
+- Channels are checkboxes. A required channel is checked and disabled, with helper text. Frequency is a select.
+- `PATCH /settings` is gone. `ChannelSelectHelper`, `notification_settings_controller.js`, and the `.rsn-required-channel-chip`, `.rsn-settings-type-list`, and `.rsn-settings-type-row` styles are gone.
+- The dummy lockfile pins `rubyzip` `3.9.0`.
 
 ### Upgrade notes
-- No migration. This branch does not bump the gem version.
-- Hosts that copied `settings/show` and still post `preferences` and `cadences` to `PATCH /settings` need the per-type edit page. A copied list that should open the dialog needs the card, the chevron row, and the navigable modal. A copied list that should stay the inbox width on a wide screen wraps those cards in `FlatPack::Grid` `cols: 3` with `span: 2`. `Preference.set!`, `Preference.set_cadence!`, `Preference.reset!`, and the preferences JSON API are unchanged.
+- Bump to `0.30.0`. No migration.
+- Hosts that override `settings/show` drop that override. The gem list is the settings page.
+- `Preference.set!`, `Preference.set_cadence!`, `Preference.reset!`, and the preferences JSON API are unchanged.
 - `recording_studio_notifications_email` and `recording_studio_notifications_push` need no change.
 - Delete a copied `.rsn-required-channel-chip`, `.rsn-settings-type-list`, or `.rsn-settings-type-row` rule. The settings views no longer include those styles.
 
@@ -1063,7 +1067,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.30.0...HEAD
+[0.30.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.5...v0.28.0
 [0.27.5]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.4...v0.27.5
