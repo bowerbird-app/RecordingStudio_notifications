@@ -43,6 +43,7 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
       default_cadence: :weekly,
       required_cadence: :daily
     )
+    grant_admin_root_view!(@user)
     sign_in @user
   end
 

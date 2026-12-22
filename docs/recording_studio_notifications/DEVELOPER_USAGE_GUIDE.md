@@ -123,6 +123,9 @@ RecordingStudioNotifications.configure do |config|
     controller.send(:current_root_recording) if controller.respond_to?(:current_root_recording, true)
   end
 
+  # Optional AdminRoot override. Defaults to RecordingStudioAccessible.admin_root.
+  # config.admin_root_resolver = -> { RecordingStudioAccessible.admin_root }
+
   # Relative URLs are always allowed. Add hosts if you use absolute URLs.
   config.allowed_url_hosts = [Rails.application.routes.default_url_options[:host]].compact
 
@@ -166,7 +169,7 @@ Scope options:
 - `:root` means root required.
 - `:optional_root` means either root-scoped or rootless.
 
-`audience:` is optional. It defaults to `:user`. Pass `:admin` for staff kinds. Settings tags those rows Admin, and the Admin catalog lists the audience. `category:` stays the topic group.
+`audience:` is optional. It defaults to `:user`. Pass `:admin` for staff kinds. Settings tags those rows Admin, and the Admin catalog lists the audience. `category:` stays the topic group. An `:admin` type stays off settings and preference writes unless the recipient can view the AdminRoot. That recording comes from `RecordingStudioAccessible.admin_root` unless the host overrides `config.admin_root_resolver`.
 
 Channel options:
 
@@ -299,6 +302,19 @@ RecordingStudioNotifications.notify_fan_out(
 )
 ```
 
+Sibling gems send staff alerts with `notify_admin`. The type must use `audience: :admin` and a root scope. The engine fans out to actors who can view the AdminRoot.
+
+```ruby
+RecordingStudioNotifications.notify_admin(
+  notification_type: :app_error,
+  actor: Current.actor,
+  params: { message: error.message },
+  idempotency_key: "app-error-#{error.id}"
+)
+```
+
+When Accessible cannot resolve an AdminRoot, or the host sets `admin_root_resolver` to `nil`, `notify_admin` returns `nil` and writes nothing.
+
 `idempotency_key` is required. One key covers the fan-out. The partial unique index on recipient plus key keeps the first row, including its `inbox` flag and channels. The job validates the type, title key, channels, URL, root, and `creation_action` once. It then inserts about 1,000 recipients per transaction: one preference query per chunk, cadence and time zone and `available_for?` per recipient, `insert_all` with `ON CONFLICT DO NOTHING`, and deliveries only for the ids that insert created. `inbox: false` skips `:in_app`. After the chunk commits, the job finds deliveries for this idempotency key and these recipients that are still pending and immediate, and enqueues those. A retry therefore sends deliveries that were committed before a crash and never enqueued. Deferred deliveries are not enqueued. The delivery job calls `adapter.deliver` once per delivery. Running it again skips a delivery that is already delivered, failed, or processing.
 
 `before_service`, `around_service`, and `after_service` run on `RecordingStudio.configuration.hooks` once per inserted recipient inside the job. The service class is `RecordingStudioNotifications::Services::FanOut`. `notify.recording_studio_notifications` runs with them. A retry that inserts nothing does not run them again.
@@ -381,6 +397,7 @@ Inbox behavior:
 - Clear all and Settings are page nav actions. They stay in the top bar from 768px up and fold into that bar's menu on a smaller screen. Clear all is shown only while the inbox has something unread. It patches the inbox, and the response removes it from the bar and from the menu. Settings stays.
 - The inbox index is current-root focused.
 - Rootless/global notifications are included alongside the current root.
+- When `admin_root_resolver` returns an AdminRoot, `current_root` inbox and bell queries also include rows on that AdminRoot. The viewer still needs Accessible `:view` on the AdminRoot.
 - The index shows 25 groups per page, newest group first. It does not load every visible notice to build that page.
 - The unread total is a `COUNT` of the whole visible inbox. It is not the number of rows on the page.
 

@@ -3,20 +3,26 @@
 require_relative "notification_type_registry"
 require_relative "channel_registry"
 require_relative "recipient_scope_registry"
+require_relative "admin_root_access"
 
 module RecordingStudioNotifications
   class Configuration
     INBOX_SCOPES = %w[all current_root].freeze
 
-    attr_accessor :actor_resolver, :current_root_resolver, :allowed_url_hosts, :default_channels,
-                  :deliver_later, :queue_name, :raise_on_delivery_error, :polling_interval_seconds,
-                  :rollup_reservation_timeout, :rollup_delivery_enabled, :unsubscribe_expires_in
+    attr_accessor :actor_resolver, :current_root_resolver, :admin_root_resolver, :allowed_url_hosts,
+                  :default_channels, :deliver_later, :queue_name, :raise_on_delivery_error,
+                  :polling_interval_seconds, :rollup_reservation_timeout, :rollup_delivery_enabled,
+                  :unsubscribe_expires_in
     attr_reader :menu_poll_skipped_before_actions, :notification_types, :channels, :layout, :default_inbox_scope,
                 :recipient_scopes, :auto_default_channels, :default_channel_overrides
 
     def initialize
       @actor_resolver = -> { Current.actor if defined?(Current) && Current.respond_to?(:actor) }
       @current_root_resolver = ->(controller:) { resolve_controller_root(controller) }
+      @admin_root_resolver = lambda do
+        RecordingStudioAccessible.admin_root if defined?(RecordingStudioAccessible) &&
+                                                RecordingStudioAccessible.respond_to?(:admin_root)
+      end
       @allowed_url_hosts = []
       @default_channels = [:in_app]
       @auto_default_channels = []
@@ -34,6 +40,7 @@ module RecordingStudioNotifications
       @notification_types = NotificationTypeRegistry.new
       @channels = ChannelRegistry.new
       @recipient_scopes = RecipientScopeRegistry.new
+      register_default_recipient_scopes
       channels.register(:in_app, Channels::InAppAdapter.new)
       notification_types.register(
         :generic,
@@ -156,7 +163,18 @@ module RecordingStudioNotifications
       current_root_resolver&.call(controller: controller)
     end
 
+    def resolve_admin_root
+      recording = admin_root_resolver&.call
+      recording.presence
+    end
+
     private
+
+    def register_default_recipient_scopes
+      recipient_scopes.register(:admin_root) do |context|
+        AdminRootAccess.recipients(context.root_recording)
+      end
+    end
 
     def auto_channels_for(type)
       available = Array(type.available_channels)

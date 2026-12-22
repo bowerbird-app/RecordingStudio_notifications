@@ -37,6 +37,9 @@ class ConfigurationTest < Minitest::Test
                  RecordingStudioNotifications::Translation.display(generic_type.body_key, generic_type.sample_params)
     assert_equal "current_root", @configuration.default_inbox_scope
     assert_equal "current_root", @configuration.to_h.fetch(:default_inbox_scope)
+    assert_respond_to @configuration.admin_root_resolver, :call
+    assert_nil @configuration.resolve_admin_root
+    assert @configuration.recipient_scopes.registered?(:admin_root)
     assert_equal 1.year, @configuration.unsubscribe_expires_in
     assert_equal 1.year, @configuration.to_h.fetch(:unsubscribe_expires_in)
     assert_equal true, @configuration.deliver_later

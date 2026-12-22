@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `config.admin_root_resolver` returns the AdminRoot recording. The default calls `RecordingStudioAccessible.admin_root` when Accessible is loaded. `configuration.resolve_admin_root` returns that recording, or `nil` when the resolver is `nil` or returns blank.
+- Types with `audience: :admin` stay off settings and `PreferenceCatalog` unless the recipient has Accessible `:view` on that AdminRoot. An explicit `visible_to:` proc still has to pass.
+- The engine registers a default `:admin_root` recipient scope. It lists distinct actors from `RecordingStudioAccessible.actors_with_access` at `:view` or stronger on `context.root_recording` or the resolved AdminRoot.
+- `RecordingStudioNotifications.notify_admin` fans out a registered `:admin` type to that scope with `root_recording` set to the AdminRoot. It raises `ArgumentError` when the type is missing or not `:admin`. It returns `nil` and enqueues nothing when AdminRoot is missing.
+- Under `default_inbox_scope = "current_root"`, inbox, bell, and menu queries also include rows whose `root_recording_id` is the AdminRoot. Accessible `:view` on that root still gates the row.
+
+### Upgrade notes
+- No migration. `VERSION` stays `0.31.0` until the next release.
+- Hosts that already set Accessible `admin_root_resolver` need no extra notifications resolver. Override `config.admin_root_resolver` only when notifications should use a different recording. Set it to `nil` to disable admin notifications.
+- `:admin` types hide from settings unless Accessible can resolve AdminRoot and the recipient can view it. Replace host `SiteStaff` helpers and per-type `visible_to:` procs that only checked staff.
+- Sibling gems can call `notify_admin` on every host. Hosts without an AdminRoot get a no-op.
+- Register `:admin` types that `notify_admin` sends with `scope: :root` or `scope: :optional_root`. A `:global` type cannot store the AdminRoot.
+- Channel gems need no change.
+
 ## [0.31.0] - 2026-12-22
 
 ### Added

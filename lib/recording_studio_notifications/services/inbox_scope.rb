@@ -63,13 +63,21 @@ module RecordingStudioNotifications
 
       def relation
         notifications = Notification.for_recipient(@recipient).active.visible_in_inbox.in_inbox
-        notifications = notifications.for_current_root_inbox(@root_recording) if @inbox_scope == "current_root"
+        notifications = current_root_inbox(notifications) if @inbox_scope == "current_root"
         notifications = exclude_trashed_roots(notifications)
         notifications = with_viewable_roots(notifications) if self.class.authorized_root_recording_ids_supported?
         notifications.newest_first
       end
 
       private
+
+      def current_root_inbox(notifications)
+        admin_root = RecordingStudioNotifications.configuration.resolve_admin_root
+        return notifications.for_current_root_inbox(@root_recording) if admin_root.blank?
+
+        root_ids = [@root_recording&.id, admin_root.id].compact.uniq
+        notifications.where(root_recording_id: [nil, *root_ids])
+      end
 
       def exclude_trashed_roots(notifications)
         roots = RecordingStudio::Recording.arel_table

@@ -15,8 +15,10 @@ class NotificationsApiTest < ActionDispatch::IntegrationTest
     @workspace = Workspace.create!(name: "Notifications API #{SecureRandom.hex(4)}")
     @root = RecordingStudio.create_root_recording!(@workspace, actor: @owner)
     bootstrap_owner!(@root, @owner)
+    grant_admin_root_view!(@owner)
     @issued = issue_token_for(@owner, @root)
     @actor = @issued.fetch(:api_client)
+    grant_admin_root_view!(@actor)
     @other = User.create!(
       email: "notifications-api-other-#{SecureRandom.uuid}@example.test",
       password: "Password123!",

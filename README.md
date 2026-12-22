@@ -4,7 +4,7 @@ RecordingStudioNotifications is a mountable Rails engine for root-aware, idempot
 
 ## Features
 
-- `RecordingStudioNotifications.notify`, `notify_each`, and `notify_fan_out` public APIs
+- `RecordingStudioNotifications.notify`, `notify_each`, `notify_fan_out`, and `notify_admin` public APIs
 - UUID notifications, deliveries, and per-recipient preferences
 - Idempotent creation with a recipient-scoped `idempotency_key`
 - Global, root-scoped, and optional-root notification types
@@ -69,6 +69,7 @@ Configuration can be set in the generated initializer, `config/recording_studio_
 RecordingStudioNotifications.configure do |config|
   config.actor_resolver = -> { Current.actor }
   config.current_root_resolver = ->(controller:) { controller.send(:current_root_recording) }
+  # config.admin_root_resolver = -> { RecordingStudioAccessible.admin_root }
   config.allowed_url_hosts = ["example.com"]
   config.default_channels = [:in_app]
   # config.auto_default_channels = [:push]
@@ -102,7 +103,9 @@ end
 
 The engine registers a default `:generic` type with `:in_app` delivery. `allowed_url_hosts` controls absolute HTTP(S) notification URLs; relative paths are always accepted. A non-blank URL that contains a backslash, an ASCII or C1 control (`\x00`–`\x1F`, `\x7F`, `U+0080`–`U+009F`), or `U+2028` / `U+2029` is rejected. Percent-encoded controls in the path, query, or fragment (`%0A`, `%00`) are rejected. `%5C` stays allowed. Examples: `"/a\nb"`, `"/\\evil"`, `"\x00"`, `"/a\tb"`, and `"/a%0Ab"`.
 
-`config.default_inbox_scope` is `"current_root"` or `"all"`. It defaults to `"current_root"`, which keeps the inbox, bell menu, and group pages on the current root plus rootless rows. `"all"` lists every root. A request may pass `inbox_scope=all` or `inbox_scope=current_root`. Any other value falls back to the config. `inbox_scope=all` still hides a row the viewer cannot see. When Accessible implements `authorized_root_recording_ids`, that check is one SQL predicate: a rootless row stays, and a rooted row stays only when `authorized_root_recording_ids(actor:, role: :view)` includes that root. A trashed root is left out in SQL. Older Accessible keeps `visible_notification?`, one row at a time, and applies that check before it keeps a page. The unread total is a `COUNT` of every visible row, including rows the current page does not show. The bell shell renders that count in the page HTML when Accessible can list viewable roots in SQL. Without that list, the shell leaves the badge empty and the poll fills it. A `COUNT` on that path would include roots the viewer cannot see. The menu loads the newest groups up to its limit (5 by default, 25 at most). The inbox index loads 25 groups per page. A rollup group's next page loads 20 notices. When root ids are available in SQL and rollup delivery is off, each group is one row, so those queries use `ORDER BY` with `LIMIT` and, on the index and the group page, `OFFSET`. When rollup delivery is on, a group on the page still includes every notice in that group. Clear all updates those visible unread rows in one statement and leaves `read_at` blank. The root-switch dropdown still uses its own scope param.
+`config.admin_root_resolver` returns the AdminRoot recording. By default it calls `RecordingStudioAccessible.admin_root` when Accessible is loaded. Override it only when notifications should use a different recording. Set it to `nil`, or a proc that returns `nil`, to hide `:admin` types and make `notify_admin` a no-op. `configuration.resolve_admin_root` calls the resolver and returns `nil` when the result is blank.
+
+`config.default_inbox_scope` is `"current_root"` or `"all"`. It defaults to `"current_root"`, which keeps the inbox, bell menu, and group pages on the current root plus rootless rows. When `admin_root_resolver` returns an AdminRoot, those `current_root` queries also include rows on that AdminRoot. Accessible `:view` on the AdminRoot still hides the row after a grant is revoked. `"all"` lists every root. A request may pass `inbox_scope=all` or `inbox_scope=current_root`. Any other value falls back to the config. `inbox_scope=all` still hides a row the viewer cannot see. When Accessible implements `authorized_root_recording_ids`, that check is one SQL predicate: a rootless row stays, and a rooted row stays only when `authorized_root_recording_ids(actor:, role: :view)` includes that root. A trashed root is left out in SQL. Older Accessible keeps `visible_notification?`, one row at a time, and applies that check before it keeps a page. The unread total is a `COUNT` of every visible row, including rows the current page does not show. The bell shell renders that count in the page HTML when Accessible can list viewable roots in SQL. Without that list, the shell leaves the badge empty and the poll fills it. A `COUNT` on that path would include roots the viewer cannot see. The menu loads the newest groups up to its limit (5 by default, 25 at most). The inbox index loads 25 groups per page. A rollup group's next page loads 20 notices. When root ids are available in SQL and rollup delivery is off, each group is one row, so those queries use `ORDER BY` with `LIMIT` and, on the index and the group page, `OFFSET`. When rollup delivery is on, a group on the page still includes every notice in that group. Clear all updates those visible unread rows in one statement and leaves `read_at` blank. The root-switch dropdown still uses its own scope param.
 
 Opening a notification (`GET .../notifications/:id/open`) marks it read and redirects. When Root Switchable is loaded and the row belongs to a different root than the current selection, open writes that root onto the current Root Switchable selection (actor, device, and the host top-nav scope key) before the redirect. A rootless row does not switch. A refused or missing switcher still redirects.
 
@@ -123,7 +126,7 @@ The default template draws one page title from `content_for :title` and `content
 
 ### Notification types
 
-Each type has a `label`, optional `description`, `category`, optional `audience`, Heroicons v2 `icon`, channels, scope, optional `creation_action`, optional `visible_to`, and optional `channel_options`. `audience` is `:user` (the default) or `:admin`. Settings tags `:admin` types with an Admin badge. The Admin catalog lists the audience. `visible_to:` still decides who can open the type on settings. Valid scopes are:
+Each type has a `label`, optional `description`, `category`, optional `audience`, Heroicons v2 `icon`, channels, scope, optional `creation_action`, optional `visible_to`, and optional `channel_options`. `audience` is `:user` (the default) or `:admin`. Settings tags `:admin` types with an Admin badge. The Admin catalog lists the audience. An `:admin` type appears on settings only when the recipient has Accessible `:view` on the resolved AdminRoot. `visible_to:` can narrow that further. A `:user` type still uses `visible_to:` alone. Valid scopes are:
 
 - `:global`: always rootless.
 - `:root`: requires a root recording.
@@ -149,7 +152,7 @@ config.notification_types.register(
 
 `audience:` is optional and defaults to `:user`. Pass `:admin` for staff kinds so settings and the Admin catalog can tell them apart from ordinary types. `category:` stays free for topic grouping. An unknown audience raises `ArgumentError`. `notification_types.for_audience(:admin)` returns the matching types sorted by key.
 
-`visible_to:` is an optional proc. It receives the settings recipient. `nil` (the default) shows the type to everyone who can open settings. Use it to hide staff-only kinds from members. The settings page and preference writes share that filter. Delivery still uses every registered type. Audience does not change that filter.
+`visible_to:` is an optional proc. It receives the settings recipient. For a `:user` type, `nil` (the default) shows the type to everyone who can open settings. For an `:admin` type, settings and preference writes fail closed unless `resolve_admin_root` returns a recording and `RecordingStudioAccessible.authorized?(actor:, recording:, role: :view)` is true. If the type also sets `visible_to:`, both checks must pass. Delivery still uses every registered type.
 
 ```ruby
 config.notification_types.register(
@@ -165,7 +168,7 @@ config.notification_types.register(
   allowed_cadences: [:individual, :daily],
   default_cadence: :daily,
   audience: :admin,
-  visible_to: ->(recipient) { recipient.staff? }
+  scope: :root
 )
 ```
 
@@ -248,6 +251,18 @@ RecordingStudioNotifications.notify_each(
 ```
 
 `notify_each` stays synchronous and returns one row per recipient. For a large audience, register a recipient scope and enqueue one fan-out job. The job receives GlobalIDs and the scope name. It does not receive a relation.
+
+The engine registers `:admin_root`. That scope lists distinct actors with Accessible `:view` or stronger on `context.root_recording`, or on `resolve_admin_root` when the context root is blank. `notify_admin` uses that scope:
+
+```ruby
+RecordingStudioNotifications.notify_admin(
+  notification_type: :app_error,
+  idempotency_key: "app-error-#{error.id}",
+  params: {}
+)
+```
+
+`notification_type` must be registered with `audience: :admin`. Otherwise the call raises `ArgumentError`. When `resolve_admin_root` is `nil`, `notify_admin` returns `nil` and enqueues nothing. Sibling gems can call it on hosts that have no AdminRoot. When the AdminRoot is present, the call delegates to `notify_fan_out` with `recipient_scope: :admin_root` and `root_recording` set to that AdminRoot.
 
 ```ruby
 RecordingStudioNotifications.register_recipient_scope(:all_users) { User.all }
@@ -509,7 +524,7 @@ RecordingStudioNotifications is a Recording Studio addon Rails engine for root-a
 
 ## Features
 
-- `RecordingStudioNotifications.notify`, `notify_each`, and `notify_fan_out` public APIs
+- `RecordingStudioNotifications.notify`, `notify_each`, `notify_fan_out`, and `notify_admin` public APIs
 - Notification type registry with `default_channels`, `required_channels`, `available_channels`, `scope`, optional `creation_action`, optional `visible_to`, and optional `inbox`
 - Public unsubscribe links and `list_unsubscribe_headers`
 - `Delivery#mark_email_unsubscribed!`, `mark_email_bounced!`, `mark_email_opened!`, `mark_email_clicked!`, and `mark_email_complained!`
@@ -554,6 +569,7 @@ mount RecordingStudioNotifications::Engine, at: "/notifications"
 RecordingStudioNotifications.configure do |config|
   config.actor_resolver = -> { Current.actor }
   config.current_root_resolver = ->(controller:) { controller.send(:current_root_recording) }
+  # config.admin_root_resolver = -> { RecordingStudioAccessible.admin_root }
   config.allowed_url_hosts = ["example.com"]
   config.default_channels = [:in_app]
   config.auto_default_channels = []

@@ -12,6 +12,7 @@ class NotificationSettingsAdminBadgeTest < ActionDispatch::IntegrationTest
       password: "Password123!",
       password_confirmation: "Password123!"
     )
+    grant_admin_root_view!(@user)
     sign_in @user
   end
 

@@ -35,6 +35,7 @@ module RecordingStudioNotifications
     end
 
     def visible_to?(recipient)
+      return false if admin? && !AdminRootAccess.viewable?(recipient)
       return true if visible_to.nil?
 
       visible_to.call(recipient)

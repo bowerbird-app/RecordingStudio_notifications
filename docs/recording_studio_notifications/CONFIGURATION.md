@@ -1,6 +1,6 @@
 > **Architecture Documentation**
 > *   **Canonical Source:** [bowerbird-app/recording_studio_notifications](https://github.com/bowerbird-app/recording_studio_notifications/tree/main/docs/recording_studio_notifications)
-> *   **Last Updated:** December 21, 2026
+> *   **Last Updated:** December 22, 2026
 >
 > *Maintainers: Update the date above when modifying this file.*
 
@@ -34,6 +34,7 @@ This does the following:
 |---|---|---|---|
 | `actor_resolver` | Proc | resolves `Current.actor` when available | Resolves the acting user when `actor:` is omitted from `notify`. |
 | `current_root_resolver` | Proc | controller-based root resolver | Resolves the active root recording used by inbox visibility/scoping logic. Opening a notification from another root also writes that root through Root Switchable `switch_root` when that gem is loaded. |
+| `admin_root_resolver` | Proc | `RecordingStudioAccessible.admin_root` when Accessible is loaded | Optional override for the AdminRoot recording. `resolve_admin_root` calls it and returns `nil` when the resolver is `nil` or returns blank. `:admin` settings visibility, `notify_admin`, the `:admin_root` recipient scope, and `current_root` inbox inclusion all read this recording. |
 | `allowed_url_hosts` | Array | `[]` | Allowlist for absolute notification URLs. Relative paths are always allowed. A non-blank URL containing `\`, `\x00`–`\x1F`, `\x7F`, `U+0080`–`U+009F`, `U+2028`, or `U+2029` is rejected. Percent-encoded controls in the path, query, or fragment (`%0A`, `%00`, `%C2%85`, `%E2%80%A8`) are rejected after one decode. `%5C` stays allowed. A byte that is not valid UTF-8 after that decode (`%FF`, `%E9`) stays allowed, as does a space (`%20`), a plus sign, and UTF-8 text (`%C3%A9`). `%250A` stays allowed because one decode leaves the characters `%0A`. |
 | `default_channels` | Array | `[:in_app]` | Fallback channels when a type omits `default_channels`. This does not override a type that already set `default_channels`. |
 | `auto_default_channels` | Array | `[]` | Adds each listed channel to a type's effective defaults when that channel is in the type's `available_channels` and registered. Evaluated when defaults are resolved, so a host can set this before a sibling gem registers the channel. |
@@ -56,6 +57,8 @@ RecordingStudioNotifications.configure do |config|
   config.current_root_resolver = ->(controller:) do
     controller.send(:current_root_recording) if controller.respond_to?(:current_root_recording, true)
   end
+  # Optional. Defaults to RecordingStudioAccessible.admin_root.
+  # config.admin_root_resolver = -> { RecordingStudioAccessible.admin_root }
 
   config.allowed_url_hosts = [Rails.application.routes.default_url_options[:host]].compact
   config.default_inbox_scope = "current_root" # or "all"
@@ -139,9 +142,9 @@ RecordingStudioNotifications.configure do |config|
 end
 ```
 
-`audience` is optional. It defaults to `:user`. Pass `:admin` for staff kinds. Settings shows an Admin badge on those rows. The Admin catalog lists `User` or `Admin`. `category` stays the topic group. `notification_types.for_audience(:admin)` returns matching types sorted by key. An unknown audience raises `ArgumentError`. Audience does not hide a type; `visible_to` still does that.
+`audience` is optional. It defaults to `:user`. Pass `:admin` for staff kinds. Settings shows an Admin badge on those rows. The Admin catalog lists `User` or `Admin`. `category` stays the topic group. `notification_types.for_audience(:admin)` returns matching types sorted by key. An unknown audience raises `ArgumentError`.
 
-`visible_to` is an optional proc. It receives the signed-in settings recipient. `nil` keeps the type on every settings page. A falsey result hides the type from that recipient and ignores posted preferences for it. Delivery still accepts the type.
+`visible_to` is an optional proc. It receives the signed-in settings recipient. For a `:user` type, `nil` keeps the type on every settings page. A falsey result hides the type from that recipient and ignores posted preferences for it. For an `:admin` type, `visible_to?` fails closed unless `resolve_admin_root` is present and Accessible `authorized?(actor:, recording:, role: :view)` is true. An explicit `visible_to` proc must also pass. Delivery still accepts the type.
 
 `channel_options` is an optional hash of per-channel settings. The registry stores it on the type with symbol keys and freezes the hashes. Omitting it stores `{}`. A top-level key other than the documented register options still raises `ArgumentError`.
 
@@ -359,6 +362,10 @@ end
 ```
 
 A scope with no block arguments is called with none. Any other scope receives one context object. Return an `ActiveRecord::Relation` when the audience is large so the job can load it in batches. Return an array when the recipients are already resolved. The job never serializes that relation.
+
+The engine registers `:admin_root` by default. It calls `RecordingStudioAccessible.actors_with_access(recording:, minimum_role: :view)` on `context.root_recording` or `resolve_admin_root`, then returns those distinct actors. A missing AdminRoot or Accessible returns an empty list. Hosts can replace the scope with `register_recipient_scope(:admin_root)`.
+
+`notify_admin(notification_type:, idempotency_key:, **attributes)` sends a registered `:admin` type through that scope. It raises `ArgumentError` when the type is missing or not `:admin`. It returns `nil` when AdminRoot is missing. Otherwise it calls `notify_fan_out` with `recipient_scope: :admin_root` and `root_recording` set to the AdminRoot.
 
 ## Notification Menu Polling
 

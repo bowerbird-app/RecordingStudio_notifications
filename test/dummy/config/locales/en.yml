@@ -104,6 +104,16 @@ en:
           label: 'Root view inbox test'
         staff_terms_settings_test:
           label: 'Staff terms'
+        admin_root_settings_test:
+          label: 'Admin root settings test'
+        admin_root_settings_proc_test:
+          label: 'Admin root settings proc test'
+        admin_root_notify_test:
+          label: 'Admin root notify test'
+        admin_root_notify_user_test:
+          label: 'Admin root notify user test'
+        admin_root_inbox_test:
+          label: 'Admin root inbox test'
         settings_edge_mixed:
           label: 'Settings edge mixed'
         open_url_notice:

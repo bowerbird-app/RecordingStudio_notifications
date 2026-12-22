@@ -52,7 +52,7 @@ Scope options supported by the engine:
 
 `audience:` is optional. Omit it or pass `:user` for ordinary kinds. Pass `:admin` for staff kinds. Settings tags those rows Admin. The Admin catalog lists the audience. `category:` stays the topic group.
 
-`visible_to:` is an optional proc that receives the settings recipient. Omit it so every recipient sees the type. Settings and preference writes honor it. `notify` does not. Audience does not change that filter.
+`visible_to:` is an optional proc that receives the settings recipient. For a `:user` type, omit it so every recipient sees the type. For an `:admin` type, settings and preference writes also require Accessible `:view` on the AdminRoot. The default resolver is `RecordingStudioAccessible.admin_root`. `notify` does not use that filter.
 
 `channel_options:` is an optional per-channel hash, stored frozen with symbol keys. Omit it and the type returns `{}`.
 
