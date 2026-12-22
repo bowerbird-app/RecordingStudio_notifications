@@ -137,7 +137,10 @@ function bellShell() {
   const loading = element("template")
   loading.innerHTML = "<div class=\"fp-spinner\">Loading notifications</div>"
 
-  return { button, panel, popover, content, loading }
+  const error = element("template")
+  error.innerHTML = "<p>Couldn't load notifications</p>"
+
+  return { button, panel, popover, content, loading, error }
 }
 
 function controllerFor({ countKnown = true, count = 3 } = {}) {
@@ -145,9 +148,11 @@ function controllerFor({ countKnown = true, count = 3 } = {}) {
   const controller = new PollingController()
   controller.hasContentTarget = true
   controller.hasLoadingTarget = true
+  controller.hasErrorTarget = true
   controller.hasLimitValue = true
   controller.contentTarget = shell.content
   controller.loadingTarget = shell.loading
+  controller.errorTarget = shell.error
   controller.urlValue = MENU_URL
   controller.intervalValue = 60
   controller.limitValue = 5
@@ -393,7 +398,7 @@ test("the poll sends the page root and revalidates with the previous etag", asyn
   assert.equal(button.querySelector(":scope > span[aria-hidden='true']").textContent, "2")
 })
 
-test("a failed menu request leaves the spinner and the next open tries again", async () => {
+test("a failed menu request shows the error and the next open tries again", async () => {
   const calls = []
   installBrowser(async (url) => {
     calls.push(String(url))
@@ -407,7 +412,8 @@ test("a failed menu request leaves the spinner and the next open tries again", a
   await flush()
 
   assert.equal(calls.length, 1)
-  assert.equal(panel.innerHTML, "<div class=\"fp-spinner\">Loading notifications</div>")
+  assert.equal(panel.innerHTML, "<p>Couldn't load notifications</p>")
+  assert.equal(panel.innerHTML.includes("fp-spinner"), false)
   assert.equal(panel.innerHTML.includes("No recent notifications"), false)
 
   button.setAttribute("aria-expanded", "false")
@@ -415,5 +421,5 @@ test("a failed menu request leaves the spinner and the next open tries again", a
   await flush()
 
   assert.equal(calls.length, 2)
-  assert.equal(panel.innerHTML, "<div class=\"fp-spinner\">Loading notifications</div>")
+  assert.equal(panel.innerHTML, "<p>Couldn't load notifications</p>")
 })

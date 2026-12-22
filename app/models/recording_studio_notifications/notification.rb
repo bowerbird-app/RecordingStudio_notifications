@@ -15,7 +15,7 @@ module RecordingStudioNotifications
     validates :notification_type, :title_key, :recipient, presence: true
     validate :translation_keys
     validates :url, length: { maximum: 2048 }, allow_blank: true
-    validate :registered_notification_type
+    validate :registered_notification_type, if: :will_save_change_to_notification_type?
     validate :safe_url
     validate :root_recording_matches_type_scope
 

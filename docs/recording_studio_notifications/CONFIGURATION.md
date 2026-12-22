@@ -278,7 +278,7 @@ Channel and Frequency fields do not show help text under the control. Cadence st
 
 ### Inbox Grouping
 
-Active, authorized notifications are grouped in the inbox using the recipient's effective cadence and time zone. The recipient time zone is used when available; otherwise the application time zone is used.
+Active, authorized notifications are grouped in the inbox using the recipient's effective cadence and time zone. The recipient time zone is used when available; otherwise the application time zone is used. A stored row whose type is no longer registered stays in the database and is left out of the inbox, the bell menu, the unread count, and the JSON inbox.
 
 - `:individual` notifications remain separate rows.
 - `:daily`, `:every_other_day`, `:weekly`, `:biweekly`, and `:monthly` notifications render as collapsible type sections.
@@ -371,7 +371,7 @@ The engine registers `:admin_root` by default. It calls `RecordingStudioAccessib
 
 The top-nav bell shows the unread count in the page when Accessible can list viewable roots in SQL. The menu list loads the first time the bell opens. Polling fetches the unread count only.
 
-- Menu endpoint: `/notifications/menu.json` (under your mount path). Opening the bell requests this URL and the response includes the unread count, recent items, and rendered menu HTML.
+- Menu endpoint: `/notifications/menu.json` (under your mount path). Opening the bell requests this URL and the response includes the unread count, recent items, and rendered menu HTML. A failed menu request shows "Couldn't load notifications". The next open tries again.
 - Count endpoint: the same URL with `count_only=1`. The body is `{ "unread_count": N }`. It does not include menu HTML.
 - The bell sends `root_recording_id` on the count request when the page already resolved a root. The poll uses that root and does not run the root-switch before_action. A root the actor cannot view is ignored, and the poll resolves the current root inside the action instead.
 - The count response sends an `ETag` and `Last-Modified` from the actor, the inbox scope, the root, the unread count, and the newest `updated_at` in that scope. A repeat request with `If-None-Match` returns `304` when that state is unchanged, and `200` when it changes. The gem's Stimulus controller stores the ETag and sends it on the next poll.

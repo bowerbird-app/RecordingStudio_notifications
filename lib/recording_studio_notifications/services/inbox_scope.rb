@@ -3,9 +3,9 @@
 module RecordingStudioNotifications
   module Services
     # Inbox rows for one recipient: active, in the inbox, not waiting on an
-    # in-app rollup, and not tied to a trashed root. When Accessible can list
-    # viewable roots in SQL, root view is part of that relation. Otherwise the
-    # caller keeps the per-row check.
+    # in-app rollup, not tied to a trashed root, and still a registered type.
+    # When Accessible can list viewable roots in SQL, root view is part of that
+    # relation. Otherwise the caller keeps the per-row check.
     class InboxScope
       VIEW_ROLE = :view
 
@@ -65,6 +65,7 @@ module RecordingStudioNotifications
         notifications = Notification.for_recipient(@recipient).active.visible_in_inbox.in_inbox
         notifications = current_root_inbox(notifications) if @inbox_scope == "current_root"
         notifications = exclude_trashed_roots(notifications)
+        notifications = with_registered_types(notifications)
         notifications = with_viewable_roots(notifications) if self.class.authorized_root_recording_ids_supported?
         notifications.newest_first
       end
@@ -85,6 +86,13 @@ module RecordingStudioNotifications
           roots[:id].eq(Notification.arel_table[:root_recording_id])
         ).where.not(trashed_at: nil)
         notifications.where(Arel::Nodes::Not.new(trashed.arel.exists))
+      end
+
+      def with_registered_types(notifications)
+        keys = RecordingStudioNotifications.notification_types.keys.map(&:to_s)
+        return notifications.none if keys.empty?
+
+        notifications.where(notification_type: keys)
       end
 
       def with_viewable_roots(notifications)

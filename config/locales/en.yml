@@ -8,6 +8,7 @@ en:
         title_with_count: "Notifications (%{count})"
         empty: No recent notifications
         loading: Loading notifications
+        load_error: Couldn't load notifications
       inbox:
         title: Notifications
         clear_all: Clear all

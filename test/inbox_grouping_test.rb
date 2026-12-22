@@ -162,6 +162,23 @@ class InboxGroupingTest < Minitest::Test
     assert_equal "Jul 3 · 2 unread · 2 notifications", two.heading
   end
 
+  def test_unregistered_notification_types_are_skipped
+    notifications = [
+      notification(id: "1", type: :page_comment, at: Time.utc(2026, 7, 13, 12)),
+      notification(id: "2", type: :admin_signup_digest, at: Time.utc(2026, 7, 13, 11))
+    ]
+
+    sections = grouping(notifications, cadence: :individual).call
+
+    assert_equal [:page_comment], sections.map(&:notification_type)
+    assert_equal ["1"], sections.first.groups.flat_map { |group| group.notifications.map(&:id) }
+    assert_nil grouping(notifications).group_identity(
+      notification_type: "admin_signup_digest",
+      created_at: Time.utc(2026, 7, 13, 11),
+      notification_id: "2"
+    )
+  end
+
   def test_legacy_type_definition_without_cadence_metadata_defaults_to_individual
     legacy_type = Struct.new(:key, :label).new(:legacy_notification, "Legacy notifications")
     registry = RecordingStudioNotifications.notification_types
