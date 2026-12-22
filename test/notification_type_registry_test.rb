@@ -13,6 +13,9 @@ class NotificationTypeRegistryTest < Minitest::Test
     assert_equal({}, registered.channel_options)
     assert registered.channel_options.frozen?
     assert_equal :optional_root, registered.scope
+    assert_equal :user, registered.audience
+    assert registered.user?
+    refute registered.admin?
     assert_equal :individual, registered.default_cadence
   end
 
@@ -125,6 +128,7 @@ class NotificationTypeRegistryTest < Minitest::Test
     assert_equal [], registered.required_channels
     assert_equal %i[in_app email], registered.available_channels
     assert_equal :root, registered.scope
+    assert_equal :user, registered.audience
     assert_equal :collaboration, registered.category
     assert_equal :create_digest, registered.creation_action
     assert_equal %i[individual weekly], registered.allowed_cadences
@@ -250,6 +254,43 @@ class NotificationTypeRegistryTest < Minitest::Test
     end
     assert_equal "params has duplicates", error.message
     refute @registry.registered?(:page_comment)
+  end
+
+  def test_audience_defaults_to_user_and_accepts_admin
+    omitted = register(:plain, label_key: "recording_studio.notifications.types.generic.label")
+    admin = register(
+      :staff_alert,
+      label_key: "recording_studio.notifications.types.generic.label",
+      audience: "admin"
+    )
+    user = register(
+      :member_alert,
+      label_key: "recording_studio.notifications.types.generic.label",
+      audience: :user
+    )
+
+    assert_equal :user, omitted.audience
+    assert omitted.user?
+    refute omitted.admin?
+    assert_equal :admin, admin.audience
+    assert admin.admin?
+    refute admin.user?
+    assert_equal :user, user.audience
+    assert_equal %i[member_alert plain], @registry.for_audience(:user).map(&:key)
+    assert_equal %i[staff_alert], @registry.for_audience("admin").map(&:key)
+    assert_equal %i[member_alert plain staff_alert], @registry.values.map(&:key)
+  end
+
+  def test_invalid_audience_raises_and_does_not_register
+    error = assert_raises(ArgumentError) do
+      register(:staff_alert, label_key: "recording_studio.notifications.types.generic.label", audience: :staff)
+    end
+
+    assert_equal "audience must be one of: user, admin", error.message
+    refute @registry.registered?(:staff_alert)
+
+    lookup = assert_raises(ArgumentError) { @registry.for_audience(:staff) }
+    assert_equal "audience must be one of: user, admin", lookup.message
   end
 
   def test_sample_params_must_cover_every_declared_param

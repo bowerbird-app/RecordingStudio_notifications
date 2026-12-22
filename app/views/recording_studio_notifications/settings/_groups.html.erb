@@ -15,17 +15,32 @@
               <% card.body(padding: :none) do %>
                 <%= render FlatPack::List::Component.new(divider: true, style: :plain, spacing: :none) do %>
                   <% types.each do |type| %>
+                    <% chevron = render(FlatPack::Shared::IconComponent.new(
+                         name: "chevron-right",
+                         size: :sm,
+                         class: "text-[var(--surface-muted-content-color)]"
+                       )) %>
+                    <% trailing = if type.admin?
+                         render(FlatPack::Cluster::Component.new(gap: :sm, align: :center)) do
+                           safe_join([
+                             render(FlatPack::Badge::Component.new(
+                               text: notifications_t("audiences.admin"),
+                               style: :default,
+                               size: :xs
+                             )),
+                             chevron
+                           ])
+                         end
+                       else
+                         chevron
+                       end %>
                     <%= render FlatPack::List::Item.new(
                           href: edit_notification_setting_path(type.key),
                           title: type.localized_label,
                           subtitle: notification_setting_summary(type),
                           hover: true,
                           align: :center,
-                          trailing: render(FlatPack::Shared::IconComponent.new(
-                            name: "chevron-right",
-                            size: :sm,
-                            class: "text-[var(--surface-muted-content-color)]"
-                          )),
+                          trailing: trailing,
                           link_arguments: {
                             data: {
                               modal_id: notification_setting_modal_id(type),

@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `notification_types.register` accepts optional `audience:` (`:user` or `:admin`, default `:user`). Types expose `admin?` and `user?`. `notification_types.for_audience` returns matching types sorted by key. An unknown audience raises `ArgumentError`.
+- Settings tags `:admin` types with an Admin badge. The Admin Notification Catalog lists an Audience column (`User` / `Admin`).
+
+### Upgrade notes
+- No migration. Existing `register` calls that omit `audience:` stay `:user`.
+- `visible_to:`, inbox filtering, the bell menu, delivery, and preference persistence are unchanged.
+- Hosts that hid staff kinds with `category:` can keep that category and set `audience: :admin` instead.
+
 ## [0.30.0] - 2026-12-22
 
 ### Added

@@ -50,7 +50,9 @@ Scope options supported by the engine:
 - :root: must have a root recording
 - :optional_root: either is allowed
 
-`visible_to:` is an optional proc that receives the settings recipient. Omit it so every recipient sees the type. Settings and preference writes honor it. `notify` does not.
+`audience:` is optional. Omit it or pass `:user` for ordinary kinds. Pass `:admin` for staff kinds. Settings tags those rows Admin. The Admin catalog lists the audience. `category:` stays the topic group.
+
+`visible_to:` is an optional proc that receives the settings recipient. Omit it so every recipient sees the type. Settings and preference writes honor it. `notify` does not. Audience does not change that filter.
 
 `channel_options:` is an optional per-channel hash, stored frozen with symbol keys. Omit it and the type returns `{}`.
 

@@ -18,6 +18,7 @@ module RecordingStudioNotifications
     :default_cadence,
     :required_cadence,
     :scope,
+    :audience,
     :creation_action,
     :visible_to,
     :inbox,
@@ -37,6 +38,14 @@ module RecordingStudioNotifications
       return true if visible_to.nil?
 
       visible_to.call(recipient)
+    end
+
+    def admin?
+      audience == :admin
+    end
+
+    def user?
+      audience == :user
     end
 
     def localized_label(locale: I18n.locale)
@@ -62,6 +71,7 @@ module RecordingStudioNotifications
   class NotificationTypeRegistry
     CADENCES = %i[individual daily every_other_day weekly biweekly monthly].freeze
     SCOPES = %i[global root optional_root].freeze
+    AUDIENCES = %i[user admin].freeze
 
     def initialize
       @types = {}
@@ -96,6 +106,11 @@ module RecordingStudioNotifications
       @mutex.synchronize { @types.values.sort_by { |type| type.key.to_s } }
     end
 
+    def for_audience(audience)
+      normalized = normalize_allowed!(audience, AUDIENCES, "audience")
+      values.select { |type| type.audience == normalized }
+    end
+
     def clear!
       @mutex.synchronize { @types.clear }
     end
@@ -109,6 +124,7 @@ module RecordingStudioNotifications
         required_channels: options.delete(:required_channels) { [] },
         available_channels: options.delete(:available_channels),
         scope: options.delete(:scope) { :optional_root },
+        audience: options.delete(:audience) { :user },
         category: options.delete(:category) { :general },
         creation_action: options.delete(:creation_action),
         allowed_cadences: options.delete(:allowed_cadences) { [:individual] },
@@ -152,23 +168,30 @@ module RecordingStudioNotifications
 
       NotificationType.new(
         key: normalized_key,
-        label_key: normalize_translation_key!(label_key, name: "label_key"),
-        category: normalize_category(parsed[:category]),
-        description_key: normalize_translation_key!(description_key, name: "description_key", required: false),
-        icon: normalize_icon(parsed[:icon]),
         default_channels: normalized_default,
         required_channels: normalized_required,
         available_channels: normalized_available,
         allowed_cadences: normalized_allowed_cadences,
         default_cadence: normalized_default_cadence,
         required_cadence: normalized_required_cadence,
-        scope: normalize_scope!(parsed[:scope]),
-        creation_action: parsed[:creation_action]&.to_sym,
-        visible_to: normalize_visible_to!(parsed[:visible_to]),
         inbox: inbox,
         channel_options: channel_options,
+        **type_copy_and_routing(label_key, description_key, parsed),
         **catalog_fields(parsed)
       ).freeze
+    end
+
+    def type_copy_and_routing(label_key, description_key, parsed)
+      {
+        label_key: normalize_translation_key!(label_key, name: "label_key"),
+        category: normalize_category(parsed[:category]),
+        description_key: normalize_translation_key!(description_key, name: "description_key", required: false),
+        icon: normalize_icon(parsed[:icon]),
+        scope: normalize_allowed!(parsed[:scope], SCOPES, "scope"),
+        audience: normalize_allowed!(parsed[:audience], AUDIENCES, "audience"),
+        creation_action: parsed[:creation_action]&.to_sym,
+        visible_to: normalize_visible_to!(parsed[:visible_to])
+      }
     end
 
     def catalog_fields(parsed)
@@ -300,11 +323,11 @@ module RecordingStudioNotifications
       normalize_key!(category || :general)
     end
 
-    def normalize_scope!(scope)
-      normalized = normalize_key!(scope)
-      return normalized if SCOPES.include?(normalized)
+    def normalize_allowed!(value, allowed, name)
+      normalized = normalize_key!(value)
+      return normalized if allowed.include?(normalized)
 
-      raise ArgumentError, "scope must be one of: #{SCOPES.join(', ')}"
+      raise ArgumentError, "#{name} must be one of: #{allowed.join(', ')}"
     end
 
     def normalize_cadences!(cadences)

@@ -154,6 +154,7 @@ RecordingStudioNotifications.configure do |config|
     required_channels: [],
     available_channels: [:in_app, :email],
     scope: :root,
+    audience: :user,
     creation_action: :create_page_comment_notification
   )
 end
@@ -164,6 +165,8 @@ Scope options:
 - `:global` means rootless only (`root_recording` must be blank).
 - `:root` means root required.
 - `:optional_root` means either root-scoped or rootless.
+
+`audience:` is optional. It defaults to `:user`. Pass `:admin` for staff kinds. Settings tags those rows Admin, and the Admin catalog lists the audience. `category:` stays the topic group.
 
 Channel options:
 
