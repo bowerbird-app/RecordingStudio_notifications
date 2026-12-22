@@ -525,7 +525,7 @@
     <li><strong>Optional channels</strong> check the recipient's preference. If no preference exists, <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">default_channels</code> from the type registration is used.</li>
   </ol>
 
-  <p class="text-sm">Users open the settings list at <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">/settings</code> under the engine mount path (for example, <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">/notifications/settings</code>). Each category is a card. Choosing a type opens it in a dialog. The same form is a full page at <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">/settings/:type_key/edit</code>.</p>
+  <p class="text-sm">Users open the settings list at <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">/settings</code> under the engine mount path (for example, <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">/notifications/settings</code>). Each category is a card. On a wide screen the cards use the left two columns of a three-column grid. Choosing a type opens it in a dialog. The same form is a full page at <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">/settings/:type_key/edit</code>.</p>
 
   <%= render FlatPack::SectionTitle::Component.new(
     title: "Using Hooks to Trigger Notifications",

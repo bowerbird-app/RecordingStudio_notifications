@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- Notification settings lists types by category. Each category is a card. Each row ends with a chevron and opens that type in a dialog. `GET /settings/:type_key/edit` is still the full page. Channels are checkboxes. A required channel is checked and disabled, with helper text. Frequency stays a select. Saving in the dialog closes it and updates the list. Saving on the full page returns to the list.
+- Notification settings lists types by category. Each category is a card. On a wide screen the cards use the left two columns of a three-column grid and stay left-aligned with the page title. Below that they are full width. Each row ends with a chevron and opens that type in a dialog. `GET /settings/:type_key/edit` is still the full page. Channels are checkboxes. A required channel is checked and disabled, with helper text. Frequency stays a select. Saving in the dialog closes it and updates the list. Saving on the full page returns to the list.
 - Reset to defaults stays in the top-right page nav and still posts to `/settings/reset`.
 
 ### Removed
@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Upgrade notes
 - No migration. This branch does not bump the gem version.
-- Hosts that copied `settings/show` and still post `preferences` and `cadences` to `PATCH /settings` need the per-type edit page. A copied list that should open the dialog needs the card, the chevron row, and the navigable modal. `Preference.set!`, `Preference.set_cadence!`, `Preference.reset!`, and the preferences JSON API are unchanged.
+- Hosts that copied `settings/show` and still post `preferences` and `cadences` to `PATCH /settings` need the per-type edit page. A copied list that should open the dialog needs the card, the chevron row, and the navigable modal. A copied list that should stay the inbox width on a wide screen wraps those cards in `FlatPack::Grid` `cols: 3` with `span: 2`. `Preference.set!`, `Preference.set_cadence!`, `Preference.reset!`, and the preferences JSON API are unchanged.
 - `recording_studio_notifications_email` and `recording_studio_notifications_push` need no change.
 - Delete a copied `.rsn-required-channel-chip`, `.rsn-settings-type-list`, or `.rsn-settings-type-row` rule. The settings views no longer include those styles.
 

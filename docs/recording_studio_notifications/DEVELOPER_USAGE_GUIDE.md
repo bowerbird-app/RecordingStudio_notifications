@@ -399,7 +399,7 @@ Open behavior:
 
 ## 11. Channel Preferences
 
-Settings lists the notification types a person can change, grouped by category. Each category is a card. The row text is the channels that are on, or None when every optional channel is off and none are required. When rollups are on and the type has a choice of frequency, or a required frequency, the row adds that frequency after a middle dot. A chevron at the end of the row opens that type in a dialog. The same form is a full page at `GET /settings/:type_key/edit`.
+Settings lists the notification types a person can change, grouped by category. Each category is a card. On a wide screen the cards use the left two columns of a three-column grid and line up with the page title. Below that they are full width. The row text is the channels that are on, or None when every optional channel is off and none are required. When rollups are on and the type has a choice of frequency, or a required frequency, the row adds that frequency after a middle dot. A chevron at the end of the row opens that type in a dialog. The same form is a full page at `GET /settings/:type_key/edit`.
 
 Optional channels are checkboxes. A required channel is checked, disabled, and explained under the box. Unchecking every optional channel saves each of them off. Frequency is a select when the person can change it, and a disabled select when the type requires one. Saving in the dialog closes it and updates the list. Saving on the full page returns to the list.
 

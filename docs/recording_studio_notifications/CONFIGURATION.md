@@ -257,7 +257,7 @@ Saving a type's default cadence deletes its recipient override. Reading cadence 
 
 ### Notification settings
 
-`GET /settings` groups the types a person can change. Each category is a card. Each row shows the channels and frequency that are on, ends with a chevron, and opens that type in a dialog. `GET /settings/:type_key/edit` is the same form as a full page, with a back link to the list.
+`GET /settings` groups the types a person can change. Each category is a card. On a wide screen those cards sit in the left two columns of a three-column grid, the same measure as the inbox list, and line up with the page title. Below that they are full width. Each row shows the channels and frequency that are on, ends with a chevron, and opens that type in a dialog. `GET /settings/:type_key/edit` is the same form as a full page, with a back link to the list.
 
 - Channels are checkboxes for the registered channels on that type. A required channel is checked and disabled, with helper text. It is not saved as a preference.
 - Unchecking every optional channel, when none are required, saves `enabled: false` for each optional channel.

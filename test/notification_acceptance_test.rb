@@ -526,6 +526,8 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes settings, "nav.with_back(href: notifications_path, tooltip: notifications_t(\"inbox.title\"))"
     assert_includes settings, 'render "groups"'
     assert_includes settings, 'render "dialog", type: type'
+    assert_includes groups, "FlatPack::Grid::Component.new(cols: 3, align: :start)"
+    assert_includes groups, "grid.with_item(span: 2)"
     assert_includes groups, "FlatPack::Card::Component.new(border: :default, padding: :none)"
     assert_includes groups, "card.header(padding: :md)"
     assert_includes groups, "FlatPack::List::Component.new"
