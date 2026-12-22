@@ -118,6 +118,9 @@ fr:
         page: Page
         workspace: Espace
         system: Système
+      audiences:
+        user: Utilisateur
+        admin: Admin
       types:
         generic:
           label: Notification générique
@@ -229,6 +232,7 @@ fr:
             locale: Langue
           columns:
             type: Type
+            audience: Audience
             trigger: Quand elle part
             title: Titre
             body: Texte

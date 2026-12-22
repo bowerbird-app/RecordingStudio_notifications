@@ -50,7 +50,8 @@ RecordingStudioNotifications.configure do |config|
     allowed_cadences: %i[individual daily weekly],
     default_cadence: :individual,
     required_cadence: :individual,
-    scope: :global
+    scope: :global,
+    audience: :admin
   )
 
   config.notification_types.register(

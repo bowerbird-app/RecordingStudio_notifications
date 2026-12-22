@@ -133,10 +133,13 @@ RecordingStudioNotifications.configure do |config|
     default_cadence: :weekly,
     required_cadence: nil,
     scope: :optional_root,
+    audience: :user,
     visible_to: nil
   )
 end
 ```
+
+`audience` is optional. It defaults to `:user`. Pass `:admin` for staff kinds. Settings shows an Admin badge on those rows. The Admin catalog lists `User` or `Admin`. `category` stays the topic group. `notification_types.for_audience(:admin)` returns matching types sorted by key. An unknown audience raises `ArgumentError`. Audience does not hide a type; `visible_to` still does that.
 
 `visible_to` is an optional proc. It receives the signed-in settings recipient. `nil` keeps the type on every settings page. A falsey result hides the type from that recipient and ignores posted preferences for it. Delivery still accepts the type.
 

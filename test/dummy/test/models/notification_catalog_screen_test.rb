@@ -46,6 +46,7 @@ class NotificationCatalogScreenTest < ActiveSupport::TestCase
     comment = render_without_sending(:page_comment, context)
 
     assert_equal "Page comment", comment.fetch(:type)
+    assert_equal "User", comment.fetch(:audience)
     assert_equal "Sent when someone comments on a page you can see.", comment.fetch(:trigger)
     assert_equal "Ada commented on Getting Started", comment.fetch(:title)
     assert_equal "Ada wrote: Can we add a screenshot here?", comment.fetch(:body)
@@ -152,6 +153,17 @@ class NotificationCatalogScreenTest < ActiveSupport::TestCase
 
     assert_equal "Default: None. Required: In app.", cells.fetch(:channels)
     assert_equal "Default: Instant. Allowed: Instant, Daily, Weekly.", cells.fetch(:cadence)
+  end
+
+  test "audience column labels user and admin types in the selected language" do
+    comment = render_without_sending(:page_comment, context)
+    announcement = render_without_sending(:system_announcement, context)
+    french = render_without_sending(:system_announcement, context(locale: "fr"))
+
+    assert_equal "User", comment.fetch(:audience)
+    assert_equal "Admin", announcement.fetch(:audience)
+    assert_equal "Admin", french.fetch(:audience)
+    assert_includes Screen.table.columns.map(&:key), :audience
   end
 
   private

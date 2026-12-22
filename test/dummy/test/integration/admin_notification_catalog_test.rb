@@ -34,11 +34,14 @@ class AdminNotificationCatalogTest < ActionDispatch::IntegrationTest
       table = catalog_pages
     end
 
-    ["Type", "When it&#39;s sent", "Title", "Body", "Channels", "Cadence"].each do |header|
+    ["Type", "Audience", "When it&#39;s sent", "Title", "Body", "Channels", "Cadence"].each do |header|
       assert_includes table, ">#{header}<"
     end
     assert_includes table, "Generic notification"
     assert_includes table, "Workspace change"
+    assert_includes table, "System announcement"
+    assert_includes table, ">Admin<"
+    assert_includes table, ">User<"
     assert_includes table, "Ada commented on Getting Started"
     assert_includes table, "Sent when someone comments on a page you can see."
     refute_includes table, "translation missing"

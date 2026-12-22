@@ -82,6 +82,9 @@ en:
         page: Page
         workspace: Workspace
         system: System
+      audiences:
+        user: User
+        admin: Admin
       types:
         generic:
           label: Generic notification
@@ -193,6 +196,7 @@ en:
             locale: Language
           columns:
             type: Type
+            audience: Audience
             trigger: When it's sent
             title: Title
             body: Body

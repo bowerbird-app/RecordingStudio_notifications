@@ -35,6 +35,8 @@ module RecordingStudioNotifications
                title: Copy.t("admin.notification_catalog.columns.type", default: "Type"),
                sortable: false,
                value: ->(row, context) { row.type.localized_label(locale: NotificationCatalogScreen.locale(context)) }
+        column :audience, title: Copy.t("admin.notification_catalog.columns.audience", default: "Audience"),
+                          sortable: false, value: ->(row, context) { NotificationCatalogScreen.audience_text(row.type, context) }
         column :trigger,
                title: Copy.t("admin.notification_catalog.columns.trigger", default: "When it's sent"),
                sortable: false,
@@ -73,6 +75,11 @@ module RecordingStudioNotifications
 
         def trigger_text(type, context)
           Translation.display(type.trigger_key, {}, locale: locale(context))
+        end
+
+        def audience_text(type, context)
+          locale = locale(context)
+          Copy.t("audiences.#{type.audience}", locale: locale, default: type.audience.to_s.humanize)
         end
 
         def example_text(type, key_name, context)

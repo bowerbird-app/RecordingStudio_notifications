@@ -123,7 +123,7 @@ The default template draws one page title from `content_for :title` and `content
 
 ### Notification types
 
-Each type has a `label`, optional `description`, `category`, Heroicons v2 `icon`, channels, scope, optional `creation_action`, optional `visible_to`, and optional `channel_options`. Valid scopes are:
+Each type has a `label`, optional `description`, `category`, optional `audience`, Heroicons v2 `icon`, channels, scope, optional `creation_action`, optional `visible_to`, and optional `channel_options`. `audience` is `:user` (the default) or `:admin`. Settings tags `:admin` types with an Admin badge. The Admin catalog lists the audience. `visible_to:` still decides who can open the type on settings. Valid scopes are:
 
 - `:global`: always rootless.
 - `:root`: requires a root recording.
@@ -147,7 +147,9 @@ config.notification_types.register(
 )
 ```
 
-`visible_to:` is an optional proc. It receives the settings recipient. `nil` (the default) shows the type to everyone who can open settings. Use it to hide staff-only kinds from members. The settings page and preference writes share that filter. Delivery still uses every registered type.
+`audience:` is optional and defaults to `:user`. Pass `:admin` for staff kinds so settings and the Admin catalog can tell them apart from ordinary types. `category:` stays free for topic grouping. An unknown audience raises `ArgumentError`. `notification_types.for_audience(:admin)` returns the matching types sorted by key.
+
+`visible_to:` is an optional proc. It receives the settings recipient. `nil` (the default) shows the type to everyone who can open settings. Use it to hide staff-only kinds from members. The settings page and preference writes share that filter. Delivery still uses every registered type. Audience does not change that filter.
 
 ```ruby
 config.notification_types.register(
@@ -162,6 +164,7 @@ config.notification_types.register(
   required_channels: [],
   allowed_cadences: [:individual, :daily],
   default_cadence: :daily,
+  audience: :admin,
   visible_to: ->(recipient) { recipient.staff? }
 )
 ```

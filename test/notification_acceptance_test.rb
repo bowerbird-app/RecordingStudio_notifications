@@ -83,7 +83,7 @@ class NotificationAcceptanceTest < Minitest::Test
         sample_params: { text: "Sample" },
 
         label_key: "recording_studio.notifications.types.generic.label",
-        audience: :staff
+        flavour: :staff
       )
     end
   end
@@ -534,6 +534,9 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes groups, "edit_notification_setting_path(type.key)"
     assert_includes groups, "notification_setting_summary(type)"
     assert_includes groups, 'name: "chevron-right"'
+    assert_includes groups, "type.admin?"
+    assert_includes groups, "FlatPack::Badge::Component.new"
+    assert_includes groups, 'notifications_t("audiences.admin")'
     assert_includes groups, "notification_setting_modal_id(type)"
     assert_includes groups, "notification_setting_frame_id(type)"
     assert_includes dialog, "FlatPack::Modal::Component.new("
