@@ -8,12 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-22
+
 ### Added
 - `notification_types.register` accepts optional `audience:` (`:user` or `:admin`, default `:user`). Types expose `admin?` and `user?`. `notification_types.for_audience` returns matching types sorted by key. An unknown audience raises `ArgumentError`.
 - Settings tags `:admin` types with an Admin badge. The Admin Notification Catalog lists an Audience column (`User` / `Admin`).
 
 ### Upgrade notes
-- No migration. Existing `register` calls that omit `audience:` stay `:user`.
+- Bump to `0.31.0`. No migration. Existing `register` calls that omit `audience:` stay `:user`.
 - `visible_to:`, inbox filtering, the bell menu, delivery, and preference persistence are unchanged.
 - Hosts that hid staff kinds with `category:` can keep that category and set `audience: :admin` instead.
 
@@ -1076,7 +1078,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.30.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.27.5...v0.28.0
