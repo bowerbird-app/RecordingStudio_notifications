@@ -100,6 +100,8 @@ module RecordingStudioNotifications
       def call
         grouped_notifications = @notifications.each_with_object({}) do |notification, groups|
           type = notification_type_for(notification)
+          next unless type
+
           cadence = @cadence_resolver.call(notification, type)
           period_starts_at, period_ends_at = period_for(notification.created_at, cadence)
           key = grouping_key(notification, cadence, period_starts_at)
@@ -133,6 +135,8 @@ module RecordingStudioNotifications
       def group_identity(notification_type:, created_at:, notification_id:)
         source = IdentitySource.new(notification_type, created_at, notification_id)
         type = notification_type_for(source)
+        return unless type
+
         cadence = @cadence_resolver.call(source, type)
         starts_at, ends_at = period_for(created_at, cadence)
         Identity.new(
@@ -172,7 +176,7 @@ module RecordingStudioNotifications
       end
 
       def notification_type_for(notification)
-        RecordingStudioNotifications.notification_types.fetch(notification.notification_type)
+        RecordingStudioNotifications.notification_types[notification.notification_type]
       end
 
       def grouping_key(notification, cadence, period_starts_at)

@@ -26,6 +26,10 @@ module RecordingStudioNotifications
                       data: { "recording-studio-notifications--notification-polling-target": "loading" }
                     ) { notification_menu_loading_state },
                     content_tag(
+                      :template,
+                      data: { "recording-studio-notifications--notification-polling-target": "error" }
+                    ) { notification_menu_error_state },
+                    content_tag(
                       :div,
                       data: { "recording-studio-notifications--notification-polling-target": "content" }
                     ) do

@@ -599,6 +599,7 @@ class NotificationAcceptanceTest < Minitest::Test
     assert_includes menu_helper, "recording-studio-notifications--notification-polling-limit-value"
     assert_includes menu_helper, "recording-studio-notifications--notification-polling-count-known-value"
     assert_includes menu_helper, "menu.loading"
+    assert_includes menu_helper, "menu.load_error"
     assert_includes menu_partial, "FlatPack::Notification::Component"
     assert_includes menu_partial, "href: see_all_href"
     refute_includes menu_partial, "url: see_all_href"

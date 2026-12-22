@@ -45,6 +45,15 @@ module RecordingStudioNotifications
       end
     end
 
+    def notification_menu_error_state
+      text = Copy.t("menu.load_error", default: "Couldn't load notifications")
+      return content_tag(:p, text, class: "px-4 py-6 text-center text-sm") unless defined?(FlatPack::Stack::Component)
+
+      render(FlatPack::Stack::Component.new(align: :center, class: "px-4 py-6")) do
+        content_tag(:p, text, class: "text-sm text-(--surface-muted-content-color)")
+      end
+    end
+
     def notification_badge_overflow
       return "9+" unless defined?(FlatPack::Copy)
 

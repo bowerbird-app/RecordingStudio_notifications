@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 const BADGE_CLASS = "absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-[var(--badge-radius)] bg-[var(--color-danger-background-color)] px-1 text-xs font-semibold leading-none text-[var(--color-danger-text-color)] ring-2 ring-[var(--surface-background-color)]"
 
 export default class extends Controller {
-  static targets = ["content", "loading"]
+  static targets = ["content", "loading", "error"]
   static values = {
     url: String,
     interval: Number,
@@ -73,6 +73,18 @@ export default class extends Controller {
     panel.innerHTML = this.loadingTarget.innerHTML
   }
 
+  showError() {
+    const panel = this.panel
+    if (!panel) return
+
+    if (this.hasErrorTarget) {
+      panel.innerHTML = this.errorTarget.innerHTML
+      return
+    }
+
+    panel.textContent = "Couldn't load notifications"
+  }
+
   async loadMenu() {
     if (!this.urlValue || this.menuRequest) return
 
@@ -91,10 +103,13 @@ export default class extends Controller {
         this.updateBadge(unreadCount)
       }
     } catch (_error) {
-      // The next open tries again.
+      // The error state replaces the spinner. The next open tries again.
     } finally {
       this.menuRequest = null
-      if (!loaded) this.menuCount = null
+      if (!loaded) {
+        this.menuCount = null
+        this.showError()
+      }
     }
   }
 

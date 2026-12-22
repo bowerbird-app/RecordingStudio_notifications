@@ -84,6 +84,7 @@ module RecordingStudioNotifications
               created_at:,
               notification_id:
             )
+            next unless identity
             next if seen[identity.id]
 
             seen[identity.id] = true
@@ -157,6 +158,7 @@ module RecordingStudioNotifications
                        notification_id: nil
                      )
                    end
+        return unless identity
         return unless identity.id == group_id && identity.cadence.to_s == cadence_name
         return unless membership_scope(relation, identity).pick(:id)
 

@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.32.1] - 2026-12-22
+
+### Fixed
+- Inbox, bell menu, unread count, and the JSON inbox skip stored notifications whose type is no longer registered. Those rows stay in the database. Creating a notification with an unregistered type is still rejected. Marking a stored row read still works after its type is removed.
+- A failed bell menu request shows "Couldn't load notifications" instead of leaving the loading spinner. The next open tries the menu again.
+
+### Upgrade notes
+- Bump to `0.32.1`. No migration.
+- Hosts that removed a notification type can leave the old rows. The inbox, the bell, the unread badge, and `notifications_inbox` leave those rows out.
+- Reload the notifications JavaScript so a failed menu request uses the error state.
+
 ## [0.32.0] - 2026-12-22
 
 ### Added
@@ -1095,7 +1106,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.32.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.32.1...HEAD
+[0.32.1]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.32.0...v0.32.1
 [0.32.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.29.0...v0.30.0
