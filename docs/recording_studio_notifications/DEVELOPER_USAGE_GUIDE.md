@@ -68,7 +68,8 @@ Once mounted, engine-internal routes include:
 - `PATCH /notifications/:id/archive`
 - `PATCH /notifications/:id/unarchive`
 - `GET /settings`
-- `PATCH /settings`
+- `GET /settings/:type_key/edit`
+- `PATCH /settings/:type_key`
 - `POST /settings/reset`
 
 Note: the final full URL depends on your mount path.
@@ -398,12 +399,17 @@ Open behavior:
 
 ## 11. Channel Preferences
 
-Users can manage optional channel preferences per notification type in settings. A required channel is a locked chip inside the channel select, with no remove control, and the form still submits it. When a type has no required channel, None clears the other channels, and a channel choice clears None. A saved None stays selected after a reload. Reset to defaults is a page nav action. It asks for confirmation, then posts and deletes the recipient's saved channel and cadence rows for every type on that page. Types hidden by `visible_to` keep their saved rows.
+Settings lists the notification types a person can change, grouped by category. Each category is a card. On a wide screen the cards use the left two columns of a three-column grid and line up with the page title. Below that they are full width. The row text is the channels that are on, or None when every optional channel is off and none are required. When rollups are on and the type has a choice of frequency, or a required frequency, the row adds that frequency after a middle dot. A chevron at the end of the row opens that type in a dialog. The same form is a full page at `GET /settings/:type_key/edit`.
+
+Optional channels are checkboxes. A required channel is checked, disabled, and explained under the box. Unchecking every optional channel saves each of them off. Frequency is a select when the person can change it, and a disabled select when the type requires one. Saving in the dialog closes it and updates the list. Saving on the full page returns to the list.
+
+Reset to defaults stays in the top-right page nav. It asks for confirmation, then posts and deletes saved channel and cadence rows for every type on the list. Types hidden by `visible_to` keep their saved rows. Unknown, generic, and hidden types return 404 on the edit page.
 
 Routes:
 
 - `GET settings_path`
-- `PATCH settings_path`
+- `GET edit_notification_setting_path(type_key)`
+- `PATCH notification_setting_path(type_key)`
 - `POST reset_settings_path`
 
 Preference model API:

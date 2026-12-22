@@ -299,7 +299,7 @@
     <li><strong>Daily, every-other-day, weekly, biweekly, and monthly</strong> cadence types retain individual source records but group them into an inbox accordion for their local period.</li>
     <li>Digest accordions render the first 20 source notifications. Opening a large digest loads later 20-item batches automatically as the reader scrolls, without reloading the inbox.</li>
     <li>The effective cadence is <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">required_cadence</code>, then the recipient override, then <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">default_cadence</code>.</li>
-    <li>The notification settings page lets recipients choose allowed cadences. Selecting a type's default removes its override; a required cadence cannot be changed.</li>
+    <li>Notification settings lists each type, and the type's page lets recipients choose allowed cadences. Selecting a type's default removes its override; a required cadence cannot be changed.</li>
   </ul>
 
   <p class="text-sm">When rollups are enabled, grouped external channels are delivered once the period closes. The in-app channel stays available immediately because the source notifications already appear in their inbox group.</p>
@@ -525,7 +525,7 @@
     <li><strong>Optional channels</strong> check the recipient's preference. If no preference exists, <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">default_channels</code> from the type registration is used.</li>
   </ol>
 
-  <p class="text-sm">Users manage their per-type preferences from the settings page at <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">/settings</code> under the engine mount path (for example, <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">/notifications/settings</code>).</p>
+  <p class="text-sm">Users open the settings list at <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">/settings</code> under the engine mount path (for example, <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">/notifications/settings</code>). Each category is a card. On a wide screen the cards use the left two columns of a three-column grid. Choosing a type opens it in a dialog. The same form is a full page at <code class="rounded bg-slate-100 px-1 py-0.5 text-xs">/settings/:type_key/edit</code>.</p>
 
   <%= render FlatPack::SectionTitle::Component.new(
     title: "Using Hooks to Trigger Notifications",

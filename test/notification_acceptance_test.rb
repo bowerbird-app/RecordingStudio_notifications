@@ -474,100 +474,102 @@ class NotificationAcceptanceTest < Minitest::Test
                                             __dir__))
     settings = File.read(File.expand_path("../app/views/recording_studio_notifications/settings/show.html.erb",
                                           __dir__))
-    controller_js = File.read(File.expand_path(
-                                "../app/javascript/recording_studio_notifications/controllers/notification_settings_controller.js", __dir__
-                              ))
+    groups = File.read(File.expand_path("../app/views/recording_studio_notifications/settings/_groups.html.erb",
+                                        __dir__))
+    dialog = File.read(File.expand_path("../app/views/recording_studio_notifications/settings/_dialog.html.erb",
+                                        __dir__))
+    edit = File.read(File.expand_path("../app/views/recording_studio_notifications/settings/edit.html.erb",
+                                      __dir__))
+    form = File.read(File.expand_path("../app/views/recording_studio_notifications/settings/_form.html.erb",
+                                      __dir__))
+    modal = File.read(File.expand_path("../app/views/recording_studio_notifications/settings/modal.html.erb",
+                                       __dir__))
+    helper = File.read(File.expand_path("../app/helpers/recording_studio_notifications/notifications_helper.rb",
+                                        __dir__))
     views = Dir[File.expand_path("../app/views/recording_studio_notifications/**/*.erb", __dir__)].map do |path|
       File.read(path)
-    end.join("
-")
+    end.join("\n")
+    removed_js = File.expand_path(
+      "../app/javascript/recording_studio_notifications/controllers/notification_settings_controller.js", __dir__
+    )
+    removed_helper = File.expand_path("../app/helpers/recording_studio_notifications/channel_select_helper.rb", __dir__)
 
-    assert_includes controller, "prepare_settings_view"
     assert_includes controller, "grouped_notification_types"
     assert_includes controller, "notification_type_category"
-    assert_includes controller, "flat_notification_types"
-    assert_includes controller, "channel_select_options_map"
-    assert_includes controller, "selected_channels_map"
-    assert_includes controller, "cadence_select_options_map"
-    assert_includes controller, "selected_cadences_map"
     assert_includes controller, "Preference.set_cadence!"
-    assert_includes controller, "next if preference.channel.blank?"
+    assert_includes controller, "Preference.reset!"
+    assert_includes controller, "authorize_preferences!"
     assert_includes controller, ".group_by { |type| notification_type_category(type) }"
     assert_includes controller, "next false if type.key == :generic"
     assert_includes controller, "next false unless type.visible_to?(@recipient)"
-    assert_includes controller,
-                    "rollup_delivery_enabled? && (cadence_selectable?(type) || type.required_cadence.present?)"
+    assert_includes controller, "return unless type.visible_to?(@recipient)"
+    assert_includes controller, "head :not_found if @notification_type.nil?"
     assert_includes controller, "def rollup_delivery_enabled?"
-    assert_includes controller, "Array(submitted[type.key.to_s]).flatten.map(&:to_s).reject(&:blank?)"
-    assert_includes controller, "selected_channels = [] if selected_channels.include?(\"__none__\")"
-    assert_includes controller, "registered_optional_channels(type).map"
-    refute_includes controller, "disabled: type.required_channels.include?(channel)"
-    refute_includes controller, "channel_settings_help_text"
-    refute_includes controller, "required_channels_by_type"
-    assert_includes controller, 'Copy.t("channels.none"'
-    channel_select = File.read(File.expand_path("../app/helpers/recording_studio_notifications/channel_select_helper.rb", __dir__))
-    refute_includes settings, "(required)"
-    assert_includes settings, "rsn-required-channel-chip"
-    assert_includes settings, "notification_channel_select(type)"
-    assert_includes channel_select, "chipsContainer"
-    assert_includes channel_select, "FlatPack::Chip::Component"
-    assert_includes channel_select, "removable: false"
-    assert_includes channel_select, "data-required-channel"
-    refute_includes controller_js, "removeRequiredOptions"
-    refute_includes controller_js, "decorateRequiredChips"
-    assert_includes settings, "recording-studio-notifications--notification-settings"
-    assert_includes settings, "recording-studio-notifications--accordion-open"
+    assert_includes controller, "registered_optional_channels(@notification_type)"
+    assert_includes controller, "return unless params.key?(:channels)"
+    refute_includes controller, "__none__"
+    refute_includes controller, "channel_select_options_map"
+    refute_includes helper, "ChannelSelectHelper"
+    refute File.exist?(removed_js)
+    refute File.exist?(removed_helper)
     accordion_open = File.read(File.expand_path(
                                  "../app/javascript/recording_studio_notifications/controllers/accordion_open_controller.js", __dir__
                                ))
     assert_includes accordion_open, "[data-flat-pack--accordion-open='true']"
-    assert_includes accordion_open, "dataset.flatPackAccordionOpen"
-    refute_includes settings, "recording_studio_notifications__notification_settings_required_channels_value"
-    refute_includes settings, "recording_studio_notifications__notification_settings_required_channel_tooltip_value"
-    assert_includes channel_select, 'notifications_t("settings.required_channel_tooltip")'
-    refute_includes controller_js, "requiredChannelTooltipValue"
-    refute_includes controller_js, "This channel can't be removed"
-    assert_includes routes, "resource :settings"
+    assert_includes routes, "resource :settings, only: :show"
     assert_includes routes, "post :reset"
+    assert_includes routes, "resources :notification_settings"
+    assert_includes routes, "param: :type_key"
     assert_includes settings, 'notifications_t("settings.title")'
     assert_includes settings, 'notifications_page_heading :subtitle, notifications_t("settings.subtitle")'
     assert_includes settings, "flat_pack_page_nav(round: true, style: :default) do |nav|"
     assert_includes settings, "nav.with_back(href: notifications_path, tooltip: notifications_t(\"inbox.title\"))"
-    refute_includes settings, "anchor_href:"
-    refute_includes settings, "anchor_tooltip:"
-    refute_includes settings, "back_href:"
-    refute_includes settings, "with_close"
-    assert_includes settings, "FlatPack::Accordion::Component.new"
-    assert_includes settings, 'accordion.item(id: "settings-category-#{category}"'
-    assert_includes settings, "FlatPack::Select::Component.new"
-    assert_includes channel_select, "FlatPack::Select::Component.new"
-    assert_includes settings, "@notification_type_groups.each do |category, types|"
-    assert_includes settings, 'notifications_t("categories.#{category}"'
-    assert_includes channel_select, 'notifications_t("settings.placeholder_required")'
-    assert_includes channel_select, "disabled: registered_optional_channels(type).empty?"
-    refute_includes settings, "help_text:"
-    assert_includes channel_select, "multiple: true"
-    assert_includes channel_select, "searchable: true"
-    assert_includes settings, 'name: "cadences[#{type.key}]"'
-    assert_includes channel_select, 'notifications_t("settings.channel")'
-    assert_includes settings, 'notifications_t("settings.frequency")'
+    assert_includes settings, 'render "groups"'
+    assert_includes settings, 'render "dialog", type: type'
+    assert_includes groups, "FlatPack::Grid::Component.new(cols: 3, align: :start)"
+    assert_includes groups, "grid.with_item(span: 2)"
+    assert_includes groups, "FlatPack::Card::Component.new(border: :default, padding: :none)"
+    assert_includes groups, "card.header(padding: :md)"
+    assert_includes groups, "FlatPack::List::Component.new"
+    assert_includes groups, "edit_notification_setting_path(type.key)"
+    assert_includes groups, "notification_setting_summary(type)"
+    assert_includes groups, 'name: "chevron-right"'
+    assert_includes groups, "notification_setting_modal_id(type)"
+    assert_includes groups, "notification_setting_frame_id(type)"
+    assert_includes dialog, "FlatPack::Modal::Component.new("
+    assert_includes dialog, "navigable: true"
+    assert_includes controller, "turbo_frame_request?"
+    assert_includes controller, "flat_pack_modal_close"
+    assert_includes controller, "render :modal, layout: false"
     assert_includes settings, 'register_page_nav notifications_t("settings.reset"), reset_settings_path, role: :secondary'
     assert_includes settings, "turbo_method: :post"
     assert_includes settings, 'notifications_t("settings.reset_confirm")'
-    refute_includes settings, 'notifications_t("settings.cadence_help")'
-    assert_includes settings, "mt-3 grid gap-4 md:grid-cols-2"
-    assert_includes settings, "class: \"w-full\""
-    refute_includes settings, 'notifications_t("settings.cadence_required"'
+    refute_includes settings, "anchor_href:"
+    refute_includes settings, "with_close"
+    refute_includes settings, "<style>"
+    refute_includes settings, "rsn-required-channel-chip"
+    refute_includes settings, "rsn-settings-type-list"
+    refute_includes settings, "form_with"
+    refute_includes settings, "FlatPack::Accordion::Component.new"
+    refute_includes settings, "notification-settings"
+    assert_includes edit, "flat_pack_page_nav(round: true, style: :default) do |nav|"
+    assert_includes edit, "nav.with_back(href: settings_path, tooltip: notifications_t(\"settings.title\"))"
+    refute_includes edit, "with_close"
+    refute_includes edit, "<style>"
+    assert_includes edit, 'render "form"'
+    assert_includes modal, "flat_pack_modal_screen("
+    assert_includes modal, 'render "form", frame: notification_setting_frame_id(@notification_type)'
+    refute_includes modal, "flat_pack_page_nav"
+    refute_includes modal, "<style>"
+    assert_includes form, "FlatPack::Checkbox::Component.new"
+    assert_includes form, "FlatPack::Select::Component.new"
+    assert_includes form, "FlatPack::Button::Component.new"
+    assert_includes form, 'notifications_t("settings.channels")'
+    assert_includes form, 'notifications_t("settings.frequency")'
+    assert_includes controller, 'Copy.t("settings.required_channel_tooltip")'
+    assert_includes form, "hidden_field_tag \"channels[]\", \"\""
     assert_includes views, "FlatPack::"
     refute_includes views, "notification_bell"
-    refute_includes settings, "check_box_tag"
-    refute_includes settings, "hidden_field_tag"
-    refute_includes settings, ".rsn-settings-accordion"
-    refute_includes settings, "overflow: visible"
-    refute_includes settings, "flat-pack-select-wrapper"
-    assert_includes settings, "flex w-full flex-col gap-6"
-    refute_includes settings, "max-w-3xl"
-    refute_includes settings, "mx-auto"
   end
 
   def test_dummy_top_nav_uses_flatpack_notification_component

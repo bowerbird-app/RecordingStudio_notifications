@@ -1,0 +1,8 @@
+<% notifications_page_heading :title, @notification_type.localized_label %>
+<% description = @notification_type.localized_description %>
+<% notifications_page_heading :subtitle, description if description.present? %>
+<% flat_pack_page_nav(round: true, style: :default) do |nav| %>
+  <% nav.with_back(href: settings_path, tooltip: notifications_t("settings.title")) %>
+<% end %>
+
+<%= render "form" %>

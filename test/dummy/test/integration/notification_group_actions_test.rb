@@ -165,6 +165,7 @@ class NotificationGroupActionsTest < ActionDispatch::IntegrationTest
   end
 
   test "digest groups load notifications in batches of 20" do
+    travel_to Time.utc(2026, 6, 15, 15, 0, 0) do
     notifications = 41.times.map do |index|
       create_notification(
         title: "Digest page notification #{index + 1}",
@@ -203,9 +204,11 @@ class NotificationGroupActionsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Digest page notification 41"
     assert_includes response.body, "id=\"#{group.id}-next-page-4\""
     refute_includes response.body, "src="
+    end
   end
 
   test "digest lazy-frame URLs stay HTML when rendered within an outer Turbo Stream page" do
+    travel_to Time.utc(2026, 6, 15, 15, 0, 0) do
     notifications = 21.times.map do |index|
       create_notification(
         title: "Turbo stream digest notification #{index + 1}",
@@ -222,6 +225,7 @@ class NotificationGroupActionsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "groups/#{group.id}/page?page=2"
     refute_includes response.body, "groups/#{group.id}/page?format=turbo_stream"
+    end
   end
 
   test "unknown digest group pages are not found" do

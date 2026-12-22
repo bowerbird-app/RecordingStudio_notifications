@@ -2,46 +2,50 @@
 
 module RecordingStudioNotifications
   class SettingsController < ApplicationController
-    helper_method :channel_configurable?, :cadence_selectable?, :rollup_delivery_enabled?, :cadence_option_label
+    helper_method :channel_configurable?, :cadence_selectable?, :rollup_delivery_enabled?,
+                  :cadence_option_label, :notification_setting_summary, :channel_enabled?,
+                  :registered_available_channels, :registered_optional_channels, :registered_required_channels,
+                  :effective_cadence, :channel_checkbox_arguments, :cadence_choices,
+                  :notification_settings_groups_id, :notification_setting_modal_id, :notification_setting_frame_id
 
     before_action :set_recipient
     before_action :authorize_settings
+    before_action :set_notification_type, only: %i[edit update]
 
     def show
-      prepare_settings_view
+      @notification_type_groups = grouped_notification_types
+      load_preferences
+    end
+
+    def edit
+      load_preferences
+      render :modal, layout: false if turbo_frame_request?
     end
 
     def update
       ApplicationRecord.transaction do
-        preference_params.each do |type_key, channels|
-          channels.each do |channel, enabled|
-            Preference.set!(
-              recipient: @recipient,
-              notification_type: type_key,
-              channel: channel,
-              enabled: enabled
-            )
-          end
-        end
-
-        cadence_params.each do |type_key, cadence|
-          Preference.set_cadence!(
-            recipient: @recipient,
-            notification_type: type_key,
-            cadence: cadence
-          )
-        end
+        save_channels!
+        save_cadence!
       end
 
-      redirect_to settings_path,
-                  notice: Copy.t("flashes.preferences_updated", default: "Notification preferences updated.")
+      if turbo_frame_request?
+        @notification_type_groups = grouped_notification_types
+        load_preferences
+        render turbo_stream: notification_setting_saved_streams
+      else
+        redirect_to settings_path, notice: preferences_updated_message
+      end
     rescue ActiveRecord::RecordInvalid, ArgumentError
-      prepare_settings_view
+      load_preferences
       flash.now[:alert] = Copy.t(
         "flashes.preferences_failed",
         default: "Notification preferences could not be updated."
       )
-      render :show, status: :unprocessable_entity
+      if turbo_frame_request?
+        render :modal, layout: false, status: :unprocessable_entity
+      else
+        render :edit, status: :unprocessable_entity
+      end
     end
 
     def reset
@@ -54,150 +58,35 @@ module RecordingStudioNotifications
                   notice: Copy.t("flashes.preferences_reset", default: "Notification settings reset.")
     end
 
-    private
-
-    def set_recipient
-      @recipient = current_notifications_actor
-      head :unauthorized unless @recipient
+    def channel_configurable?(type)
+      registered_available_channels(type).present? &&
+        (registered_optional_channels(type).any? || registered_required_channels(type).any?)
     end
 
-    def authorize_settings
-      authorize_preferences!(recipient: @recipient)
+    def cadence_selectable?(type)
+      rollup_delivery_enabled? && type.required_cadence.nil? && type.allowed_cadences.size > 1
     end
 
-    def configurable_notification_types
-      RecordingStudioNotifications.notification_types.values.select do |type|
-        next false if type.key == :generic
-        next false unless type.visible_to?(@recipient)
-
-        channel_configurable?(type) || (rollup_delivery_enabled? && (cadence_selectable?(type) || type.required_cadence.present?))
-      end
-    end
-
-    def prepare_settings_view
-      @notification_type_groups = grouped_notification_types
-      @preferences = preference_map
-      @channel_select_options = channel_select_options_map
-      @selected_channels = selected_channels_map
-      @cadence_select_options = cadence_select_options_map
-      @selected_cadences = selected_cadences_map
-    end
-
-    def grouped_notification_types
-      configurable_notification_types
-        .group_by { |type| notification_type_category(type) }
-        .sort_by { |category, _types| category.to_s }
-        .to_h
-    end
-
-    def notification_type_category(type)
-      return type.category if type.respond_to?(:category) && type.category.present?
-
-      :general
-    end
-
-    def flat_notification_types
-      @flat_notification_types ||= @notification_type_groups.values.flatten
-    end
-
-    def channel_select_options_map
-      flat_notification_types.each_with_object({}) do |type, map|
-        options = registered_optional_channels(type).map do |channel|
-          [channel_option_label(type, channel), channel.to_s]
-        end
-
-        options.unshift([Copy.t("channels.none", default: "None"), "__none__"]) if registered_required_channels(type).empty?
-
-        map[type.key] = options
-      end
-    end
-
-    def selected_channels_map
-      flat_notification_types.each_with_object({}) do |type, map|
-        selected_optional = registered_optional_channels(type).select { |channel| preference_enabled?(type, channel) }
-        selected = (registered_required_channels(type) + selected_optional).map(&:to_s)
-        selected = ["__none__"] if selected.empty? && registered_required_channels(type).empty?
-        map[type.key] = selected
-      end
-    end
-
-    def cadence_select_options_map
-      flat_notification_types.each_with_object({}) do |type, map|
-        next unless cadence_selectable?(type)
-
-        map[type.key] = type.allowed_cadences.map { |cadence| [cadence_option_label(cadence), cadence.to_s] }
-      end
-    end
-
-    def selected_cadences_map
-      flat_notification_types.each_with_object({}) do |type, map|
-        next unless cadence_selectable?(type)
-
-        map[type.key] = Preference.cadence_for(
-          recipient: @recipient,
-          notification_type: type.key,
-          default: type.default_cadence
-        ).to_s
-      end
-    end
-
-    def preference_enabled?(type, channel)
-      defaults = RecordingStudioNotifications.configuration.effective_default_channels_for(type)
-      @preferences.fetch([type.key, channel], defaults.include?(channel))
-    end
-
-    def channel_option_label(_type, channel)
-      Copy.t("channels.#{channel}", default: channel.to_s.humanize)
+    def rollup_delivery_enabled?
+      RecordingStudioNotifications.configuration.rollup_delivery_enabled
     end
 
     def cadence_option_label(cadence)
       Copy.t("cadences.#{cadence}", default: cadence.to_s.humanize)
     end
 
-    def preference_map
-      Preference.for_recipient(@recipient).each_with_object({}) do |preference, map|
-        next if preference.channel.blank?
-
-        map[[preference.notification_type.to_sym, preference.channel.to_sym]] = preference.enabled?
+    def channel_enabled?(type, channel)
+      preferences = @channel_preferences || {}
+      preferences.fetch([type.key, channel]) do
+        RecordingStudioNotifications.configuration.effective_default_channels_for(type).include?(channel)
       end
     end
 
-    def preference_params
-      return {} unless params.key?(:preferences)
-
-      raw_preferences = params[:preferences]
-      return {} unless raw_preferences.respond_to?(:to_unsafe_h)
-
-      submitted = raw_preferences.to_unsafe_h
-      configurable_notification_types.each_with_object({}) do |type, allowed|
-        selected_channels = Array(submitted[type.key.to_s]).flatten.map(&:to_s).reject(&:blank?)
-        selected_channels = [] if selected_channels.include?("__none__")
-
-        allowed_channels = registered_optional_channels(type).each_with_object({}) do |channel, channel_values|
-          channel_values[channel.to_s] = selected_channels.include?(channel.to_s) ? "1" : "0"
-        end
-        allowed[type.key.to_s] = allowed_channels if allowed_channels.any?
-      end
-    end
-
-    def cadence_params
-      return {} unless params.key?(:cadences)
-
-      raw_cadences = params[:cadences]
-      return {} unless raw_cadences.respond_to?(:to_unsafe_h)
-
-      submitted = raw_cadences.to_unsafe_h
-      configurable_notification_types.each_with_object({}) do |type, allowed|
-        next unless cadence_selectable?(type)
-
-        cadence = submitted[type.key.to_s].to_s.strip
-        allowed[type.key.to_s] = cadence if cadence.present?
-      end
-    end
-
-    def channel_configurable?(type)
-      registered_available_channels(type).present? &&
-        (registered_optional_channels(type).any? || registered_required_channels(type).any?)
+    def notification_setting_summary(type)
+      labels = active_channel_labels(type)
+      channels = labels.join(", ").presence || Copy.t("channels.none", default: "None")
+      summary = frequency_shown?(type) ? "#{channels} · #{cadence_option_label(effective_cadence(type))}" : channels
+      String.new(summary.to_s)
     end
 
     def registered_available_channels(type)
@@ -212,12 +101,164 @@ module RecordingStudioNotifications
       RecordingStudioNotifications.configuration.registered_required_channels_for(type)
     end
 
-    def cadence_selectable?(type)
-      rollup_delivery_enabled? && type.required_cadence.nil? && type.allowed_cadences.size > 1
+    def effective_cadence(type)
+      return type.required_cadence if type.required_cadence.present?
+
+      stored = @cadence_preferences&.[](type.key)
+      stored.presence || type.default_cadence
     end
 
-    def rollup_delivery_enabled?
-      RecordingStudioNotifications.configuration.rollup_delivery_enabled
+    def channel_checkbox_arguments(type, channel, required:)
+      arguments = {
+        name: required ? "required_channels[]" : "channels[]",
+        value: channel.to_s,
+        checked: required || channel_enabled?(type, channel),
+        disabled: required,
+        label: Copy.t("channels.#{channel}", default: channel.to_s.humanize)
+      }
+      arguments[:help_text] = Copy.t("settings.required_channel_tooltip") if required
+      arguments
+    end
+
+    def cadence_choices(type)
+      type.allowed_cadences.map { |cadence| [cadence_option_label(cadence), cadence.to_s] }
+    end
+
+    def notification_settings_groups_id
+      "notification-settings-groups"
+    end
+
+    def notification_setting_modal_id(type)
+      "notification-setting-#{type.key}"
+    end
+
+    def notification_setting_frame_id(type)
+      FlatPack::Modal::Component.screen_frame_id(notification_setting_modal_id(type))
+    end
+
+    private
+
+    def set_recipient
+      @recipient = current_notifications_actor
+      head :unauthorized unless @recipient
+    end
+
+    def authorize_settings
+      authorize_preferences!(recipient: @recipient)
+    end
+
+    def set_notification_type
+      @notification_type = editable_notification_type
+      head :not_found if @notification_type.nil?
+    end
+
+    def editable_notification_type
+      type = RecordingStudioNotifications.notification_types[params[:type_key]]
+      return if type.nil? || type.key == :generic
+      return unless type.visible_to?(@recipient)
+      return unless configurable?(type)
+
+      type
+    rescue ArgumentError
+      nil
+    end
+
+    def configurable?(type)
+      channel_configurable?(type) ||
+        (rollup_delivery_enabled? && (cadence_selectable?(type) || type.required_cadence.present?))
+    end
+
+    def grouped_notification_types
+      configurable_notification_types
+        .group_by { |type| notification_type_category(type) }
+        .sort_by { |category, _types| category.to_s }
+        .to_h
+    end
+
+    def configurable_notification_types
+      RecordingStudioNotifications.notification_types.values.select do |type|
+        next false if type.key == :generic
+        next false unless type.visible_to?(@recipient)
+
+        configurable?(type)
+      end
+    end
+
+    def notification_type_category(type)
+      return type.category if type.respond_to?(:category) && type.category.present?
+
+      :general
+    end
+
+    def load_preferences
+      @channel_preferences = {}
+      @cadence_preferences = {}
+      return unless @recipient
+
+      Preference.for_recipient(@recipient).each do |preference|
+        if preference.channel.blank?
+          @cadence_preferences[preference.notification_type.to_sym] = preference.cadence&.to_sym
+        else
+          @channel_preferences[[preference.notification_type.to_sym, preference.channel.to_sym]] = preference.enabled?
+        end
+      end
+    end
+
+    def active_channel_labels(type)
+      required = registered_required_channels(type)
+      registered_available_channels(type).filter_map do |channel|
+        next unless required.include?(channel) || channel_enabled?(type, channel)
+
+        Copy.t("channels.#{channel}", default: channel.to_s.humanize)
+      end
+    end
+
+    def frequency_shown?(type)
+      cadence_selectable?(type) || (rollup_delivery_enabled? && type.required_cadence.present?)
+    end
+
+    def save_channels!
+      return unless params.key?(:channels)
+
+      selected = Array(params[:channels]).map(&:to_s).reject(&:blank?)
+      registered_optional_channels(@notification_type).each do |channel|
+        Preference.set!(
+          recipient: @recipient,
+          notification_type: @notification_type.key,
+          channel: channel,
+          enabled: selected.include?(channel.to_s)
+        )
+      end
+    end
+
+    def preferences_updated_message
+      Copy.t("flashes.preferences_updated", default: "Notification preferences updated.")
+    end
+
+    def notification_setting_saved_streams
+      [
+        turbo_stream.replace(
+          notification_settings_groups_id,
+          render_to_string(partial: "groups")
+        ),
+        turbo_stream.flat_pack_modal_close(
+          notification_setting_modal_id(@notification_type),
+          toast: { text: preferences_updated_message, style: :success }
+        )
+      ]
+    end
+
+    def save_cadence!
+      return unless cadence_selectable?(@notification_type)
+
+      cadence = params[:cadence].to_s.strip
+      return if cadence.blank?
+
+      Preference.set_cadence!(
+        recipient: @recipient,
+        notification_type: @notification_type.key,
+        cadence: cadence
+      )
     end
   end
 end

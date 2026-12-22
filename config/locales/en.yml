@@ -36,14 +36,12 @@ en:
       settings:
         title: Notification settings
         subtitle: Manage notifications and how you receive them
-        channel: Channel
+        channels: Channels
         frequency: Frequency
-        placeholder_search: Search and select channels...
-        placeholder_required: Required channels only
         save: Save settings
         reset: Reset to defaults
         reset_confirm: Reset these notification settings to the defaults?
-        empty: No optional notification channels are available.
+        empty: No notification settings to change.
         required_channel_tooltip: This channel can't be removed
       unsubscribe:
         confirm_title: Stop these emails?
@@ -81,6 +79,8 @@ en:
         monthly: Monthly
       categories:
         general: General
+        page: Page
+        workspace: Workspace
         system: System
       types:
         generic:

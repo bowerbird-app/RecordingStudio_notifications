@@ -107,6 +107,7 @@ class NotificationInboxWindowTest < ActionDispatch::IntegrationTest
       default_cadence: :daily
     )
     RecordingStudioNotifications.configuration.rollup_delivery_enabled = true
+    travel_to Time.utc(2026, 6, 15, 15, 0, 0) do
     daily = 4.times.map { |index| add_daily("Daily #{index}", index) }
     add_notices(12, start: 0, created_at: 2.days.ago)
     group = RecordingStudioNotifications::Services::InboxGrouping.new(
@@ -131,6 +132,7 @@ class NotificationInboxWindowTest < ActionDispatch::IntegrationTest
     assert_operator loaded_page, :<=, RecordingStudioNotifications::NotificationsController::GROUP_NOTIFICATIONS_PER_PAGE
     assert_includes response.body, "Daily 0"
     assert_includes response.body, "Daily 3"
+    end
   end
 
   test "a long rollup group page does not instantiate the whole group" do
@@ -150,6 +152,7 @@ class NotificationInboxWindowTest < ActionDispatch::IntegrationTest
       default_cadence: :daily
     )
     RecordingStudioNotifications.configuration.rollup_delivery_enabled = true
+    travel_to Time.utc(2026, 6, 15, 15, 0, 0) do
     notifications = 30.times.map { |index| add_daily("Paged daily #{index}", index, type: :window_daily_page) }
     group = RecordingStudioNotifications::Services::InboxGrouping.new(
       recipient: @viewer,
@@ -166,6 +169,7 @@ class NotificationInboxWindowTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Paged daily 29"
     refute_includes response.body, "Paged daily 0"
     refute_includes response.body, "Paged daily 19"
+    end
   end
 
   private

@@ -72,8 +72,13 @@ class NotificationSettingsResetTest < ActionDispatch::IntegrationTest
     assert_select "header .fp-top-nav__right a[data-turbo-method='post'][data-turbo-confirm=?]",
                   "Reset these notification settings to the defaults?",
                   text: "Reset to defaults"
-    assert_select "main form[action='/notifications/settings'][method='post'] button", text: "Save settings"
+    assert_select "main form[action='/notifications/settings']", count: 0
     assert_select "main form[action='/notifications/settings/reset']", count: 0
+
+    get "/notifications/settings/settings_reset_visible/edit"
+
+    assert_response :success
+    assert_select "form[action='/notifications/settings/settings_reset_visible'] button", text: "Save settings"
   end
 
   test "reset restores visible channel and cadence defaults and leaves hidden types alone" do

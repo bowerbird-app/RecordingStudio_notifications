@@ -43,11 +43,17 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: "Notification settings"
     assert_select "p", text: "Manage notifications and how you receive them"
-    assert_includes response.body, ">Channel</label>"
+    assert_includes response.body, "Reset to defaults"
+    refute_includes response.body, ">Channel</label>"
+    refute_includes response.body, "Save settings"
+    assert_select "html:not([lang])"
+
+    get "/notifications/settings/page_comment/edit"
+
+    assert_response :success
+    assert_select "legend", text: "Channels"
     assert_includes response.body, ">Frequency</label>"
     assert_includes response.body, "Save settings"
-    assert_includes response.body, "Reset to defaults"
-    assert_select "html:not([lang])"
   end
 
   test "dummy French locale renders the notifications list and settings" do
@@ -66,13 +72,19 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: "Réglages des notifications"
     assert_select "p", text: "Gérez les notifications et comment vous les recevez"
-    assert_includes response.body, ">Canal</label>"
-    assert_includes response.body, ">Fréquence</label>"
-    assert_includes response.body, "Enregistrer"
     assert_includes response.body, "Réinitialiser"
+    refute_includes response.body, ">Canal</label>"
     refute_includes response.body, "Notification settings"
     refute_includes response.body, "Save settings"
     refute_includes response.body, "Reset to defaults"
+
+    get "/notifications/settings/page_comment/edit"
+
+    assert_response :success
+    assert_select "legend", text: "Canaux"
+    assert_includes response.body, ">Fréquence</label>"
+    assert_includes response.body, "Enregistrer"
+    refute_includes response.body, "Save settings"
   end
 
   test "menu payload translates the notice in the viewer locale" do
