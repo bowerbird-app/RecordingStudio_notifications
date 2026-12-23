@@ -125,7 +125,7 @@ function bellShell() {
   button.appendChild(badge)
 
   const panel = element("div")
-  panel.innerHTML = "<div class=\"fp-spinner\">Loading notifications</div>"
+  panel.innerHTML = "<div role=\"status\" aria-busy=\"true\">Loading notifications</div>"
   const popover = element("div", { "data-controller": "flat-pack--popover" })
   popover.appendChild(panel)
   popover.appendChild(element("div"))
@@ -135,7 +135,7 @@ function bellShell() {
   content.appendChild(popover)
 
   const loading = element("template")
-  loading.innerHTML = "<div class=\"fp-spinner\">Loading notifications</div>"
+  loading.innerHTML = "<div role=\"status\" aria-busy=\"true\">Loading notifications</div>"
 
   const error = element("template")
   error.innerHTML = "<p>Couldn't load notifications</p>"
@@ -279,7 +279,7 @@ test("the first open loads the menu and a later open does not when the count is 
   controller.connect()
   button.click()
   await flush()
-  assert.equal(panel.innerHTML, "<div class=\"fp-spinner\">Loading notifications</div>")
+  assert.equal(panel.innerHTML, "<div role=\"status\" aria-busy=\"true\">Loading notifications</div>")
   release()
   await flush()
 
@@ -323,7 +323,7 @@ test("the next open loads the menu again after the count changes", async () => {
   button.setAttribute("aria-expanded", "false")
   button.click()
   await flush()
-  assert.equal(panel.innerHTML, "<div class=\"fp-spinner\">Loading notifications</div>")
+  assert.equal(panel.innerHTML, "<div role=\"status\" aria-busy=\"true\">Loading notifications</div>")
   release()
   await flush()
 
@@ -413,7 +413,7 @@ test("a failed menu request shows the error and the next open tries again", asyn
 
   assert.equal(calls.length, 1)
   assert.equal(panel.innerHTML, "<p>Couldn't load notifications</p>")
-  assert.equal(panel.innerHTML.includes("fp-spinner"), false)
+  assert.equal(panel.innerHTML.includes("Loading notifications"), false)
   assert.equal(panel.innerHTML.includes("No recent notifications"), false)
 
   button.setAttribute("aria-expanded", "false")

@@ -103,7 +103,7 @@ export default class extends Controller {
         this.updateBadge(unreadCount)
       }
     } catch (_error) {
-      // The error state replaces the spinner. The next open tries again.
+      // The error state replaces the loading skeleton. The next open tries again.
     } finally {
       this.menuRequest = null
       if (!loaded) {

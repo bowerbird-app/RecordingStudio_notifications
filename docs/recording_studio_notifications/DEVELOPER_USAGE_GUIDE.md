@@ -404,7 +404,7 @@ Inbox behavior:
 
 Menu behavior:
 
-- The menu list loads the first time the bell opens. Endpoint (under mount path): `GET /notifications/menu.json?limit=5`. That response renders the dropdown HTML.
+- The menu list loads the first time the bell opens. Until that response arrives, the dropdown shows a skeleton of notification rows. Endpoint (under mount path): `GET /notifications/menu.json?limit=5`. That response renders the dropdown HTML.
 - Polling uses `GET /notifications/menu.json?count_only=1` and returns the unread count only. It does not render the dropdown. The bell adds `root_recording_id` from the page. A repeat poll sends `If-None-Match` and receives `304` when the unread state is unchanged.
 - The menu response includes the unread count, recent items, and rendered menu HTML.
 - A failed menu request shows "Couldn't load notifications" in the dropdown. Opening the bell again retries the request.

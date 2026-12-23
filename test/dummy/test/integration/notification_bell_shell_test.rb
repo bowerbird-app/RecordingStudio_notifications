@@ -55,7 +55,8 @@ class NotificationBellShellTest < ActionDispatch::IntegrationTest
     assert_select "[data-recording-studio-notifications--notification-polling-count-known-value=?]", "true"
     assert_select "[data-recording-studio-notifications--notification-polling-count-value=?]", "3"
     assert_includes response.body, "Loading notifications"
-    assert_includes response.body, "fp-spinner"
+    assert_menu_loading_skeleton(response.body)
+    refute_includes response.body, "fp-spinner"
 
     get "/notifications/notifications/menu.json", params: { limit: 5 }
 
@@ -78,7 +79,7 @@ class NotificationBellShellTest < ActionDispatch::IntegrationTest
     assert_equal 4, JSON.parse(response.body).fetch("unread_count")
   end
 
-  test "the bell panel is a spinner until a fetched menu is empty" do
+  test "the bell panel is a skeleton until a fetched menu is empty" do
     quiet = User.create!(
       email: "bell-shell-empty-#{SecureRandom.uuid}@example.test",
       password: "Password123!",
@@ -90,9 +91,15 @@ class NotificationBellShellTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "[data-recording-studio-notifications--notification-polling-target=?]", "content" do
-      assert_select "[data-controller=?] > div .fp-spinner", "flat-pack--popover", minimum: 1
+      assert_select "[data-controller=?] > div [role=status][aria-busy=true]", "flat-pack--popover", minimum: 1
+      assert_select "[data-controller=?] > div ul.flat-pack-list-divided li", "flat-pack--popover", count: 5
+    end
+    assert_select "template[data-recording-studio-notifications--notification-polling-target=?]", "loading" do
+      assert_select "[role=status][aria-busy=true]", minimum: 1
+      assert_select "ul.flat-pack-list-divided li", count: 5
     end
     refute_includes response.body, "No recent notifications"
+    refute_includes response.body, "fp-spinner"
 
     get "/notifications/notifications/menu.json", params: { limit: 5 }
 
@@ -100,6 +107,36 @@ class NotificationBellShellTest < ActionDispatch::IntegrationTest
     menu_html = JSON.parse(response.body).fetch("menu_html")
     assert_includes menu_html, "No recent notifications"
     refute_includes menu_html, "fp-spinner"
+    refute_includes menu_html, "--skeleton-background-color"
+  end
+
+  test "the loading skeleton caps rows to the menu limit" do
+    html = ApplicationController.render(
+      inline: "<%= recording_studio_notifications_async_menu(recipient: recipient, limit: 2) %>",
+      locals: { recipient: @viewer }
+    )
+
+    document = Nokogiri::HTML(html)
+    loading = document.at_css("template[data-recording-studio-notifications--notification-polling-target=loading]")
+    panel = document.at_css("[data-controller~='flat-pack--popover'] > div")
+
+    assert_equal 2, loading.css("ul.flat-pack-list-divided li").size
+    assert_equal 2, panel.css("ul.flat-pack-list-divided li").size
+    assert_includes html, "Loading notifications"
+  end
+
+  test "the loading state falls back to a spinner when the skeleton component is missing" do
+    original = FlatPack::Skeleton::Component
+    FlatPack::Skeleton.send(:remove_const, :Component)
+
+    get "/"
+
+    assert_response :success
+    assert_includes response.body, "Loading notifications"
+    assert_includes response.body, "fp-spinner"
+    refute_includes response.body, "--skeleton-background-color"
+  ensure
+    FlatPack::Skeleton.const_set(:Component, original) unless defined?(FlatPack::Skeleton::Component)
   end
 
   test "zero unread renders the bell without a count badge" do
@@ -324,6 +361,25 @@ class NotificationBellShellTest < ActionDispatch::IntegrationTest
     yield
   ensure
     RecordingStudioAccessible.singleton_class.remove_method(:authorized_root_recording_ids_supported?)
+  end
+
+  def assert_menu_loading_skeleton(html)
+    document = Nokogiri::HTML(html)
+    loading = document.at_css("template[data-recording-studio-notifications--notification-polling-target=loading]")
+    panel = document.at_css("[data-controller~='flat-pack--popover'] > div")
+
+    [ loading, panel ].each do |node|
+      status = node.at_css("[role=status][aria-busy=true]")
+      assert status, "expected a busy loading status"
+      assert_equal "Loading notifications", status.at_css(".sr-only")&.text
+      assert_equal 5, node.css("ul.flat-pack-list-divided li").size
+      assert node.at_css("[style*='--skeleton-background-color'], [class*='--skeleton-background-color']")
+      node.css("ul.flat-pack-list-divided li").each do |row|
+        assert row.at_css(".mr-2.shrink-0")
+        assert row.at_css(".min-w-0.flex-1")
+        assert row.at_css(".ml-2.shrink-0")
+      end
+    end
   end
 
   def assert_bell_count(count)

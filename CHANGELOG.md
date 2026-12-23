@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The top-nav bell opens on a FlatPack skeleton of notification rows instead of a loading spinner. The skeleton uses the same divided list padding as the loaded menu.
+
 ## [0.32.1] - 2026-12-22
 
 ### Fixed
