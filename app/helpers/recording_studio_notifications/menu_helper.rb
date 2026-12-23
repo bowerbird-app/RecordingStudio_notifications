@@ -24,7 +24,7 @@ module RecordingStudioNotifications
                     content_tag(
                       :template,
                       data: { "recording-studio-notifications--notification-polling-target": "loading" }
-                    ) { notification_menu_loading_state },
+                    ) { notification_menu_loading_state(limit: limit) },
                     content_tag(
                       :template,
                       data: { "recording-studio-notifications--notification-polling-target": "error" }
@@ -36,7 +36,8 @@ module RecordingStudioNotifications
                       notification_menu_shell(
                         unread_count: unread_count,
                         see_all_href: recording_studio_notifications.notifications_path,
-                        bell_label: Copy.t("menu.title", default: "Notifications")
+                        bell_label: Copy.t("menu.title", default: "Notifications"),
+                        limit: limit
                       )
                     end
                   ])

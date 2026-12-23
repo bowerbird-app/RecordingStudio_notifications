@@ -2,6 +2,8 @@
 
 module RecordingStudioNotifications
   module MenuPolling
+    include MenuSkeleton
+
     private
 
     def polling_menu_data(interval_seconds:, limit:, count_known:, unread_count:, root_id: nil)
@@ -19,7 +21,7 @@ module RecordingStudioNotifications
       data
     end
 
-    def notification_menu_shell(unread_count:, see_all_href:, bell_label:)
+    def notification_menu_shell(unread_count:, see_all_href:, bell_label:, limit: 5)
       rendered = render(
         partial: "recording_studio_notifications/notifications/menu_component",
         locals: {
@@ -33,15 +35,30 @@ module RecordingStudioNotifications
       panel = fragment.at_css("[data-controller~='flat-pack--popover'] > div")
       return rendered unless panel
 
-      panel.inner_html = notification_menu_loading_state.to_s
+      panel.inner_html = notification_menu_loading_state(limit: limit).to_s
       fragment.to_html.html_safe
     end
 
-    def notification_menu_loading_state
-      return "".html_safe unless defined?(FlatPack::Spinner::Component)
+    def notification_menu_loading_state(limit: 5)
+      return notification_menu_loading_fallback unless notification_menu_skeleton_available?
+
+      label = Copy.t("menu.loading")
+      content_tag(:div, role: "status", aria: { busy: true }, class: "max-h-96 overflow-y-auto") do
+        safe_join([
+                    content_tag(:span, label, class: "sr-only"),
+                    notification_menu_skeleton_list(limit: limit)
+                  ])
+      end
+    end
+
+    def notification_menu_loading_fallback
+      label = Copy.t("menu.loading")
+      unless defined?(FlatPack::Spinner::Component)
+        return content_tag(:div, label, role: "status", aria: { busy: true }, class: "px-4 py-6 text-center text-sm")
+      end
 
       render(FlatPack::Stack::Component.new(align: :center, class: "px-4 py-6")) do
-        render(FlatPack::Spinner::Component.new(size: :md, label: Copy.t("menu.loading")))
+        render(FlatPack::Spinner::Component.new(size: :md, label: label))
       end
     end
 

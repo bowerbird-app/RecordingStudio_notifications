@@ -369,7 +369,7 @@ The engine registers `:admin_root` by default. It calls `RecordingStudioAccessib
 
 ## Notification Menu Polling
 
-The top-nav bell shows the unread count in the page when Accessible can list viewable roots in SQL. The menu list loads the first time the bell opens. Polling fetches the unread count only.
+The top-nav bell shows the unread count in the page when Accessible can list viewable roots in SQL. The menu opens on a skeleton of notification rows, then the list loads the first time the bell opens. Polling fetches the unread count only.
 
 - Menu endpoint: `/notifications/menu.json` (under your mount path). Opening the bell requests this URL and the response includes the unread count, recent items, and rendered menu HTML. A failed menu request shows "Couldn't load notifications". The next open tries again.
 - Count endpoint: the same URL with `count_only=1`. The body is `{ "unread_count": N }`. It does not include menu HTML.
