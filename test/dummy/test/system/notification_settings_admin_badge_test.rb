@@ -19,11 +19,13 @@ class NotificationSettingsAdminBadgeSystemTest < ApplicationSystemTestCase
     assert_text "System announcement"
     assert_text "Page comment"
     within("a[href='/notifications/settings/system_announcement/edit']") do
-      assert_text "Admin"
+      assert_text "System announcement"
     end
+    assert_selector "a[href='/notifications/settings/system_announcement/edit'] + .flat-pack-list-item-trailing", text: "Admin"
     within("a[href='/notifications/settings/page_comment/edit']") do
-      assert_no_text "Admin"
+      assert_text "Page comment"
     end
+    assert_no_selector "a[href='/notifications/settings/page_comment/edit'] + .flat-pack-list-item-trailing", text: "Admin"
 
     click_link "System announcement"
     assert_selector "[role='dialog']", text: "Channels"

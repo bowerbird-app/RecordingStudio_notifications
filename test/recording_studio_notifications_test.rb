@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioNotificationsTest < Minitest::Test
   def test_version_and_engine_exist
-    assert_equal "0.32.2", ::RecordingStudioNotifications::VERSION
+    assert_equal "0.33.0", ::RecordingStudioNotifications::VERSION
     assert_kind_of Class, ::RecordingStudioNotifications::Engine
     refute RecordingStudioNotifications.const_defined?(:Hooks)
     refute_respond_to RecordingStudioNotifications.configuration, :hooks
@@ -130,7 +130,8 @@ class RecordingStudioNotificationsTest < Minitest::Test
     refute_includes show_view, "notification_type.humanize"
     refute_includes show_view, "ERB::Util.html_escape"
     refute_includes show_view, "html_safe"
-    assert_includes helper, "content_for(slot, text.to_s, flush: true)"
+    assert_includes helper, "ERB::Util.html_escape(text.to_s)"
+    assert_includes helper, "content_for(slot, ERB::Util.html_escape(text.to_s), flush: true)"
     refute_includes helper, "html_safe"
   end
 
@@ -181,12 +182,12 @@ class RecordingStudioNotificationsTest < Minitest::Test
     gem_ruby = File.read(File.join(root, ".ruby-version")).strip
     changelog = File.read(File.join(root, "CHANGELOG.md"))
 
-    assert_match(/^    puma \(8\.1\.2\)$/, lockfile)
+    assert_match(/^    puma \(8\.2\.1\)$/, lockfile)
     assert_match(/^    brakeman \(8\.1\.1\)$/, lockfile)
     assert_match(/^    net-ssh \(7\.3\.10\)$/, lockfile)
     assert_equal "3.3.14", dummy_ruby
-    assert_equal "3.3.6", gem_ruby
-    assert_includes changelog, "Dummy Puma is `8.1.2`"
+    assert_equal "3.3.14", gem_ruby
+    assert_includes changelog, "Dummy Puma is `8.2.1`"
     assert_includes changelog, "Dummy Brakeman is `8.1.1`"
   end
 

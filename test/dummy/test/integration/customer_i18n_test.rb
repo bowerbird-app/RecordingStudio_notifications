@@ -36,7 +36,7 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     assert_includes response.body, ">Notifications</h1>"
     assert_includes response.body, ">Settings</span>"
     assert_select "body[data-recording-studio-default-layout]"
-    assert_select "html:not([lang])"
+    assert_select "html[lang='en'][dir='ltr']"
 
     get "/notifications/settings"
 
@@ -46,7 +46,7 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Reset to defaults"
     refute_includes response.body, ">Channel</label>"
     refute_includes response.body, "Save settings"
-    assert_select "html:not([lang])"
+    assert_select "html[lang='en'][dir='ltr']"
 
     get "/notifications/settings/page_comment/edit"
 
@@ -62,7 +62,7 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     get "/notifications"
 
     assert_response :success
-    assert_select "html:not([lang])"
+    assert_select "html[lang='fr'][dir='ltr']"
     assert_includes response.body, ">Notifications</h1>"
     assert_includes response.body, ">Réglages</span>"
     refute_includes response.body, ">Settings</span>"

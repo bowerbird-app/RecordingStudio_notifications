@@ -8,6 +8,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-31
+
+### Changed
+- Development and dummy Gemfiles pin Recording Studio `~> 7.17` / `v7.17.0`, Flatpack `~> 0.5` / `v0.5.42`, Accessible `~> 0.71` / `v0.71.0`, API `~> 1.34` / `v1.34.0`, Metrics `~> 0.12` / `v0.12.0`, Trashable `~> 1.4` / `v1.4.0`, Icons `~> 0.6` / `v0.6.0`, Logs `~> 0.10` / `v0.10.0`, and Moveable `~> 6.2` / `v6.2.0`. Dummy also pins Notifications Email `~> 0.9` / `v0.9.0`, Commentable `~> 0.13` / `v0.13.0`, Root Switchable `~> 0.23` / `v0.23.0`, Cache `~> 0.11` / `v0.11.0`, Internationalization `~> 0.4` / `v0.4.0`, Admin `~> 2.35` / `v2.35.0`, and Orderable `~> 0.13` / `v0.13.0`. These are development and test dependencies. Gemspec runtime ranges are unchanged.
+- Dummy API initializer sets `config.root_type = "Workspace"` and drops `api_management_authorization_required` for API 1.26.
+- `notifications_page_heading` escapes title and subtitle text so Recording Studio 7.17 does not render raw HTML in `<title>`, the page heading, or `og:title`. Apostrophes stay apostrophes.
+- Dummy `simplecov` pin loosens from `~> 0.22` to `~> 1.3` so the patched 1.3.3 line can resolve.
+- Dummy Puma is `8.2.1`. Dummy Brakeman is `8.1.1`. Dummy `net-ssh` stays `7.3.10`.
+- `.ruby-version` moves to `3.3.14`.
+- Security: lockfile-only dependency updates (bcrypt 3.1.22, bootsnap 1.27.1, debug 1.13.3, devise 5.0.4, kamal 2.13.0, nokogiri 1.20.0, puma 8.2.1, rdoc 8.2.0, simplecov 1.3.3).
+
+### Upgrade notes
+- Bump to `0.33.0`. No migration.
+- Hosts that pin these companion gems should move to the tags above. Gemspec floors stay the same.
+- Hosts on API `>= 1.26` set `config.root_type` and drop `api_management_authorization_required`.
+- Hosts on Recording Studio 7.17 get escaped notification page titles from this gem. No host change.
+
 ## [0.32.2] - 2026-12-23
 
 ### Changed
@@ -1115,7 +1132,8 @@ fetch at Build.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.32.2...HEAD
+[Unreleased]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.33.0...HEAD
+[0.33.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.32.2...v0.33.0
 [0.32.2]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.32.1...v0.32.2
 [0.32.1]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.32.0...v0.32.1
 [0.32.0]: https://github.com/bowerbird-app/recording_studio_notifications/compare/v0.31.0...v0.32.0

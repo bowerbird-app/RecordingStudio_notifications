@@ -131,6 +131,18 @@ class NotificationMemberActionsTest < ActionDispatch::IntegrationTest
       refute_includes heading, "&#39;"
       refute_includes heading, "&amp;#39;"
     end
+    assert_single_escaped_heading("Don't")
+  end
+
+  test "show escapes script tags, quotes, ampersands, and apostrophes in heading slots" do
+    title = %q{<script>alert("1 & 2's")</script>}
+    notification = create_global(type: :member_action_global, title: title)
+
+    get "/notifications/notifications/#{notification.id}"
+
+    assert_response :success
+    refute_includes response.body, %q{<script>alert("1 & 2's")</script>}
+    assert_single_escaped_heading(title)
   end
 
   test "open falls back when the stored url is unsafe" do
@@ -209,6 +221,24 @@ class NotificationMemberActionsTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def assert_single_escaped_heading(title)
+    escaped = ERB::Util.html_escape(title)
+
+    title_html = response.body[/<title>(.*?)<\/title>/m, 1]
+    heading_html = response.body[/<h1\b[^>]*>(.*?)<\/h1>/m, 1]
+    og_title = response.body[/<meta property="og:title" content="([^"]*)">/, 1]
+
+    assert_equal escaped, title_html
+    assert_equal escaped, heading_html
+    assert_equal escaped, og_title
+    [ title_html, heading_html, og_title ].each do |slot|
+      refute_includes slot, "&amp;amp;"
+      refute_includes slot, "&amp;#39;"
+      refute_includes slot, "&amp;lt;"
+      refute_includes slot, "&amp;quot;"
+    end
+  end
 
   def create_global(type:, title:, recipient: @user, url: nil)
     RecordingStudioNotifications.notify(

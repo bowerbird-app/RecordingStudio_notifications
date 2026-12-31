@@ -14,7 +14,9 @@ module RecordingStudioNotifications
     end
 
     def notifications_page_heading(slot, text)
-      content_for(slot, text.to_s, flush: true)
+      # flush: true stores a raw SafeBuffer. Recording Studio 7.17 keeps that
+      # buffer HTML-safe, so escape here once for <title>, the h1, and og:title.
+      content_for(slot, ERB::Util.html_escape(text.to_s), flush: true)
     end
 
     def notification_type_label(notification)
