@@ -131,6 +131,9 @@ class NotificationMemberActionsTest < ActionDispatch::IntegrationTest
       refute_includes heading, "&#39;"
       refute_includes heading, "&amp;#39;"
     end
+    assert_includes response.body, "Don&#39;t"
+    refute_includes response.body, "Don&amp;#39;t"
+    assert_select "title", text: "Don't"
   end
 
   test "open falls back when the stored url is unsafe" do

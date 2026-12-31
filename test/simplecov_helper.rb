@@ -17,8 +17,8 @@ SimpleCov.start do
   enable_coverage :branch
   command_name command
   coverage_dir File.join(root, "coverage", "results", command)
-  add_filter "/test/"
-  add_filter "/config/"
-  add_filter "/db/"
-  track_files "{app,lib}/**/*.rb"
+  skip "/test/"
+  skip "/config/"
+  skip "/db/"
+  cover "{app,lib}/**/*.rb"
 end

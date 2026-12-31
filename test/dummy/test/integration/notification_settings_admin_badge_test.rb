@@ -22,10 +22,10 @@ class NotificationSettingsAdminBadgeTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "System announcement"
     assert_includes response.body, "Page comment"
-    assert_select "a[href='/notifications/settings/system_announcement/edit']" do
+    assert_select "a[href='/notifications/settings/system_announcement/edit'] + .flat-pack-list-item-trailing" do
       assert_select "span", text: "Admin"
     end
-    assert_select "a[href='/notifications/settings/page_comment/edit']" do
+    assert_select "a[href='/notifications/settings/page_comment/edit'] + .flat-pack-list-item-trailing" do
       refute_select "span", text: "Admin"
     end
     assert_select "a[href='/notifications/settings/system_announcement/edit'][data-modal-id]"

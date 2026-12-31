@@ -61,7 +61,7 @@ class NotificationCadenceSettingsTest < ActionDispatch::IntegrationTest
     assert_select "a[data-modal-id='notification-setting-settings_cadence_test'][data-turbo-frame='notification-setting-settings_cadence_test-screen']"
     assert_select "#notification-setting-settings_cadence_test[data-controller*='flat-pack--modal']"
     assert_select "#notification-settings-groups .fp-card__title, #notification-settings-groups h2"
-    assert_select "#notification-settings-groups a svg[aria-hidden='true']"
+    assert_select "#notification-settings-groups .flat-pack-list-item-trailing svg[aria-hidden='true']"
     assert_select "#notification-settings-groups .grid.lg\\:grid-cols-3.items-start"
     assert_select "#notification-settings-groups .md\\:col-span-2 .fp-card"
     refute_includes response.body, ">Channel</label>"

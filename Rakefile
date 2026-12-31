@@ -75,10 +75,10 @@ def collate_coverage
     root File.expand_path(".", __dir__)
     enable_coverage :branch
     coverage_dir File.expand_path("coverage", __dir__)
-    add_filter "/test/"
-    add_filter "/config/"
-    add_filter "/db/"
-    track_files "{app,lib}/**/*.rb"
+    skip "/test/"
+    skip "/config/"
+    skip "/db/"
+    cover "{app,lib}/**/*.rb"
   end
 end
 
